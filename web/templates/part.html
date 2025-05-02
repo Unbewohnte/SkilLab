@@ -1,0 +1,317 @@
+{{ template "base" . }}
+
+{{ define "content" }}
+
+<h4 hidden style="display: none;" id="courseId">{{ .Course.ID }}</h4>
+<h4 hidden style="display: none;" id="courseCreatorLogin">{{ .Course.CreatorLogin }}</h4>
+<h4 hidden style="display: none;" id="partId">{{ .Part.ID }}</h4>
+<h4 hidden style="display: none;" id="partName">{{ .Part.Name }}</h4>
+<h4 hidden style="display: none;" id="partInfo">{{ .Part.Info }}</h4>
+
+
+<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
+    <main class="px-3">
+      <h1> {{ .Course.CourseName }} - {{ .Part.Name }} <button style="display: none;" class="btn btn-primary" hidden id="editPartBtn">Edit</button></h1>
+      <button style="display: none;" class="btn btn-danger" id="deletePartBtn">Delete Part</button>
+      <div class="lead">
+          <pre id="contents">
+{{ .Part.Contents }}
+          </pre>
+          <textarea name="contentsEdit" id="contentsEdit" cols="30" rows="20" style="display: none;" placeholder="Contents" class="form-control"></textarea>
+      </div>
+
+      <div>
+        <p><h2>Task</h2></p>
+        <pre id="task">
+{{ .Part.Task }}
+        </pre>
+        <textarea name="taskEdit" id="taskEdit" cols="30" rows="15" style="display: none;" placeholder="Task" class="form-control"></textarea>
+       
+        <div id="taskFileDiv" style="display: none;">
+          <!-- Optional File -->
+          <label for="taskFileInput">Task File</label>
+          <input class="form-control-file" type="file" name="taskFileInput" id="taskFileInput">
+        </div>
+
+      </div>
+
+      <div>
+        <form onsubmit="return false;" id="solutionForm">
+          <label for="taskCodeInput">Solution</label> <br>
+          <textarea name="taskCodeInput" id="taskCodeInput" cols="30" rows="10" minlength="3" required placeholder="Your code goes here" class="form-control"></textarea>
+          <input type="submit" class="btn btn-primary" value="Submit" onclick="submitSolution();">
+          <p><span id="taskErrorMessage" class="text-danger"></span></p> 
+        </form>
+      
+        <h3>Cases</h3>
+        {{ range .PartCases }}
+          <pre id="case-{{ .ID }}" class="cases">
+Input:
+{{ .Input }}
+Output: 
+{{ .CorrectOutput }}
+<button class="btn btn-danger" style="display: none;" onclick="caseDelete('{{.ID}}');">Delete</button>
+          </pre>
+      {{ end }}
+
+        <table hidden style="display: none;" id="casesEdit">
+          <thead>
+            <tr>
+              <th>Input</th>
+              <th>Correct output</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+
+        <button hidden class="btn btn-primary" style="display: none;" id="btnAddCase" onclick="addNewEmptyCase();">Add new case</button>
+      </div>
+
+
+      <!-- Save edits button -->
+    <button hidden class="btn btn-primary" id="saveEditPartBtn" style="display: none;">Save edits</button>
+
+    <div>
+      <h2 id="partCompletion" class="text-success"></h2>
+    </div>
+
+    <div id="partCompletions" style="display: none;">
+      <h2>Completions</h2>
+      {{ range .Completions }}
+        <p>{{ .Login }} - {{ .CompletionTimeUnix }}</p>
+      {{ end }}
+    </div>
+
+    <p><span id="errorMessage" class="text-danger"></span></p> 
+
+  </main>
+</div>
+
+<script>
+  async function uploadTaskFile(partId) {
+    let fileInput = document.getElementById("taskFileInput").files[0];
+    if (!fileInput) {
+        return;
+    }
+
+    if (fileInput.size > 8388608) {
+      // Too big
+      document.getElementById("errorMessage").innerText = "File is too big!";
+      return;
+    }
+    let formData = new FormData();
+
+    formData.append("taskFile", fileInput);
+    formData.append("partId", partId);
+
+    let response = await fetch("/api/part/taskFile/create", {
+      method: "POST",
+      headers: {
+        "Authorization": "Basic " + btoa(getLogin() + ":" + getUserPassword())
+      },
+      body: formData,
+    });
+    let txt = await response.text();
+
+    return txt;
+  }
+
+    function addNewEmptyCase() {
+      let tableBody = document.getElementById("casesEdit").getElementsByTagName("tbody")[0];
+      // let tableBody = document.getElementById("cases-"+String(partNum)).getElementsByTagName("tbody")[0];
+
+      let newRow = tableBody.insertRow();
+      let cellInput = newRow.insertCell();
+      cellInput.innerHTML = "<textarea></textarea>";
+      // cellInput.innerHTML = "<input type='text'>";
+      let cellCorrectOutput = newRow.insertCell();
+      // cellCorrectOutput.innerHTML = "<input type='text'>";
+      cellCorrectOutput.innerHTML = "<textarea></textarea>";
+  }
+
+  function editPart() {
+    // Transform page for editing
+    let editPartBtn = document.getElementById("editPartBtn");
+    editPartBtn.hidden = false;
+    editPartBtn.style.display = "block";
+
+    let savePartBtn = document.getElementById("saveEditPartBtn");
+    savePartBtn.hidden = false;
+    savePartBtn.style.display = "block";
+
+    let contentsEdit = document.getElementById("contentsEdit");
+    contentsEdit.hidden = false;
+    contentsEdit.style.display = "block";
+    contentsEdit.value = document.getElementById("contents").innerText;
+
+    let taskEdit = document.getElementById("taskEdit");
+    taskEdit.hidden = false;
+    taskEdit.style.display = "block";
+    taskEdit.value = document.getElementById("task").innerText;
+
+    let addCaseBtn = document.getElementById("btnAddCase");
+    addCaseBtn.hidden = false;
+    addCaseBtn.style.display = "block";
+  
+    let casesEditTable = document.getElementById("casesEdit");
+    casesEditTable.hidden = false;
+    casesEditTable.style.display = "block";
+
+    document.getElementById("solutionForm").style.display = "none";
+
+    document.getElementById("deletePartBtn").style.display = "block";
+
+    let cases = document.getElementsByClassName("cases");
+    for (var i = 0, pcase; pcase = cases[i]; i++) {
+      pcase.getElementsByTagName("button")[0].style.display = "flex";
+    }
+
+    document.getElementById("editPartBtn").style.display = "none";
+
+    document.getElementById("taskFileDiv").style.display = "block";
+  }
+
+  async function saveChanges() {
+    let courseID = document.getElementById("courseId").innerText;
+    let partId = document.getElementById("partId").innerText;
+
+    // Update contents and task
+    let updatedContents = document.getElementById("contentsEdit").innerText;
+    let updatedTask = document.getElementById("taskEdit").innerText;
+    let updatedPart = {
+      id: Number(partId),
+      courseId: Number(courseID),
+      name: document.getElementById("partName").innerText,
+      info: document.getElementById("partInfo").innerText,
+      contents: document.getElementById("contentsEdit").value,
+      task: document.getElementById("taskEdit").value,
+    };
+    
+    let response = await updatePart(partId, getLogin(), getUserPassword(), updatedPart);
+    let txt = await response.text();
+
+    // Add new cases
+    var table = document.getElementById("casesEdit").getElementsByTagName("tbody")[0];
+    for (var i = 0, row; row = table.rows[i]; i++) {
+      let response = await postNewCase(getLogin(), getUserPassword(), {
+          courseId: Number(courseID),
+          coursePartId: Number(partId),
+          input: String(row.cells[0].getElementsByTagName("textarea")[0].value),
+          correctOutput: String(row.cells[1].getElementsByTagName("textarea")[0].value),
+      });
+      let txt = await response.text();
+    }
+
+    // Upload task file
+    await uploadTaskFile(partId);
+
+    window.location.reload();
+  }
+
+  async function submitSolution() {
+    document.getElementById("taskErrorMessage").innerText = "";
+    
+    // Get code
+    let code = document.getElementById("taskCodeInput").value;
+    if (code.length <= 3) {
+      return;
+    }
+    
+    // Send out code and get results
+    let response = await test(getLogin(), getUserPassword(), {
+      codeText: document.getElementById("taskCodeInput").value,
+      partId: Number(document.getElementById("partId").innerText),
+      language: "cpp",
+    });
+
+    if (!response.ok) {
+      let txt = await response.text();
+      document.getElementById("taskErrorMessage").innerText = txt;
+      return;
+    }
+
+    let responseJson = await response.json();
+
+    responseJson.forEach(result => {
+      let caseP = document.getElementById("case-"+result.case.id);
+
+      if (result.passed === true) {
+        caseP.classList.remove("text-danger")
+        caseP.classList.add("text-success")
+      } else {
+        caseP.classList.remove("text-success")
+        caseP.classList.add("text-danger")
+      }
+    });
+  }
+
+
+  async function partDelete() {
+    let response = await deleteCoursePart(
+      document.getElementById("partId").innerText,
+      getLogin(),
+      getUserPassword()
+    );
+    let text = await response.text();
+
+    return text
+  }
+
+  async function caseDelete(caseId) {
+    let response = await deleteCase(caseId, getLogin(), getUserPassword());
+    let txt = await response.text();
+
+    document.getElementById("case-"+caseId).style.display = "none";
+    return txt;
+  }
+
+  document.addEventListener('DOMContentLoaded', async function() {
+    if (getLogin() === document.getElementById("courseCreatorLogin").innerText) {
+      // This is a course creator
+
+      // Allow adding contents, task and cases
+      let editButton = document.getElementById("editPartBtn");
+      editButton.hidden = false;
+      editButton.style.display = "block";
+      editButton.addEventListener("click", event => {
+        editPart();
+      });
+
+      document.getElementById("saveEditPartBtn").addEventListener("click", event => {
+        saveChanges();
+      });
+
+      document.getElementById("deletePartBtn").addEventListener("click", event => {
+        let confirmation = prompt("Are you sure? Type YES for confirmation")
+        if (confirmation == "YES") {
+          partDelete();
+          window.location.reload();
+        }
+      })
+
+      document.getElementById("partCompletions").style.display = "block";
+    }
+
+    // Part completion for user
+    let completions = await getUserCompletions(getLogin(), getUserPassword());
+    if (!completions.ok) {
+      return;
+    }
+
+    let completionJson = await completions.json();
+    if (completionJson == null) {
+      return;
+    }
+
+    for (var i = 0; i < completionJson.length; i++) {
+      let completion = completionJson[i];
+      if (completion.partId == document.getElementById("partId").innerText) {
+        // Mark as done
+        document.getElementById("partCompletion").innerText = "Part completed!";
+      }
+    }
+  });
+</script>
+
+{{ end }}

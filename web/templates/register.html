@@ -1,0 +1,92 @@
+{{ template "base" . }}
+
+{{ define "content" }}
+
+<main class="d-flex flex-wrap align-content-center container my-5 flex-column">
+    <div class="p-2 flex-fill text-wrap text-center border shadow-lg">
+        <h3 class="h3 mb-3 fw-normal">Register <span title="Passwords are hashed client-side, your information is protected">
+            <img src="/static/images/info-circle.svg" alt="Information"></span>
+        </h3>
+        <form onsubmit="return false;">
+            <div class="mb-3 input-group">
+                <img src="/static/images/universal-access.svg" alt="Login" class="input-group-text">
+                <input 
+                    type="text" 
+                    class="form-control" 
+                    id="input-login" 
+                    aria-describedby="Login"
+                    aria-label="Login"
+                    placeholder="Login"
+                    required
+                    minlength="3">
+            </div>
+
+            <div class="mb-3 input-group">
+                <img src="/static/images/envelope-at.svg" alt="Email" class="input-group-text">
+                <input 
+                    type="email" 
+                    class="form-control" 
+                    id="input-email" 
+                    aria-describedby="Email"
+                    aria-label="login@example.com"
+                    placeholder="login@example.com"
+                    required
+                    minlength="3">
+            </div>
+
+            <div class="mb-3 input-group">
+                <img src="/static/images/key.svg" alt="Password" class="input-group-text">
+                <input 
+                    type="password" 
+                    class="form-control" 
+                    id="input-password" 
+                    aria-describedby="Password"
+                    aria-label="Password"
+                    placeholder="Password"
+                    required
+                    minlength="3">
+            </div>
+
+            <p><span id="error_message" class="text-danger"></span></p> 
+            <input type="submit" value="Register" class="btn btn-primary" onclick="register();">
+        </form>    
+    </div>
+</main>
+
+<script>
+async function register() {
+    let loginInput = document.getElementById("input-login");
+    let login = String(loginInput.value).trim();
+    if (login.length < 3) {
+        return;
+    }
+
+    let emailInput = document.getElementById("input-email");
+    let email = String(emailInput.value).trim();
+    if (email.length < 3) {
+        return;
+    }
+
+    let passwordInput = document.getElementById("input-password");
+    let password = String(passwordInput.value);
+    if (password.length < 3) {
+        return;
+    }
+
+    let passwordSHA256 = sha256(password);
+    let postData = {
+        login: login,
+        email: email,
+        password: passwordSHA256,
+    };
+
+    let response = await postNewUser(postData);
+
+    if (response.ok) {
+        window.location.replace("/");
+    } else {
+        document.getElementById("error_message").innerText = await response.text();
+    }
+};
+</script>
+{{ end }}

@@ -1,0 +1,56 @@
+package domain
+
+import (
+	"fmt"
+	"time"
+)
+
+type Duration time.Duration
+
+// UnmarshalYAML implements the yaml.Unmarshaler interface for the custom Duration type,
+// allowing custom parsing of duration strings from YAML.
+func (d *Duration) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	var s string
+	if err := unmarshal(&s); err != nil {
+		return err
+	}
+	parsedDuration, err := time.ParseDuration(s)
+	if err != nil {
+		return fmt.Errorf("failed to parse duration: %w", err)
+	}
+	*d = Duration(parsedDuration)
+	return nil
+}
+
+type Config struct {
+	Server   `yaml:"server" json:"server"`
+	Database `yaml:"database" json:"database"`
+	Sandbox  `yaml:"sandbox" json:"sandbox"`
+	Auth     `yaml:"auth" json:"auth"`
+}
+
+type Server struct {
+	Port    string   `yaml:"port" json:"port"`
+	Timeout Duration `yaml:"timeout" json:"timeout"`
+}
+
+type Database struct {
+	Host     string `yaml:"host" json:"host"`
+	Port     int    `yaml:"port" json:"port"`
+	User     string `yaml:"user" json:"user"`
+	Password string `yaml:"password" json:"password"`
+	Name     string `yaml:"name" json:"name"`
+}
+
+type Sandbox struct {
+	MemoryLimit   string   `yaml:"memory_limit" json:"memory_limit"`
+	Timeout       Duration `yaml:"timeout" json:"timeout"`
+	MaxConcurrent int      `yaml:"max_concurrent" json:"max_concurrent"`
+}
+
+type Auth struct {
+	AccessSecret  string   `yaml:"access_secret" json:"access_secret"`
+	RefreshSecret string   `yaml:"refresh_secret" json:"refresh_secret"`
+	AccessExpiry  Duration `yaml:"access_expiry" json:"access_expiry"`
+	RefreshExpiry Duration `yaml:"refresh_expiry" json:"refresh_expiry"`
+}

@@ -1,0 +1,160 @@
+{{ template "base" . }}
+
+{{ define "content" }}
+
+
+
+<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
+  <!-- Course creation  -->
+  <div>
+    <form onsubmit="return false;">
+      <p class="form-group">
+        <label for="courseName" class="form-label">Course Name</label> <br>
+        <input type="text" name="courseName" id="courseName" minlength="3" required placeholder="Course name" class="form-control">
+      </p>
+    
+      <p class="form-group">
+          <label for="info" class="form-label">General Information</label> <br>
+          <textarea name="info" id="courseInfo" cols="30" rows="10" minlength="3" required placeholder="General information" class="form-control"></textarea>
+      </p>
+
+      <p class="form-group">
+        <label for="courseThumbnail">Thumbnail</label>
+        <input class="form-control-file" type="file" name="courseThumbnail" id="courseThumbnail">
+      </p>
+    </form>
+  </div>
+
+  <!-- Part creation -->
+  <p><button id="btnAddNewPartInitial" class="btn btn-primary" onclick="addNewEmptyPart();">Add a new part</button></p>
+  <div class="partCreationTemplate" style="display: none;">
+    <form onsubmit="return false;">
+      <p>
+        <label for="partName">Part name</label> <br>
+        <input type="text" name="partName" class="partName" placeholder="Part name" class="form-control">
+      </p>
+      <p>
+        <label for="partInfo">Part general information</label> <br>
+        <textarea name="partInfo" id="" cols="30" rows="4" class="partInfo" placeholder="Part Information" class="form-control"></textarea>
+      </p>
+    </form>
+    <p><button class="btn btn-primary btnAddNewPart" onclick="addNewEmptyPart();">Add a new part</button></p>
+  </div>
+
+
+
+  <p><span id="errorMessage" class="text-danger"></span></p> 
+
+  <p>
+    <button class="btn btn-primary" onclick="createCourse();">Submit</button>
+  </p>
+</div>
+
+<script>
+  async function uploadThumbnail(courseId) {
+    let fileInput = document.getElementById("courseThumbnail").files[0];
+    if (!fileInput) {
+        return;
+    }
+    
+    if (fileInput.size > 8388608) {
+      // Too big
+      document.getElementById("errorMessage").innerText = "File is too big!";
+      return;
+    }
+
+    let formData = new FormData();
+
+    formData.append("thumbnail", fileInput);
+    formData.append("courseId", courseId);
+
+    let response = await fetch("/api/course/thumbnail/create", {
+      method: "POST",
+      headers: {
+        "Authorization": "Basic " + btoa(getLogin() + ":" + getUserPassword())
+      },
+      body: formData,
+    });
+    let txt = await response.text();
+
+    return txt;
+  }
+
+  function addNewEmptyPart() {
+    document.getElementById("btnAddNewPartInitial").style.display = "none";
+
+    let template = document.getElementsByClassName("partCreationTemplate")[0];
+
+    // Clone the section
+    let newPart = template.cloneNode(true);
+    newPart.style.display = "block";
+
+    // Insert a new one after
+    let parts = document.getElementsByClassName("partCreation");
+    if (parts.length == 0) {
+      document.getElementById("btnAddNewPartInitial").after(newPart);
+    } else {
+      let lastPart = parts[parts.length - 1];
+      lastPart.after(newPart);
+      // Hide button for the now before-last part creation section
+      lastPart.getElementsByClassName("btnAddNewPart")[0].style.display = "none";
+    }
+    newPart.setAttribute("class", "partCreation");
+  }
+
+  async function createCourse() {
+    // Check if we're mentor or not
+    let resp = await getUser(getLogin(), getUserPassword());
+    if (!resp.ok) {
+      return;
+    }
+
+    let userData = await resp.json();
+    if (!userData.isMentor) {
+      document.getElementById("errorMessage").innerText = "You're not a mentor!";
+      return;
+    }
+
+    // Fetch course information and post it
+    let name = String(document.getElementById("courseName").value).trim();
+    if (name.length <= 0) {
+      return;
+    }
+
+    let info = String(document.getElementById("courseInfo").value).trim();
+
+    let data = {
+      courseName : name,
+      info : info,
+    };
+    let response = await postNewCourse(getLogin(), getUserPassword(), data);
+    let courseID = await response.text();
+
+    // Get declared course parts
+    let parts = document.getElementsByClassName("partCreation");
+    if (parts.length > 0) {
+      for (var i = 0, part; part = parts[i]; i++) {
+        // Create a new course part foundation (Contents and task are to be done on another page)
+        if (String(part.getElementsByClassName("partName")[0].value).trim() == "") {
+          continue;
+        }
+
+        let newPart = {
+          courseID: Number(courseID),
+          name: String(part.getElementsByClassName("partName")[0].value).trim(),
+          info: String(part.getElementsByClassName("partInfo")[0].value).trim()
+        }
+        let partResponse = await postNewCoursePart(getLogin(), getUserPassword(), newPart);
+        let partID = await partResponse.text();
+      }
+    }
+
+    // Upload thumbnail
+    await uploadThumbnail(courseID);
+
+    // Redirect to the newly created course page
+    window.location.replace("/course/"+courseID);
+  }
+</script>
+
+{{ end }}
