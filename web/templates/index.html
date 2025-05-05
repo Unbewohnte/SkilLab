@@ -2,11 +2,6 @@
 
 {{ define "content" }}
 
-<!-- <main>
-    <div class="d-flex flex-wrap" id="courses">
-    
-    </div>
-</main> -->
 <div id="courses" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
     {{ if .}}
         {{ range . }}
@@ -30,15 +25,6 @@
         {{ end }}
     {{ end }}
 </div>
-<!-- 
-<div class="container text-center" style="margin-top: 4ch;">
-    {{ range . }}
-        <p> 
-            <a href="/course/{{ .ID }}"> {{ .CourseName }} </a>
-            <br>
-            <pre> {{ .Info }}</pre>
-         </p>
-    {{ end }}
-</div> -->
+
 
 {{ end }}

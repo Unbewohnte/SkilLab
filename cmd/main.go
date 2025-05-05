@@ -9,6 +9,8 @@ import (
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"fmt"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -16,7 +18,13 @@ import (
 )
 
 func main() {
-	cfg, err := config.LoadConfig("../configs/config.json")
+	exePath, err := os.Executable()
+	if err != nil {
+		panic(err)
+	}
+	exeDir := filepath.Dir(exePath)
+
+	cfg, err := config.LoadConfig(filepath.Join(exeDir, "configs/config.yaml"))
 	if err != nil {
 		panic(err)
 	}
@@ -47,9 +55,10 @@ func main() {
 	authRepo := repository.NewAuthRepository(db)
 	authService := service.NewAuthService(authRepo, tokenManager)
 	authHandler := handler.NewAuthHandler(authService)
+	pageHandler := handler.NewPageHandler(service.CourseService{})
 
 	// Setup router
-	router := app.NewRouter(authHandler)
+	router := app.NewRouter(exeDir, app.NewHandlers(authHandler, pageHandler))
 
 	// Add protected routes
 	protected := router.Group("/")
@@ -57,7 +66,7 @@ func main() {
 	// protected.GET("/profile", userHandler.GetProfile) // Uncomment when userHandler exists
 
 	// Start server
-	port := ":8080"
+	port := ":8000"
 	fmt.Printf("Server running on port %s\n", port)
 	router.Run(port)
 }

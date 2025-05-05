@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"net/mail"
 	"time"
 
 	"Unbewohnte/SkilLab/internal/domain"
@@ -18,11 +19,6 @@ type AuthService struct {
 	tokenManager *jwt.TokenManager
 }
 
-// // Change handler to accept pointer receiver
-// func NewAuthHandler(authService *AuthService) *AuthHandler {
-// 	return &AuthHandler{authService: authService}
-// }
-
 func NewAuthService(repo repository.AuthRepository, tm *jwt.TokenManager) *AuthService {
 	return &AuthService{repo: repo, tokenManager: tm}
 }
@@ -30,6 +26,10 @@ func NewAuthService(repo repository.AuthRepository, tm *jwt.TokenManager) *AuthS
 func (s *AuthService) Register(ctx context.Context, req *domain.RegisterRequest) (*domain.User, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
+		return nil, err
+	}
+
+	if _, err := mail.ParseAddress(req.Email); err != nil {
 		return nil, err
 	}
 
