@@ -1,92 +1,99 @@
-{{ template "base" . }}
+{{ define "part" }}
 
-{{ define "content" }}
+{{ template "header" . }}
 
-<h4 hidden style="display: none;" id="courseId">{{ .Course.ID }}</h4>
-<h4 hidden style="display: none;" id="courseCreatorLogin">{{ .Course.CreatorLogin }}</h4>
-<h4 hidden style="display: none;" id="partId">{{ .Part.ID }}</h4>
-<h4 hidden style="display: none;" id="partName">{{ .Part.Name }}</h4>
-<h4 hidden style="display: none;" id="partInfo">{{ .Part.Info }}</h4>
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
 
-
-<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
-    <main class="px-3">
-      <h1> {{ .Course.CourseName }} - {{ .Part.Name }} <button style="display: none;" class="btn btn-primary" hidden id="editPartBtn">Edit</button></h1>
-      <button style="display: none;" class="btn btn-danger" id="deletePartBtn">Delete Part</button>
-      <div class="lead">
-          <pre id="contents">
-{{ .Part.Contents }}
-          </pre>
-          <textarea name="contentsEdit" id="contentsEdit" cols="30" rows="20" style="display: none;" placeholder="Contents" class="form-control"></textarea>
-      </div>
-
-      <div>
-        <p><h2>Task</h2></p>
-        <pre id="task">
-{{ .Part.Task }}
-        </pre>
-        <textarea name="taskEdit" id="taskEdit" cols="30" rows="15" style="display: none;" placeholder="Task" class="form-control"></textarea>
-       
-        <div id="taskFileDiv" style="display: none;">
-          <!-- Optional File -->
-          <label for="taskFileInput">Task File</label>
-          <input class="form-control-file" type="file" name="taskFileInput" id="taskFileInput">
+    <h4 hidden style="display: none;" id="courseId">{{ .Course.ID }}</h4>
+    <h4 hidden style="display: none;" id="courseCreatorLogin">{{ .Course.CreatorLogin }}</h4>
+    <h4 hidden style="display: none;" id="partId">{{ .Part.ID }}</h4>
+    <h4 hidden style="display: none;" id="partName">{{ .Part.Name }}</h4>
+    <h4 hidden style="display: none;" id="partInfo">{{ .Part.Info }}</h4>
+    
+    
+    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
+        <main class="px-3">
+          <h1> {{ .Course.CourseName }} - {{ .Part.Name }} <button style="display: none;" class="btn btn-primary" hidden id="editPartBtn">Edit</button></h1>
+          <button style="display: none;" class="btn btn-danger" id="deletePartBtn">Delete Part</button>
+          <div class="lead">
+              <pre id="contents">
+    {{ .Part.Contents }}
+              </pre>
+              <textarea name="contentsEdit" id="contentsEdit" cols="30" rows="20" style="display: none;" placeholder="Contents" class="form-control"></textarea>
+          </div>
+    
+          <div>
+            <p><h2>Task</h2></p>
+            <pre id="task">
+    {{ .Part.Task }}
+            </pre>
+            <textarea name="taskEdit" id="taskEdit" cols="30" rows="15" style="display: none;" placeholder="Task" class="form-control"></textarea>
+           
+            <div id="taskFileDiv" style="display: none;">
+              <!-- Optional File -->
+              <label for="taskFileInput">Task File</label>
+              <input class="form-control-file" type="file" name="taskFileInput" id="taskFileInput">
+            </div>
+    
+          </div>
+    
+          <div>
+            <form onsubmit="return false;" id="solutionForm">
+              <label for="taskCodeInput">Solution</label> <br>
+              <textarea name="taskCodeInput" id="taskCodeInput" cols="30" rows="10" minlength="3" required placeholder="Your code goes here" class="form-control"></textarea>
+              <input type="submit" class="btn btn-primary" value="Submit" onclick="submitSolution();">
+              <p><span id="taskErrorMessage" class="text-danger"></span></p> 
+            </form>
+          
+            <h3>Cases</h3>
+            {{ range .PartCases }}
+              <pre id="case-{{ .ID }}" class="cases">
+    Input:
+    {{ .Input }}
+    Output: 
+    {{ .CorrectOutput }}
+    <button class="btn btn-danger" style="display: none;" onclick="caseDelete('{{.ID}}');">Delete</button>
+              </pre>
+          {{ end }}
+    
+            <table hidden style="display: none;" id="casesEdit">
+              <thead>
+                <tr>
+                  <th>Input</th>
+                  <th>Correct output</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+    
+            <button hidden class="btn btn-primary" style="display: none;" id="btnAddCase" onclick="addNewEmptyCase();">Add new case</button>
+          </div>
+    
+    
+          <!-- Save edits button -->
+        <button hidden class="btn btn-primary" id="saveEditPartBtn" style="display: none;">Save edits</button>
+    
+        <div>
+          <h2 id="partCompletion" class="text-success"></h2>
         </div>
-
-      </div>
-
-      <div>
-        <form onsubmit="return false;" id="solutionForm">
-          <label for="taskCodeInput">Solution</label> <br>
-          <textarea name="taskCodeInput" id="taskCodeInput" cols="30" rows="10" minlength="3" required placeholder="Your code goes here" class="form-control"></textarea>
-          <input type="submit" class="btn btn-primary" value="Submit" onclick="submitSolution();">
-          <p><span id="taskErrorMessage" class="text-danger"></span></p> 
-        </form>
-      
-        <h3>Cases</h3>
-        {{ range .PartCases }}
-          <pre id="case-{{ .ID }}" class="cases">
-Input:
-{{ .Input }}
-Output: 
-{{ .CorrectOutput }}
-<button class="btn btn-danger" style="display: none;" onclick="caseDelete('{{.ID}}');">Delete</button>
-          </pre>
-      {{ end }}
-
-        <table hidden style="display: none;" id="casesEdit">
-          <thead>
-            <tr>
-              <th>Input</th>
-              <th>Correct output</th>
-            </tr>
-          </thead>
-          <tbody>
-          </tbody>
-        </table>
-
-        <button hidden class="btn btn-primary" style="display: none;" id="btnAddCase" onclick="addNewEmptyCase();">Add new case</button>
-      </div>
-
-
-      <!-- Save edits button -->
-    <button hidden class="btn btn-primary" id="saveEditPartBtn" style="display: none;">Save edits</button>
-
-    <div>
-      <h2 id="partCompletion" class="text-success"></h2>
+    
+        <div id="partCompletions" style="display: none;">
+          <h2>Completions</h2>
+          {{ range .Completions }}
+            <p>{{ .Login }} - {{ .CompletionTimeUnix }}</p>
+          {{ end }}
+        </div>
+    
+        <p><span id="errorMessage" class="text-danger"></span></p> 
+    
+      </main>
     </div>
 
-    <div id="partCompletions" style="display: none;">
-      <h2>Completions</h2>
-      {{ range .Completions }}
-        <p>{{ .Login }} - {{ .CompletionTimeUnix }}</p>
-      {{ end }}
-    </div>
-
-    <p><span id="errorMessage" class="text-danger"></span></p> 
-
-  </main>
-</div>
+    {{ template "footer" . }}
+</body>
+</html>
 
 <script>
   async function uploadTaskFile(partId) {

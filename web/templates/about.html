@@ -1,16 +1,22 @@
-{{ template "base" . }}
+{{ define "about" }}
 
-{{ define "content" }}
+{{ template "header" . }}
 
-<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
-    <main class="px-3">
-      <h1>Dela.</h1>
-      <p class="lead">A free and open-source web TODO list</p>
-      <p class="lead">
-        <a href="/login" class="btn btn-lg btn-primary">Login</a>
-        <a href="/register" class="btn btn-lg btn-primary">Register</a>
-      </p>
-    </main>
-</div>
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
+      <main class="px-3">
+        <h1>Dela.</h1>
+        <p class="lead">Information</p>
+        <p class="lead">
+          <a href="/login" class="btn btn-lg btn-primary">Login</a>
+          <a href="/registration" class="btn btn-lg btn-primary">Registration</a>
+        </p>
+      </main>
+  </div>
+
+    {{ template "footer" . }}
+</body>
+</html>
 
 {{ end }}

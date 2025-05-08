@@ -1,57 +1,65 @@
-{{ template "base" . }}
+{{ define "course" }}
 
-{{ define "content" }}
+{{ template "header" . }}
 
-<h6 style="display: none;" id="courseCreatorLogin">{{ .Course.CreatorLogin }}</h6>
-<h6 style="display: none;" id="courseID">{{ .Course.ID }}</h6>
-<h6 style="display: none;" id="courseName">{{ .Course.CourseName }}</h6>
-<h6 style="display: none;" id="courseThumbnail">{{ .Course.ImagePath }}</h6>
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
 
-
-
-<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
-    <main class="px-3">
-      <h1>{{ .Course.CourseName }} <button style="display: none;" class="btn btn-primary" id="editCourseBtn">Edit</button></h1>
-      <button style="display: none;" class="btn btn-danger" id="deleteCourseBtn">Delete Course</button>
-
-      <p class="form-group" style="display: none;" id="courseThumbnailInput">
-        <label for="courseThumbnail">Thumbnail</label>
-        <input class="form-control-file" type="file" name="courseThumbnail" id="updatedThumbnail">
-      </p>
-
-      <div>
-        <pre class="lead" id="courseInfo">{{ .Course.Info }}</pre>
-        <textarea style="display: none;" name="courseInfoEdit" id="courseInfoEdit" cols="30" rows="10" placeholder="Course Info" class="form-control"></textarea>
-      </div>
-      
-      <div>
-        <h2>Parts</h2>
-        {{ range .Parts }}
-          <p> <a href="/part/{{ .ID }}"> {{ .Name }} </a> <br> {{ .Info }} </p>
-        {{ end }}
-      </div>
-
-      <!-- Part creation -->
-      <p><button id="btnAddNewPartInitial" style="display: none;" class="btn btn-primary" onclick="addNewEmptyPart();">Add a new part</button></p>
-      <div class="partCreationTemplate" style="display: none;">
-        <form onsubmit="return false;">
-          <p>
-            <label for="partName">Part name</label> <br>
-            <input type="text" name="partName" class="partName" placeholder="Part name" class="form-control">
+    <h6 style="display: none;" id="courseCreatorLogin">{{ .Course.CreatorLogin }}</h6>
+    <h6 style="display: none;" id="courseID">{{ .Course.ID }}</h6>
+    <h6 style="display: none;" id="courseName">{{ .Course.CourseName }}</h6>
+    <h6 style="display: none;" id="courseThumbnail">{{ .Course.ImagePath }}</h6>
+    
+    
+    
+    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
+        <main class="px-3">
+          <h1>{{ .Course.CourseName }} <button style="display: none;" class="btn btn-primary" id="editCourseBtn">Edit</button></h1>
+          <button style="display: none;" class="btn btn-danger" id="deleteCourseBtn">Delete Course</button>
+    
+          <p class="form-group" style="display: none;" id="courseThumbnailInput">
+            <label for="courseThumbnail">Thumbnail</label>
+            <input class="form-control-file" type="file" name="courseThumbnail" id="updatedThumbnail">
           </p>
-          <p>
-            <label for="partInfo">Part general information</label> <br>
-            <textarea name="partInfo" id="" cols="30" rows="4" class="partInfo" placeholder="Part Information" class="form-control"></textarea>
-          </p>
-        </form>
-        <p><button class="btn btn-primary btnAddNewPart" onclick="addNewEmptyPart();">Add a new part</button></p>
-      </div>
+    
+          <div>
+            <pre class="lead" id="courseInfo">{{ .Course.Info }}</pre>
+            <textarea style="display: none;" name="courseInfoEdit" id="courseInfoEdit" cols="30" rows="10" placeholder="Course Info" class="form-control"></textarea>
+          </div>
+          
+          <div>
+            <h2>Parts</h2>
+            {{ range .Parts }}
+              <p> <a href="/part/{{ .ID }}"> {{ .Name }} </a> <br> {{ .Info }} </p>
+            {{ end }}
+          </div>
+    
+          <!-- Part creation -->
+          <p><button id="btnAddNewPartInitial" style="display: none;" class="btn btn-primary" onclick="addNewEmptyPart();">Add a new part</button></p>
+          <div class="partCreationTemplate" style="display: none;">
+            <form onsubmit="return false;">
+              <p>
+                <label for="partName">Part name</label> <br>
+                <input type="text" name="partName" class="partName" placeholder="Part name" class="form-control">
+              </p>
+              <p>
+                <label for="partInfo">Part general information</label> <br>
+                <textarea name="partInfo" id="" cols="30" rows="4" class="partInfo" placeholder="Part Information" class="form-control"></textarea>
+              </p>
+            </form>
+            <p><button class="btn btn-primary btnAddNewPart" onclick="addNewEmptyPart();">Add a new part</button></p>
+          </div>
+    
+        <button style="display: none;" class="btn btn-primary" id="saveEditCourseBtn">Save edits</button>
+    
+        <p><span id="errorMessage" class="text-danger"></span></p> 
+      </main>
+    </div>
 
-    <button style="display: none;" class="btn btn-primary" id="saveEditCourseBtn">Save edits</button>
+    {{ template "footer" . }}
+</body>
+</html>
 
-    <p><span id="errorMessage" class="text-danger"></span></p> 
-  </main>
-</div>
 
 <script>  
   async function uploadThumbnail(courseId) {

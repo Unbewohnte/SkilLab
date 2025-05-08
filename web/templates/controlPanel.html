@@ -1,26 +1,28 @@
-{{ template "base" . }}
+{{ define "controlPanel" }}
 
-{{ define "content" }}
+{{ template "header" . }}
 
-<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
-    <main>
-        <div class="row mb-3 text-center">
-            <div class="col-xl-4 themed-grid-col">
-                
-            </div>
-            <div class="col-xl-4 themed-grid-col">
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
 
-            </div>
-            <div class="col-xl-4 themed-grid-col">
-
-            </div>
-          </div>
-    </main>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', async function() {
+    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
+        <main>
+            <div class="row mb-3 text-center">
+                <div class="col-xl-4 themed-grid-col">
+                    
+                </div>
+                <div class="col-xl-4 themed-grid-col">
     
-});
-</script>
+                </div>
+                <div class="col-xl-4 themed-grid-col">
+    
+                </div>
+              </div>
+        </main>
+    </div>
+
+    {{ template "footer" . }}
+</body>
+</html>
+
 {{ end }}

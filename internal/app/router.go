@@ -38,49 +38,49 @@ func NewRouter(wdir string, handlers Handlers) *gin.Engine {
 	router.GET("/users/:userId", handlers.pageHandler.ServeUserPage)
 
 	router.GET("/", func(c *gin.Context) {
-		c.HTML(200, "index.html", gin.H{
+		c.HTML(200, "index", gin.H{
 			"Title": "SkilLab",
 		})
 	})
 
-	router.GET("/register", func(c *gin.Context) {
-		c.HTML(200, "register.html", gin.H{
+	router.GET("/registration", func(c *gin.Context) {
+		c.HTML(200, "registration", gin.H{
 			"Title": "Registration form",
 		})
 	})
 
 	router.GET("/login", func(c *gin.Context) {
-		c.HTML(200, "login.html", gin.H{
+		c.HTML(200, "login", gin.H{
 			"Title": "Login form",
 		})
 	})
 
 	router.GET("/404", func(c *gin.Context) {
-		c.HTML(200, "404.html", gin.H{
+		c.HTML(200, "404", gin.H{
 			"Title": "Not found!",
 		})
 	})
 
 	router.GET("/about", func(c *gin.Context) {
-		c.HTML(200, "about.html", gin.H{
+		c.HTML(200, "about", gin.H{
 			"Title": "About",
 		})
 	})
 
 	router.GET("/course/create", func(c *gin.Context) {
-		c.HTML(200, "courseCreation.html", gin.H{
+		c.HTML(200, "courseCreation", gin.H{
 			"Title": "Create course",
 		})
 	})
 
 	router.GET("/course/edit", func(c *gin.Context) {
-		c.HTML(200, "course.html", gin.H{
+		c.HTML(200, "course", gin.H{
 			"Title": "Edit course",
 		})
 	})
 
 	router.GET("/admin/panel", func(c *gin.Context) {
-		c.HTML(200, "controlPanel.html", gin.H{
+		c.HTML(200, "controlPanel", gin.H{
 			"Title": "Control panel",
 		})
 	})

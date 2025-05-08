@@ -1,14 +1,21 @@
-{{ template "base" . }}
+{{ define "404" }}
 
-{{ define "content" }}
+{{ template "header" . }}
 
-<main class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
-  <div class="p-2 flex-fill text-wrap text-center">
-    <h1 class="text-danger display-2">Error!</h1>
-    <img src="/static/images/emoji-frown.svg" alt="Sad face" width="128px" >
-    <p>Sorry! Something went wrong somewhere!</p>
-    <p><u>Try to reload the faulty page or try again later</u></p>
-  </div>
-</main>
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+
+    <main class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
+      <div class="p-2 flex-fill text-wrap text-center">
+        <h1 class="text-danger display-2">Error!</h1>
+        <img src="/static/images/emoji-frown.svg" alt="Sad face" width="128px" >
+        <p>Sorry! Something went wrong somewhere!</p>
+        <p><u>Try to reload the faulty page or try again later</u></p>
+      </div>
+    </main>
+
+    {{ template "footer" . }}
+</body>
+</html>
 
 {{ end }}

@@ -1,54 +1,59 @@
-{{ template "base" . }}
+{{ define "courseCreation" }}
 
-{{ define "content" }}
+{{ template "header" . }}
 
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
 
-
-<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
-  <!-- Course creation  -->
-  <div>
-    <form onsubmit="return false;">
-      <p class="form-group">
-        <label for="courseName" class="form-label">Course Name</label> <br>
-        <input type="text" name="courseName" id="courseName" minlength="3" required placeholder="Course name" class="form-control">
-      </p>
+    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
+      <!-- Course creation  -->
+      <div>
+        <form onsubmit="return false;">
+          <p class="form-group">
+            <label for="courseName" class="form-label">Course Name</label> <br>
+            <input type="text" name="courseName" id="courseName" minlength="3" required placeholder="Course name" class="form-control">
+          </p>
+        
+          <p class="form-group">
+              <label for="info" class="form-label">General Information</label> <br>
+              <textarea name="info" id="courseInfo" cols="30" rows="10" minlength="3" required placeholder="General information" class="form-control"></textarea>
+          </p>
     
-      <p class="form-group">
-          <label for="info" class="form-label">General Information</label> <br>
-          <textarea name="info" id="courseInfo" cols="30" rows="10" minlength="3" required placeholder="General information" class="form-control"></textarea>
-      </p>
-
-      <p class="form-group">
-        <label for="courseThumbnail">Thumbnail</label>
-        <input class="form-control-file" type="file" name="courseThumbnail" id="courseThumbnail">
-      </p>
-    </form>
-  </div>
-
-  <!-- Part creation -->
-  <p><button id="btnAddNewPartInitial" class="btn btn-primary" onclick="addNewEmptyPart();">Add a new part</button></p>
-  <div class="partCreationTemplate" style="display: none;">
-    <form onsubmit="return false;">
+          <p class="form-group">
+            <label for="courseThumbnail">Thumbnail</label>
+            <input class="form-control-file" type="file" name="courseThumbnail" id="courseThumbnail">
+          </p>
+        </form>
+      </div>
+    
+      <!-- Part creation -->
+      <p><button id="btnAddNewPartInitial" class="btn btn-primary" onclick="addNewEmptyPart();">Add a new part</button></p>
+      <div class="partCreationTemplate" style="display: none;">
+        <form onsubmit="return false;">
+          <p>
+            <label for="partName">Part name</label> <br>
+            <input type="text" name="partName" class="partName" placeholder="Part name" class="form-control">
+          </p>
+          <p>
+            <label for="partInfo">Part general information</label> <br>
+            <textarea name="partInfo" id="" cols="30" rows="4" class="partInfo" placeholder="Part Information" class="form-control"></textarea>
+          </p>
+        </form>
+        <p><button class="btn btn-primary btnAddNewPart" onclick="addNewEmptyPart();">Add a new part</button></p>
+      </div>
+    
+    
+    
+      <p><span id="errorMessage" class="text-danger"></span></p> 
+    
       <p>
-        <label for="partName">Part name</label> <br>
-        <input type="text" name="partName" class="partName" placeholder="Part name" class="form-control">
+        <button class="btn btn-primary" onclick="createCourse();">Submit</button>
       </p>
-      <p>
-        <label for="partInfo">Part general information</label> <br>
-        <textarea name="partInfo" id="" cols="30" rows="4" class="partInfo" placeholder="Part Information" class="form-control"></textarea>
-      </p>
-    </form>
-    <p><button class="btn btn-primary btnAddNewPart" onclick="addNewEmptyPart();">Add a new part</button></p>
-  </div>
+    </div>
 
-
-
-  <p><span id="errorMessage" class="text-danger"></span></p> 
-
-  <p>
-    <button class="btn btn-primary" onclick="createCourse();">Submit</button>
-  </p>
-</div>
+    {{ template "footer" . }}
+</body>
+</html>
 
 <script>
   async function uploadThumbnail(courseId) {

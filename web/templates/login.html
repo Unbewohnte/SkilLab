@@ -1,44 +1,50 @@
-{{ template "base" . }}
+{{ define "login" }}
 
-{{ define "content" }}
+{{ template "header" . }}
 
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
 
-<main class="d-flex flex-wrap align-content-center align-items-center container my-5 flex-column">
-    <div class="p-2 flex-fill text-wrap text-center border shadow-lg">
-        <h3 class="h3 mb-3 fw-normal">Log in</h3>
-        <form onsubmit="return false;">
-            <div class="mb-3 input-group">
-                <img src="/static/images/universal-access.svg" alt="Login" class="input-group-text">
-                <input 
-                    type="text" 
-                    class="form-control" 
-                    id="input-login" 
-                    aria-describedby="Login"
-                    aria-label="Login"
-                    placeholder="Login"
-                    required
-                    minlength="3">
-            </div>
+    <main class="d-flex flex-wrap align-content-center align-items-center container my-5 flex-column">
+        <div class="p-2 flex-fill text-wrap text-center border shadow-lg">
+            <h3 class="h3 mb-3 fw-normal">Log in</h3>
+            <form onsubmit="return false;">
+                <div class="mb-3 input-group">
+                    <img src="/static/images/universal-access.svg" alt="Login" class="input-group-text">
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        id="input-login" 
+                        aria-describedby="Login"
+                        aria-label="Login"
+                        placeholder="Login"
+                        required
+                        minlength="3">
+                </div>
+    
+                <div class="mb-3 input-group">
+                    <img src="/static/images/key.svg" alt="Password" class="input-group-text">
+                    <input 
+                        type="password" 
+                        class="form-control" 
+                        id="input-password" 
+                        aria-describedby="Password"
+                        aria-label="Password"
+                        placeholder="Password"
+                        required
+                        minlength="3">
+                </div>
+                
+                <p><span id="error_message" class="text-danger"></span></p> 
+                <input type="submit" value="Log in" class="btn btn-primary" onclick="logIn()">
+            </form>
+                
+        </div>
+    </main>
 
-            <div class="mb-3 input-group">
-                <img src="/static/images/key.svg" alt="Password" class="input-group-text">
-                <input 
-                    type="password" 
-                    class="form-control" 
-                    id="input-password" 
-                    aria-describedby="Password"
-                    aria-label="Password"
-                    placeholder="Password"
-                    required
-                    minlength="3">
-            </div>
-            
-            <p><span id="error_message" class="text-danger"></span></p> 
-            <input type="submit" value="Log in" class="btn btn-primary" onclick="logIn()">
-        </form>
-            
-    </div>
-</main>
+    {{ template "footer" . }}
+</body>
+</html>
 
 <script>
 async function logIn() {
@@ -65,4 +71,5 @@ async function logIn() {
 }
 
 </script>
+
 {{ end }}
