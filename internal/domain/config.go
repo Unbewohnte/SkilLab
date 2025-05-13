@@ -30,7 +30,7 @@ type Config struct {
 }
 
 type Server struct {
-	Port    string   `yaml:"port" json:"port"`
+	Port    int      `yaml:"port" json:"port"`
 	Timeout Duration `yaml:"timeout" json:"timeout"`
 }
 

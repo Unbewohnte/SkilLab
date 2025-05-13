@@ -6,6 +6,7 @@ import (
 	"Unbewohnte/SkilLab/internal/app/middleware"
 	"Unbewohnte/SkilLab/internal/pkg/config"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
+	"Unbewohnte/SkilLab/internal/pkg/migrator"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"fmt"
@@ -43,6 +44,14 @@ func main() {
 		panic(fmt.Sprintf("Database connection error: %v", err))
 	}
 
+	// Apply migrations
+	migrationsDir := filepath.Join(exeDir, "migrations")
+	if err := migrator.RunMigrations(db, migrationsDir); err != nil {
+		panic(fmt.Sprintf("Migrations failed: %v", err))
+	}
+
+	migrator.RollbackMigrations(db, migrationsDir, 1)
+
 	// Initialize JWT
 	tokenManager := jwt.NewTokenManager(
 		cfg.Auth.AccessSecret,
@@ -66,7 +75,7 @@ func main() {
 	// protected.GET("/profile", userHandler.GetProfile) // Uncomment when userHandler exists
 
 	// Start server
-	port := ":8000"
+	port := fmt.Sprintf(":%d", cfg.Server.Port)
 	fmt.Printf("Server running on port %s\n", port)
 	router.Run(port)
 }
