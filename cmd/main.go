@@ -4,18 +4,21 @@ import (
 	"Unbewohnte/SkilLab/internal/app"
 	"Unbewohnte/SkilLab/internal/app/handler"
 	"Unbewohnte/SkilLab/internal/app/middleware"
+	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/config"
+	"Unbewohnte/SkilLab/internal/pkg/dbverify"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/pkg/migrator"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"time"
 
-	"github.com/jmoiron/sqlx"
-	_ "github.com/lib/pq"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
 func main() {
@@ -39,18 +42,38 @@ func main() {
 		cfg.Database.Name,
 	)
 
-	db, err := sqlx.Connect("postgres", connStr)
+	gormDB, err := gorm.Open(postgres.Open(connStr), &gorm.Config{
+		NowFunc:                                  func() time.Time { return time.Now().UTC() },
+		DisableForeignKeyConstraintWhenMigrating: true,
+	})
 	if err != nil {
 		panic(fmt.Sprintf("Database connection error: %v", err))
 	}
 
+	// Get underlying sql.DB for migrations
+	sqlDB, err := gormDB.DB()
+	if err != nil {
+		panic(err)
+	}
+	defer sqlDB.Close()
+
 	// Apply migrations
 	migrationsDir := filepath.Join(exeDir, "migrations")
-	if err := migrator.RunMigrations(db, migrationsDir); err != nil {
+	if err := migrator.RunMigrations(sqlDB, migrationsDir); err != nil {
 		panic(fmt.Sprintf("Migrations failed: %v", err))
 	}
 
-	migrator.RollbackMigrations(db, migrationsDir, 1)
+	models := []interface{}{
+		&domain.User{},
+		&domain.Role{},
+		&domain.Permission{},
+	}
+
+	// Verify schema before starting server
+	if err := dbverify.VerifyAllTables(gormDB, models); err != nil {
+		log.Fatalf("CRITICAL: Schema verification failed: %v", err)
+		panic(err)
+	}
 
 	// Initialize JWT
 	tokenManager := jwt.NewTokenManager(
@@ -61,7 +84,7 @@ func main() {
 	)
 
 	// Initialize services
-	authRepo := repository.NewAuthRepository(db)
+	authRepo := repository.NewAuthRepository(gormDB)
 	authService := service.NewAuthService(authRepo, tokenManager)
 	authHandler := handler.NewAuthHandler(authService)
 	pageHandler := handler.NewPageHandler(service.CourseService{})
@@ -72,7 +95,6 @@ func main() {
 	// Add protected routes
 	protected := router.Group("/")
 	protected.Use(middleware.JWTAuthorization(tokenManager))
-	// protected.GET("/profile", userHandler.GetProfile) // Uncomment when userHandler exists
 
 	// Start server
 	port := fmt.Sprintf(":%d", cfg.Server.Port)

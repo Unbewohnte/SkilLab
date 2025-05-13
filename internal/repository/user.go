@@ -3,7 +3,7 @@ package repository
 import (
 	"Unbewohnte/SkilLab/internal/domain"
 
-	"github.com/jmoiron/sqlx"
+	"gorm.io/gorm"
 )
 
 type UserRepository interface {
@@ -13,10 +13,11 @@ type UserRepository interface {
 }
 
 type PostgresUserRepo struct {
-	db *sqlx.DB
+	db *gorm.DB
 }
 
 func (r *PostgresUserRepo) Create(user *domain.User) error {
-	query := `INSERT INTO users (...) VALUES (...)`
-	return r.db.Get(user, query)
+	return r.db.Create(user).Error
 }
+
+// Implement other methods using GORM syntax...

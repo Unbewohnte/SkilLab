@@ -1,6 +1,7 @@
 package migrator
 
 import (
+	"database/sql"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,8 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/jmoiron/sqlx"
 )
 
 type Migration struct {
@@ -19,7 +18,7 @@ type Migration struct {
 }
 
 // Creates migrations table if it doesn't exist
-func ensureMigrationsTable(db *sqlx.DB) error {
+func ensureMigrationsTable(db *sql.DB) error {
 	_, err := db.Exec(`
 		CREATE TABLE IF NOT EXISTS migrations (
 			version VARCHAR(255) PRIMARY KEY,
@@ -30,7 +29,7 @@ func ensureMigrationsTable(db *sqlx.DB) error {
 }
 
 // Returns map of applied migrations
-func getAppliedMigrations(db *sqlx.DB) (map[string]bool, error) {
+func getAppliedMigrations(db *sql.DB) (map[string]bool, error) {
 	migrations := make(map[string]bool)
 
 	rows, err := db.Query("SELECT version FROM migrations")
@@ -88,7 +87,7 @@ func readMigrationFiles(dir string) ([]Migration, error) {
 	return migrations, nil
 }
 
-func RollbackMigrations(db *sqlx.DB, migrationsDir string, steps int) error {
+func RollbackMigrations(db *sql.DB, migrationsDir string, steps int) error {
 	if steps < 1 {
 		return fmt.Errorf("steps must be at least 1")
 	}
@@ -139,7 +138,7 @@ func RollbackMigrations(db *sqlx.DB, migrationsDir string, steps int) error {
 		}
 
 		// Execute in transaction
-		tx, err := db.Beginx()
+		tx, err := db.Begin()
 		if err != nil {
 			return fmt.Errorf("failed to begin transaction: %w", err)
 		}
@@ -171,7 +170,7 @@ func RollbackMigrations(db *sqlx.DB, migrationsDir string, steps int) error {
 }
 
 // Main function to run migrations
-func RunMigrations(db *sqlx.DB, migrationsDir string) error {
+func RunMigrations(db *sql.DB, migrationsDir string) error {
 	if err := ensureMigrationsTable(db); err != nil {
 		return fmt.Errorf("failed to ensure migrations table: %w", err)
 	}
@@ -200,7 +199,7 @@ func RunMigrations(db *sqlx.DB, migrationsDir string) error {
 			return fmt.Errorf("failed to read migration file %s: %w", m.FileName, err)
 		}
 
-		tx, err := db.Beginx()
+		tx, err := db.Begin()
 		if err != nil {
 			return fmt.Errorf("failed to begin transaction: %w", err)
 		}
