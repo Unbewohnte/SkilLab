@@ -66,7 +66,6 @@ func main() {
 	models := []interface{}{
 		&domain.User{},
 		&domain.Role{},
-		&domain.Permission{},
 	}
 
 	// Verify schema before starting server
@@ -88,9 +87,10 @@ func main() {
 	authService := service.NewAuthService(authRepo, tokenManager)
 	authHandler := handler.NewAuthHandler(authService)
 	pageHandler := handler.NewPageHandler(service.CourseService{})
+	courseHandler := handler.NewCourseHandler(service.CourseService{})
 
 	// Setup router
-	router := app.NewRouter(exeDir, app.NewHandlers(authHandler, pageHandler))
+	router := app.NewRouter(exeDir, tokenManager, app.NewHandlers(authHandler, pageHandler, courseHandler))
 
 	// Add protected routes
 	protected := router.Group("/")

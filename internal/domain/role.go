@@ -1,15 +1,17 @@
 package domain
 
 import (
-	"time"
-
 	"github.com/google/uuid"
 )
 
 // Role model
 type Role struct {
-	ID        uuid.UUID `gorm:"id" json:"id"`
-	Name      string    `gorm:"name" json:"name"`
-	CreatedAt time.Time `gorm:"created_at" json:"created_at"`
-	UpdatedAt time.Time `gorm:"updated_at" json:"updated_at"`
+	ID          uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	Name        string    `gorm:"uniqueIndex;size:50;not null"`
+	Permissions []string  `gorm:"type:jsonb;not null"`
+}
+
+type UserRole struct {
+	UserID uuid.UUID `gorm:"type:uuid;primaryKey"`
+	RoleID uuid.UUID `gorm:"type:uuid;primaryKey"`
 }

@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 type PageHandler struct {
@@ -18,7 +19,11 @@ func NewPageHandler(courseService service.CourseService) *PageHandler {
 }
 
 func (h *PageHandler) ServeCoursePage(c *gin.Context) {
-	courseID := c.Param("courseId")
+	courseID, err := uuid.FromBytes([]byte(c.Param("courseId")))
+	if err != nil {
+		c.HTML(http.StatusBadRequest, "404.html", nil)
+		return
+	}
 
 	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
 	if err != nil {
@@ -32,7 +37,11 @@ func (h *PageHandler) ServeCoursePage(c *gin.Context) {
 }
 
 func (h *PageHandler) ServeUserPage(c *gin.Context) {
-	userID := c.Param("userId")
+	userID, err := uuid.FromBytes([]byte(c.Param("userId")))
+	if err != nil {
+		c.HTML(http.StatusBadRequest, "404.html", nil)
+		return
+	}
 
 	course, err := h.courseService.GetCourse(c.Request.Context(), userID)
 	if err != nil {

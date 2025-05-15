@@ -14,4 +14,5 @@ type User struct {
 	UpdatedAt    time.Time `gorm:"column:updated_at"`
 	IsActive     bool      `gorm:"column:is_active;default:true;not null"`
 	IsPremium    bool      `gorm:"column:is_premium;default:false;not null"`
+	Roles        []Role    `gorm:"many2many:user_roles;foreignKey:ID;joinForeignKey:UserID;References:ID;joinReferences:RoleID"`
 }
