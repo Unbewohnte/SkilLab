@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
 
 	"Unbewohnte/SkilLab/internal/domain"
@@ -26,6 +27,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 
 	user, err := h.authService.Register(c.Request.Context(), &req)
 	if err != nil {
+		fmt.Printf("Registration error for %+v: %v\n", req, err)
 		c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "Registration failed"})
 		return
 	}

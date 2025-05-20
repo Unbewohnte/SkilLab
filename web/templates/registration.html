@@ -1,13 +1,10 @@
 {{ define "registration" }}
-
 {{ template "header" . }}
-
 <body class="w-100 h-100">
     {{ template "navbar" . }}
-
     <main class="d-flex flex-wrap align-content-center container my-5 flex-column">
         <div class="p-2 flex-fill text-wrap text-center border shadow-lg" style="max-width: 400px;">
-            <h3 class="h3 mb-3 fw-normal">Registration <span title="Passwords are hashed client-side, your information is protected">
+            <h3 class="h3 mb-3 fw-normal">Registration <span title="Passwords are hashed server-side, your information is protected">
                 <img src="/static/images/info-circle.svg" alt="Information"></span>
             </h3>
             <form id="registerForm" onsubmit="event.preventDefault(); register();">
@@ -55,11 +52,9 @@
             </form>    
         </div>
     </main>
-
     {{ template "footer" . }}
 </body>
 </html>
-
 
 <script>
 async function register() {
@@ -71,34 +66,32 @@ async function register() {
     const password = document.getElementById('input-password').value;
     const passwordConfirm = document.getElementById('input-password-confirmation').value;
     const submitBtn = document.getElementById('submitBtn');
-
+    
     // Basic validation
     if (!email || !password || !passwordConfirm) {
         errorMessage.textContent = 'All fields are required';
         return;
     }
-
     if (password !== passwordConfirm) {
         errorMessage.textContent = 'Passwords do not match';
         return;
     }
-
     if (password.length < 8) {
         errorMessage.textContent = 'Password must be at least 8 characters';
         return;
     }
-
+    
     // Disable button during request
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Registering...';
-
+    
     try {
         // Create payload
         const postData = {
             email: email,
             password: password
         };
-
+        
         // Send request
         const response = await fetch('/api/v1/register', {
             method: 'POST',
@@ -107,9 +100,8 @@ async function register() {
             },
             body: JSON.stringify(postData)
         });
-
+        
         const data = await response.json();
-
         if (response.ok) {
             window.location.href = '/';
         } else {
@@ -123,5 +115,4 @@ async function register() {
     }
 }
 </script>
-
 {{ end }}
