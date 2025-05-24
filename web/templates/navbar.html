@@ -21,9 +21,48 @@
           <div class="text-end" id="bar-auth">
             {{if .IsAuthenticated}}
               <span class="text-white me-3">{{.UserEmail}}</span>
-              <form action="/api/v1/logout" method="POST" class="d-inline">
-                <button type="submit" class="btn btn-outline-light">Logout</button>
+              <form id="logoutForm" action="/api/v1/logout" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-outline-light">
+                  <span id="logoutText">Logout</span>
+                  <span id="logoutSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                </button>
               </form>
+              <script>
+                document.getElementById('logoutForm').addEventListener('submit', async (e) => {
+                  e.preventDefault();
+                  const form = e.target;
+                  const button = form.querySelector('button[type="submit"]');
+                  const text = document.getElementById('logoutText');
+                  const spinner = document.getElementById('logoutSpinner');
+                  
+                  // Show loading state
+                  text.textContent = 'Logging out...';
+                  spinner.classList.remove('d-none');
+                  button.disabled = true;
+                  
+                  try {
+                    const response = await fetch(form.action, {
+                      method: 'POST',
+                      credentials: 'include'
+                    });
+                    
+                    if (response.ok) {
+                      const data = await response.json();
+                      window.location.href = data.redirect || '/';
+                    } else {
+                      alert('Logout failed. Please try again.');
+                    }
+                  } catch (error) {
+                    console.error('Logout error:', error);
+                    alert('Network error during logout');
+                  } finally {
+                    // Reset button state
+                    text.textContent = 'Logout';
+                    spinner.classList.add('d-none');
+                    button.disabled = false;
+                  }
+                });
+              </script>
             {{else}}
               <a href="/login" class="btn btn-outline-light me-2">Login</a>
               <a href="/registration" class="btn btn-warning">Sign-up</a>

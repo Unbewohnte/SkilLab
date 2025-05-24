@@ -57,7 +57,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 func (h *AuthHandler) Logout(c *gin.Context) {
 	h.userService.TokenManager.ClearAuthCookies(c)
-	c.Status(http.StatusNoContent)
+	c.JSON(http.StatusOK, gin.H{"redirect": "/"})
 }
 
 func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
