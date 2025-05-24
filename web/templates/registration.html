@@ -103,7 +103,8 @@ async function register() {
         
         const data = await response.json();
         if (response.ok) {
-            window.location.href = '/';
+            // Redirect to login page
+            window.location.href = '/login';
         } else {
             errorMessage.textContent = data.message || 'Registration failed';
         }

@@ -57,3 +57,51 @@ func (h *PageHandler) ServeUserPage(c *gin.Context) {
 func (h *PageHandler) ServeDynamicPage(c *gin.Context) {
 	c.HTML(http.StatusOK, c.Param("pageName")+".html", nil)
 }
+
+func (h *PageHandler) Index(c *gin.Context) {
+	c.HTML(200, "index", gin.H{
+		"Title":           "SkilLab",
+		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
+		"UserEmail":       c.MustGet("userEmail").(string),
+	})
+}
+
+func (h *PageHandler) Login(c *gin.Context) {
+	c.HTML(200, "login", gin.H{
+		"Title":           "Login form",
+		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
+		"UserEmail":       c.MustGet("userEmail").(string),
+	})
+}
+
+func (h *PageHandler) NotFound(c *gin.Context) {
+	c.HTML(200, "404", gin.H{
+		"Title":           "Not Found!",
+		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
+		"UserEmail":       c.MustGet("userEmail").(string),
+	})
+}
+
+func (h *PageHandler) UserProfile(c *gin.Context) {
+	c.HTML(200, "profile", gin.H{
+		"Title":           "Profile",
+		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
+		"UserEmail":       c.MustGet("userEmail").(string),
+	})
+}
+
+func (h *PageHandler) Registration(c *gin.Context) {
+	c.HTML(200, "registration", gin.H{
+		"Title":           "Registration form",
+		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
+		"UserEmail":       c.MustGet("userEmail").(string),
+	})
+}
+
+func (h *PageHandler) About(c *gin.Context) {
+	c.HTML(200, "about", gin.H{
+		"Title":           "About",
+		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
+		"UserEmail":       c.MustGet("userEmail").(string),
+	})
+}

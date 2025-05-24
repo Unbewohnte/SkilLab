@@ -14,16 +14,16 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-type AuthService struct {
-	repo         repository.AuthRepository
-	tokenManager *jwt.TokenManager
+type UserService struct {
+	Repo         repository.UserRepository
+	TokenManager *jwt.TokenManager
 }
 
-func NewAuthService(repo repository.AuthRepository, tm *jwt.TokenManager) *AuthService {
-	return &AuthService{repo: repo, tokenManager: tm}
+func NewUserService(repo repository.UserRepository, tm *jwt.TokenManager) *UserService {
+	return &UserService{Repo: repo, TokenManager: tm}
 }
 
-func (s *AuthService) Register(ctx context.Context, req *domain.RegisterRequest) (*domain.User, error) {
+func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest) (*domain.User, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
@@ -43,15 +43,15 @@ func (s *AuthService) Register(ctx context.Context, req *domain.RegisterRequest)
 		IsPremium:    false,
 	}
 
-	if err := s.repo.CreateUser(ctx, user); err != nil {
+	if _, err := s.Repo.Create(ctx, *user); err != nil {
 		return nil, err
 	}
 
 	return user, nil
 }
 
-func (s *AuthService) Login(ctx context.Context, req *domain.LoginRequest) (*domain.AuthToken, error) {
-	user, err := s.repo.GetUserByEmail(ctx, req.Email)
+func (s *UserService) Login(ctx context.Context, req *domain.LoginRequest) (*domain.AuthToken, error) {
+	user, err := s.Repo.GetByEmail(ctx, req.Email)
 	if err != nil {
 		return nil, errors.New("invalid credentials")
 	}
@@ -60,9 +60,9 @@ func (s *AuthService) Login(ctx context.Context, req *domain.LoginRequest) (*dom
 		return nil, errors.New("invalid credentials")
 	}
 
-	return s.tokenManager.GenerateTokens(user)
+	return s.TokenManager.GenerateTokens(user)
 }
 
-// func (s *AuthService) RefreshToken(ctx context.Context, refreshToken string) (*domain.AuthToken, error) {
-// 	return s.tokenManager.RefreshTokens(refreshToken)
-// }
+func (s *UserService) RefreshToken(ctx context.Context, refreshToken string) (*domain.AuthToken, error) {
+	return s.TokenManager.RefreshTokens(refreshToken)
+}

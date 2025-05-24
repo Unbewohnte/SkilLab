@@ -1,25 +1,21 @@
 {{ define "login" }}
-
 {{ template "header" . }}
-
 <body class="w-100 h-100">
     {{ template "navbar" . }}
 
     <main class="d-flex flex-wrap align-content-center align-items-center container my-5 flex-column">
         <div class="p-2 flex-fill text-wrap text-center border shadow-lg">
             <h3 class="h3 mb-3 fw-normal">Log in</h3>
-            <form onsubmit="return false;">
+            <form id="loginForm">
                 <div class="mb-3 input-group">
-                    <img src="/static/images/universal-access.svg" alt="Login" class="input-group-text">
+                    <img src="/static/images/envelope-at.svg" alt="Email" class="input-group-text">
                     <input 
-                        type="text" 
+                        type="email" 
                         class="form-control" 
-                        id="input-login" 
-                        aria-describedby="Login"
-                        aria-label="Login"
-                        placeholder="Login"
+                        id="input-email" 
+                        name="email"
                         required
-                        minlength="3">
+                        placeholder="login@example.com">
                 </div>
     
                 <div class="mb-3 input-group">
@@ -28,17 +24,14 @@
                         type="password" 
                         class="form-control" 
                         id="input-password" 
-                        aria-describedby="Password"
-                        aria-label="Password"
-                        placeholder="Password"
+                        name="password"
                         required
-                        minlength="3">
+                        placeholder="Password">
                 </div>
                 
                 <p><span id="error_message" class="text-danger"></span></p> 
-                <input type="submit" value="Log in" class="btn btn-primary" onclick="logIn()">
+                <button type="submit" class="btn btn-primary w-100">Log in</button>
             </form>
-                
         </div>
     </main>
 
@@ -47,29 +40,40 @@
 </html>
 
 <script>
-async function logIn() {
-    let loginInput = document.getElementById("input-login");
-    let login = String(loginInput.value).trim();
-    if (login.length < 3) {
-        return;
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const errorMessage = document.getElementById('error_message');
+    
+    submitBtn.disabled = true;
+    errorMessage.textContent = '';
+    
+    try {
+        const formData = new FormData(form);
+        const response = await fetch('/api/v1/login', {
+            method: 'POST',
+            body: JSON.stringify({
+                email: formData.get('email'),
+                password: formData.get('password')
+            }),
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+        
+        if (response.ok) {
+            window.location.href = '/';
+        } else {
+            const data = await response.json();
+            errorMessage.textContent = data.message || 'Login failed';
+        }
+    } catch (error) {
+        errorMessage.textContent = 'Network error. Please try again.';
+    } finally {
+        submitBtn.disabled = false;
     }
-
-    let passwordInput = document.getElementById("input-password");
-    let password = String(passwordInput.value);
-    if (password.length < 3) {
-        return;
-    }
-    password = sha256(password);
-
-    // Check if auth info is indeed valid
-    let response = await doLogin({login: login, password: password});
-    if (response.ok) {
-        window.location.replace("/");
-    } else {
-        document.getElementById("error_message").innerText = await response.text();
-    }
-}
-
+});
 </script>
-
 {{ end }}

@@ -1,5 +1,4 @@
 {{ define "navbar" }}
-
 <header class="p-3 text-bg-primary">
     <div class="container">
       <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
@@ -19,13 +18,19 @@
             <img id="theme-svg" src="/static/images/brightness-high.svg" alt="Change theme">
           </button>
         </div>
-        <div class="text-end" id="bar-auth">
-          <a href="/login" class="btn btn-outline-light me-2">Login</a>
-          <a href="/registration" class="btn btn-warning">Sign-up</a>
-        </div>
+          <div class="text-end" id="bar-auth">
+            {{if .IsAuthenticated}}
+              <span class="text-white me-3">{{.UserEmail}}</span>
+              <form action="/api/v1/logout" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-outline-light">Logout</button>
+              </form>
+            {{else}}
+              <a href="/login" class="btn btn-outline-light me-2">Login</a>
+              <a href="/registration" class="btn btn-warning">Sign-up</a>
+            {{end}}
+          </div>
         </div>
       </div>
     </div>
   </header>
-
 {{ end }}

@@ -6,7 +6,6 @@ import (
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -72,28 +71,22 @@ func getFlattenedPermissions(user *domain.User) []string {
 	return permissions
 }
 
-func JWTAuthorization(tokenManager *jwt.TokenManager) gin.HandlerFunc {
+func JWTAuthorization(tm *jwt.TokenManager) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader("Authorization")
-		if authHeader == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Authorization header required"})
-			return
-		}
-
-		parts := strings.SplitN(authHeader, " ", 2)
-		if len(parts) != 2 || strings.ToLower(parts[0]) != "bearer" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid authorization format"})
-			return
-		}
-
-		claims, err := tokenManager.ValidateAccessToken(parts[1])
+		accessToken, err := c.Cookie("access_token")
 		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
+			c.AbortWithStatus(http.StatusUnauthorized)
+			return
+		}
+
+		claims, err := tm.ValidateAccessToken(accessToken)
+		if err != nil {
+			c.AbortWithStatus(http.StatusUnauthorized)
 			return
 		}
 
 		c.Set("userID", claims.UserID)
-		c.Set("userEmail", claims.Email)
+		c.Set("email", claims.Email)
 		c.Next()
 	}
 }

@@ -5,7 +5,9 @@ import (
 	"Unbewohnte/SkilLab/internal/app/middleware"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"path/filepath"
+	"time"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -26,20 +28,68 @@ func NewHandlers(auth *handler.AuthHandler, page *handler.PageHandler, course *h
 func NewRouter(wdir string, tokenManager *jwt.TokenManager, handlers Handlers) *gin.Engine {
 	router := gin.Default()
 
+	// CORS configuration
+	router.Use(cors.New(cors.Config{
+		AllowOrigins:     []string{"http://localhost:8080"}, // Update with your frontend origin
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE"},
+		AllowHeaders:     []string{"Origin", "Content-Type"},
+		ExposeHeaders:    []string{"Content-Length"},
+		AllowCredentials: true,
+		MaxAge:           12 * time.Hour,
+	}))
+
 	// Static files and templates setup
 	router.Static("/static", filepath.Join(wdir, "web/static"))
-	router.LoadHTMLGlob(filepath.Join(wdir, "web/templates/*")) // Recursive template loading
+	router.LoadHTMLGlob(filepath.Join(wdir, "web/templates/*"))
 
-	// API Routes
+	// Common context handler for auth state
+	authContext := func(c *gin.Context) {
+		isAuthenticated := false
+		email := ""
+
+		if claims, err := tokenManager.GetClaimsFromRequest(c.Request); err == nil {
+			isAuthenticated = true
+			email = claims.Email
+		}
+
+		c.Set("isAuthenticated", isAuthenticated)
+		c.Set("userEmail", email)
+		c.Next()
+	}
+
+	// Public routes
+	public := router.Group("/")
+	public.Use(authContext)
+	{
+		public.GET("/", handlers.pageHandler.Index)
+		public.GET("/login", handlers.pageHandler.Login)
+		public.GET("/registration", handlers.pageHandler.Registration)
+		public.GET("/about", handlers.pageHandler.About)
+		public.GET("/404", handlers.pageHandler.NotFound)
+	}
+
+	// API routes
 	api := router.Group("/api/v1")
 	{
 		api.POST("/register", handlers.authHandler.Register)
 		api.POST("/login", handlers.authHandler.Login)
+		api.POST("/logout", handlers.authHandler.Logout)
+		api.GET("/current-user", middleware.JWTAuthorization(tokenManager), handlers.authHandler.GetCurrentUser)
 	}
 
-	// router.GET("/courses/:courseId", handlers.pageHandler.ServeCoursePage)
+	// Protected routes (authenticated users)
+	protected := router.Group("/")
+	protected.Use(authContext, middleware.JWTAuthorization(tokenManager))
+	{
+		// protected.GET("/course/create", handlers.pageHandler.CourseCreation)
+		// protected.GET("/course/edit", handlers.pageHandler.CourseEdit)
+		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
+		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)
+	}
+
+	// Course management routes
 	courseGroup := router.Group("/courses")
-	courseGroup.Use(middleware.JWTAuthorization(tokenManager))
+	courseGroup.Use(authContext, middleware.JWTAuthorization(tokenManager))
 	{
 		courseGroup.POST("",
 			middleware.Authorization("course.create"),
@@ -49,64 +99,6 @@ func NewRouter(wdir string, tokenManager *jwt.TokenManager, handlers Handlers) *
 			middleware.Authorization("course.edit"),
 			handlers.courseHandler.UpdateCourse)
 	}
-
-	router.GET("/users/:userId", handlers.pageHandler.ServeUserPage)
-
-	// Admin routes
-	// adminGroup := router.Group("/admin")
-	// adminGroup.Use(middleware.JWTAuthorization(tokenManager))
-	// adminGroup.Use(middleware.Authorization("user.manage"))
-	// {
-	// 	adminGroup.GET("/users", handlers.AdminHandler.ListUsers)
-	// }
-
-	router.GET("/", func(c *gin.Context) {
-		c.HTML(200, "index", gin.H{
-			"Title": "SkilLab",
-		})
-	})
-
-	router.GET("/registration", func(c *gin.Context) {
-		c.HTML(200, "registration", gin.H{
-			"Title": "Registration form",
-		})
-	})
-
-	router.GET("/login", func(c *gin.Context) {
-		c.HTML(200, "login", gin.H{
-			"Title": "Login form",
-		})
-	})
-
-	router.GET("/404", func(c *gin.Context) {
-		c.HTML(200, "404", gin.H{
-			"Title": "Not found!",
-		})
-	})
-
-	router.GET("/about", func(c *gin.Context) {
-		c.HTML(200, "about", gin.H{
-			"Title": "About",
-		})
-	})
-
-	router.GET("/course/create", func(c *gin.Context) {
-		c.HTML(200, "courseCreation", gin.H{
-			"Title": "Create course",
-		})
-	})
-
-	router.GET("/course/edit", func(c *gin.Context) {
-		c.HTML(200, "course", gin.H{
-			"Title": "Edit course",
-		})
-	})
-
-	router.GET("/admin/panel", func(c *gin.Context) {
-		c.HTML(200, "controlPanel", gin.H{
-			"Title": "Control panel",
-		})
-	})
 
 	return router
 }

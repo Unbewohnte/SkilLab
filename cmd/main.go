@@ -70,8 +70,8 @@ func main() {
 	)
 
 	// Initialize services
-	authRepo := repository.NewAuthRepository(gormDB)
-	authService := service.NewAuthService(authRepo, tokenManager)
+	userRepo := repository.NewUserRepository(gormDB)
+	authService := service.NewUserService(userRepo, tokenManager)
 	authHandler := handler.NewAuthHandler(authService)
 	pageHandler := handler.NewPageHandler(service.CourseService{})
 	courseHandler := handler.NewCourseHandler(service.CourseService{})

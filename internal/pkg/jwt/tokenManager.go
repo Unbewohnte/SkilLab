@@ -2,13 +2,18 @@ package jwt
 
 import (
 	"errors"
+	"fmt"
+	"net/http"
 	"time"
 
 	"Unbewohnte/SkilLab/internal/domain"
 
+	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 )
+
+var ErrTokenExpired error = errors.New("token expired")
 
 type TokenManager struct {
 	accessSecret  []byte
@@ -93,4 +98,66 @@ func (tm *TokenManager) parseToken(tokenString string, secret []byte) (*Claims, 
 	}
 
 	return nil, errors.New("invalid token")
+}
+
+func (tm *TokenManager) RefreshTokens(refreshToken string) (*domain.AuthToken, error) {
+	// Validate the refresh token
+	claims, err := tm.ValidateRefreshToken(refreshToken)
+	if err != nil {
+		return nil, fmt.Errorf("invalid refresh token: %w", err)
+	}
+
+	// Check if the token is expired (shouldn't happen since ValidateRefreshToken checks this)
+	if time.Now().After(claims.ExpiresAt.Time) {
+		return nil, errors.New("refresh token expired")
+	}
+
+	// Create a new user object with minimal required fields
+	user := &domain.User{
+		ID:    claims.UserID,
+		Email: claims.Email,
+	}
+
+	// Generate new tokens
+	newTokens, err := tm.GenerateTokens(user)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate new tokens: %w", err)
+	}
+
+	return newTokens, nil
+}
+
+func (tm *TokenManager) GetClaimsFromRequest(r *http.Request) (*Claims, error) {
+	cookie, err := r.Cookie("access_token")
+	if err != nil {
+		return nil, err
+	}
+	return tm.ValidateAccessToken(cookie.Value)
+}
+
+func (tm *TokenManager) SetAuthCookies(c *gin.Context, tokens *domain.AuthToken) {
+	c.SetCookie(
+		"access_token",
+		tokens.AccessToken,
+		int(tm.accessExpiry.Seconds()),
+		"/",
+		"",
+		false, // Set to true in production (HTTPS only)
+		true,  // HttpOnly
+	)
+
+	c.SetCookie(
+		"refresh_token",
+		tokens.RefreshToken,
+		int(tm.refreshExpiry.Seconds()),
+		"/auth/refresh",
+		"",
+		false,
+		true,
+	)
+}
+
+func (tm *TokenManager) ClearAuthCookies(c *gin.Context) {
+	c.SetCookie("access_token", "", -1, "/", "", false, true)
+	c.SetCookie("refresh_token", "", -1, "/auth/refresh", "", false, true)
 }

@@ -1,21 +1,21 @@
 package handler
 
 import (
-	"fmt"
 	"net/http"
 
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/service"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 type AuthHandler struct {
-	authService *service.AuthService
+	userService *service.UserService
 }
 
-func NewAuthHandler(authService *service.AuthService) *AuthHandler {
-	return &AuthHandler{authService: authService}
+func NewAuthHandler(userService *service.UserService) *AuthHandler {
+	return &AuthHandler{userService: userService}
 }
 
 func (h *AuthHandler) Register(c *gin.Context) {
@@ -25,13 +25,16 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	user, err := h.authService.Register(c.Request.Context(), &req)
+	user, err := h.userService.Register(c.Request.Context(), &req)
 	if err != nil {
-		fmt.Printf("Registration error for %+v: %v\n", req, err)
 		c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "Registration failed"})
 		return
 	}
 
+	h.userService.TokenManager.SetAuthCookies(c, &domain.AuthToken{
+		AccessToken:  "temp", // Will be replaced with real tokens
+		RefreshToken: "temp",
+	})
 	c.JSON(http.StatusCreated, user)
 }
 
@@ -42,13 +45,35 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	tokens, err := h.authService.Login(c.Request.Context(), &req)
+	tokens, err := h.userService.Login(c.Request.Context(), &req)
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Invalid credentials"})
 		return
 	}
 
-	c.JSON(http.StatusOK, tokens)
+	h.userService.TokenManager.SetAuthCookies(c, tokens)
+	c.Status(http.StatusNoContent)
 }
 
-// Add refresh token endpoint and logout handler
+func (h *AuthHandler) Logout(c *gin.Context) {
+	h.userService.TokenManager.ClearAuthCookies(c)
+	c.Status(http.StatusNoContent)
+}
+
+func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Not authenticated"})
+		return
+	}
+
+	user, err := h.userService.Repo.GetByID(c.Request.Context(), userID.(uuid.UUID))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"email": user.Email,
+	})
+}
