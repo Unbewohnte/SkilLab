@@ -3,15 +3,17 @@ package main
 import (
 	"Unbewohnte/SkilLab/internal/app"
 	"Unbewohnte/SkilLab/internal/app/handler"
-	"Unbewohnte/SkilLab/internal/app/middleware"
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/config"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"time"
 
 	"gorm.io/driver/postgres"
@@ -70,18 +72,46 @@ func main() {
 	)
 
 	// Initialize services
+	roleRepo := repository.NewRoleRepository(gormDB)
 	userRepo := repository.NewUserRepository(gormDB)
-	authService := service.NewUserService(userRepo, tokenManager)
+	authService := service.NewUserService(userRepo, roleRepo, tokenManager)
 	authHandler := handler.NewAuthHandler(authService)
 	pageHandler := handler.NewPageHandler(service.CourseService{})
 	courseHandler := handler.NewCourseHandler(service.CourseService{})
 
-	// Setup router
-	router := app.NewRouter(exeDir, tokenManager, app.NewHandlers(authHandler, pageHandler, courseHandler))
+	// Migrate roles
+	ctx := context.Background()
+	for roleName, role := range cfg.Roles {
+		role.Name = roleName
 
-	// Add protected routes
-	protected := router.Group("/")
-	protected.Use(middleware.JWTAuthorization(tokenManager))
+		existingRole, err := roleRepo.GetByName(ctx, role.Name)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// Role doesn't exist, create it
+			_, createErr := roleRepo.Create(ctx, role)
+			if createErr != nil {
+				panic(fmt.Sprintf("Failed to create %s role: %v", role.Name, createErr))
+			}
+			continue // Skip to next role
+		} else if err != nil {
+			panic(fmt.Sprintf("Error checking for %s role: %v", role.Name, err))
+		}
+
+		// Only update if permissions changed
+		if !reflect.DeepEqual(existingRole.Permissions, role.Permissions) {
+			existingRole.Permissions = role.Permissions
+			if err := gormDB.Save(existingRole).Error; err != nil {
+				panic(fmt.Sprintf("Failed to update %s role: %v", role.Name, err))
+			}
+		}
+	}
+
+	// Setup router
+	router := app.NewRouter(
+		exeDir,
+		gormDB,
+		tokenManager,
+		app.NewHandlers(authHandler, pageHandler, courseHandler),
+	)
 
 	// Start server
 	port := fmt.Sprintf(":%d", cfg.Server.Port)

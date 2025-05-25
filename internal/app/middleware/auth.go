@@ -4,7 +4,6 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/repository"
-	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -12,14 +11,30 @@ import (
 	"gorm.io/gorm"
 )
 
-const (
-	PermissionCourseEdit   = "course.edit"
-	PermissionCourseDelete = "course.delete"
-	PermissionUserManage   = "user.manage"
-	PermissionAll          = "*"
-)
+type AuthMiddleware struct {
+	userRepo repository.UserRepository
+	tm       *jwt.TokenManager
+}
 
-func Authorization(requiredPermission string) gin.HandlerFunc {
+func NewAuthMiddleware(db *gorm.DB, tm *jwt.TokenManager) *AuthMiddleware {
+	return &AuthMiddleware{
+		userRepo: repository.NewUserRepository(db),
+		tm:       tm,
+	}
+}
+
+func hasPermission(user *domain.User, required string) bool {
+	// Check permissions
+	permissions := getFlattenedPermissions(user)
+	for _, perm := range permissions {
+		if perm == "*" || perm == required {
+			return true
+		}
+	}
+	return false
+}
+
+func (m *AuthMiddleware) Authorization(requiredPermission string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID, exists := c.Get("userID")
 		if !exists {
@@ -27,15 +42,12 @@ func Authorization(requiredPermission string) gin.HandlerFunc {
 			return
 		}
 
-		// Get user with roles from database
-		userRepo := repository.NewUserRepository(c.MustGet("db").(*gorm.DB))
-		user, err := userRepo.GetWithRoles(context.Background(), userID.(uuid.UUID))
+		user, err := m.userRepo.GetWithRoles(c.Request.Context(), userID.(uuid.UUID))
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify permissions"})
 			return
 		}
 
-		// Check permissions
 		if !hasPermission(user, requiredPermission) {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Insufficient permissions"})
 			return
@@ -45,22 +57,16 @@ func Authorization(requiredPermission string) gin.HandlerFunc {
 	}
 }
 
-func hasPermission(user *domain.User, required string) bool {
-	// Site admin has all permissions
-	for _, role := range user.Roles {
-		if role.Name == "site_admin" {
-			return true
-		}
-	}
+func (m *AuthMiddleware) RequiresPerm(permission string) gin.HandlerFunc {
+	return m.Authorization(permission)
+}
 
-	// Check permissions
-	permissions := getFlattenedPermissions(user)
-	for _, perm := range permissions {
-		if perm == PermissionAll || perm == required {
-			return true
-		}
-	}
-	return false
+func (m *AuthMiddleware) RequiresView() gin.HandlerFunc {
+	return m.RequiresPerm("site.view")
+}
+
+func (m *AuthMiddleware) RequiresCourseCreation() gin.HandlerFunc {
+	return m.RequiresPerm("course.create")
 }
 
 func getFlattenedPermissions(user *domain.User) []string {
@@ -71,7 +77,7 @@ func getFlattenedPermissions(user *domain.User) []string {
 	return permissions
 }
 
-func JWTAuthorization(tm *jwt.TokenManager) gin.HandlerFunc {
+func (m *AuthMiddleware) JWTAuthorization(tm *jwt.TokenManager) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		accessToken, err := c.Cookie("access_token")
 		if err != nil {

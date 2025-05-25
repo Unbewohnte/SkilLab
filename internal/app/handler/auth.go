@@ -67,7 +67,7 @@ func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
 		return
 	}
 
-	user, err := h.userService.Repo.GetByID(c.Request.Context(), userID.(uuid.UUID))
+	user, err := h.userService.UserRepo.GetByID(c.Request.Context(), userID.(uuid.UUID))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user"})
 		return

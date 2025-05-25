@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/mail"
 	"time"
 
@@ -15,12 +16,17 @@ import (
 )
 
 type UserService struct {
-	Repo         repository.UserRepository
+	UserRepo     repository.UserRepository
+	RoleRepo     repository.RoleRepository
 	TokenManager *jwt.TokenManager
 }
 
-func NewUserService(repo repository.UserRepository, tm *jwt.TokenManager) *UserService {
-	return &UserService{Repo: repo, TokenManager: tm}
+func NewUserService(userRepo repository.UserRepository, roleRepo repository.RoleRepository, tm *jwt.TokenManager) *UserService {
+	return &UserService{
+		UserRepo:     userRepo,
+		RoleRepo:     roleRepo,
+		TokenManager: tm,
+	}
 }
 
 func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest) (*domain.User, error) {
@@ -43,15 +49,25 @@ func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest)
 		IsPremium:    false,
 	}
 
-	if _, err := s.Repo.Create(ctx, *user); err != nil {
+	if user, err = s.UserRepo.Create(ctx, *user); err != nil {
 		return nil, err
+	}
+
+	// Assign member role
+	memberRole, err := s.RoleRepo.GetByName(ctx, "member")
+	if err != nil {
+		return nil, fmt.Errorf("failed to assign default role: %w", err)
+	}
+
+	if err := s.UserRepo.AddRole(ctx, user.ID, memberRole.ID); err != nil {
+		return nil, fmt.Errorf("failed to assign default role: %w", err)
 	}
 
 	return user, nil
 }
 
 func (s *UserService) Login(ctx context.Context, req *domain.LoginRequest) (*domain.AuthToken, error) {
-	user, err := s.Repo.GetByEmail(ctx, req.Email)
+	user, err := s.UserRepo.GetByEmail(ctx, req.Email)
 	if err != nil {
 		return nil, errors.New("invalid credentials")
 	}

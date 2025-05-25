@@ -27,6 +27,7 @@ type Config struct {
 	Database `yaml:"database" json:"database"`
 	Sandbox  `yaml:"sandbox" json:"sandbox"`
 	Auth     `yaml:"auth" json:"auth"`
+	Roles    `yaml:"roles" json:"roles"`
 }
 
 type Server struct {
@@ -54,3 +55,5 @@ type Auth struct {
 	AccessExpiry  Duration `yaml:"access_expiry" json:"access_expiry"`
 	RefreshExpiry Duration `yaml:"refresh_expiry" json:"refresh_expiry"`
 }
+
+type Roles map[string]Role

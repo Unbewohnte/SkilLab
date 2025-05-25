@@ -7,41 +7,10 @@ import (
 	"gorm.io/gorm"
 )
 
-// func AssignRole(db *gorm.DB, userID uuid.UUID, roleName string) error {
-// 	var role domain.Role
-// 	if err := db.Where("name = ?", roleName).First(&role).Error; err != nil {
-// 		return err
-// 	}
-
-// 	return db.Model(&domain.User{ID: userID}).
-// 		Association("Roles").
-// 		Append(&role)
-// }
-
-// func HasPermission(db *gorm.DB, userID uuid.UUID, permission string) (bool, error) {
-// 	var user domain.User
-// 	err := db.Preload("Roles").Where("id = ?", userID).First(&user).Error
-// 	if err != nil {
-// 		return false, err
-// 	}
-
-// 	for _, role := range user.Roles {
-// 		var permissions []string
-// 		json.Unmarshal(role.Permissions, &permissions)
-
-// 		for _, p := range permissions {
-// 			if p == permission {
-// 				return true, nil
-// 			}
-// 		}
-// 	}
-
-// 	return false, nil
-// }
-
 type RoleRepository interface {
 	GetByName(ctx context.Context, name string) (*domain.Role, error)
 	Create(ctx context.Context, role domain.Role) (*domain.Role, error)
+	Save(ctx context.Context, role domain.Role) error
 }
 
 type roleRepository struct {
@@ -62,9 +31,17 @@ func (r *roleRepository) GetByName(ctx context.Context, name string) (*domain.Ro
 }
 
 func (r *roleRepository) Create(ctx context.Context, role domain.Role) (*domain.Role, error) {
+	if role.Permissions == nil {
+		role.Permissions = []string{}
+	}
+
 	err := r.db.WithContext(ctx).Create(&role).Error
 	if err != nil {
 		return nil, err
 	}
 	return &role, nil
+}
+
+func (r *roleRepository) Save(ctx context.Context, role domain.Role) error {
+	return r.db.WithContext(ctx).Save(&role).Error
 }

@@ -9,6 +9,7 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 type Handlers struct {
@@ -25,7 +26,7 @@ func NewHandlers(auth *handler.AuthHandler, page *handler.PageHandler, course *h
 	}
 }
 
-func NewRouter(wdir string, tokenManager *jwt.TokenManager, handlers Handlers) *gin.Engine {
+func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handlers Handlers) *gin.Engine {
 	router := gin.Default()
 
 	// CORS configuration
@@ -57,6 +58,8 @@ func NewRouter(wdir string, tokenManager *jwt.TokenManager, handlers Handlers) *
 		c.Next()
 	}
 
+	authMiddleware := middleware.NewAuthMiddleware(db, tokenManager)
+
 	// Public routes
 	public := router.Group("/")
 	public.Use(authContext)
@@ -74,29 +77,38 @@ func NewRouter(wdir string, tokenManager *jwt.TokenManager, handlers Handlers) *
 		api.POST("/register", handlers.authHandler.Register)
 		api.POST("/login", handlers.authHandler.Login)
 		api.POST("/logout", handlers.authHandler.Logout)
-		api.GET("/current-user", middleware.JWTAuthorization(tokenManager), handlers.authHandler.GetCurrentUser)
+		api.GET("/current-user", authMiddleware.JWTAuthorization(tokenManager), handlers.authHandler.GetCurrentUser)
 	}
 
-	// Protected routes (authenticated users)
+	// Protected routes (authenticated users with site.view)
 	protected := router.Group("/")
-	protected.Use(authContext, middleware.JWTAuthorization(tokenManager))
+	protected.Use(
+		authContext,
+		authMiddleware.JWTAuthorization(tokenManager),
+		authMiddleware.RequiresView(),
+	)
 	{
 		// protected.GET("/course/create", handlers.pageHandler.CourseCreation)
 		// protected.GET("/course/edit", handlers.pageHandler.CourseEdit)
 		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)
+		protected.GET("/protected", handlers.pageHandler.About)
 	}
 
 	// Course management routes
 	courseGroup := router.Group("/courses")
-	courseGroup.Use(authContext, middleware.JWTAuthorization(tokenManager))
+	courseGroup.Use(
+		authContext,
+		authMiddleware.JWTAuthorization(tokenManager),
+		authMiddleware.RequiresView(),
+	)
 	{
 		courseGroup.POST("",
-			middleware.Authorization("course.create"),
+			authMiddleware.Authorization("course.create"),
 			handlers.courseHandler.CreateCourse)
 
 		courseGroup.PUT("/:id",
-			middleware.Authorization("course.edit"),
+			authMiddleware.Authorization("course.edit"),
 			handlers.courseHandler.UpdateCourse)
 	}
 
