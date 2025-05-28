@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/service"
 	"net/http"
 
@@ -9,10 +10,10 @@ import (
 )
 
 type PageHandler struct {
-	courseService service.CourseService
+	courseService *service.CourseService
 }
 
-func NewPageHandler(courseService service.CourseService) *PageHandler {
+func NewPageHandler(courseService *service.CourseService) *PageHandler {
 	return &PageHandler{
 		courseService: courseService,
 	}
@@ -59,10 +60,21 @@ func (h *PageHandler) ServeDynamicPage(c *gin.Context) {
 }
 
 func (h *PageHandler) Index(c *gin.Context) {
+	isAuthenticated := c.GetBool("isAuthenticated")
+	email := c.GetString("userEmail")
+
+	// Fetch public courses
+	courses, err := h.courseService.ListPublicCourses(c.Request.Context())
+	if err != nil {
+		// Handle error, but still show the page
+		courses = []domain.Course{}
+	}
+
 	c.HTML(200, "index", gin.H{
 		"Title":           "SkilLab",
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"UserEmail":       c.MustGet("userEmail").(string),
+		"IsAuthenticated": isAuthenticated,
+		"UserEmail":       email,
+		"Courses":         courses,
 	})
 }
 

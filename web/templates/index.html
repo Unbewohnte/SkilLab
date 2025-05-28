@@ -4,8 +4,60 @@
 
 <body class="w-100 h-100">
     {{ template "navbar" . }}
-
-    This is an index page
+    
+    <main class="container mt-5">
+        <div class="p-4 p-md-5 mb-4 rounded text-body-emphasis bg-body-secondary">
+            <div class="col-lg-6 px-0">
+                <h1 class="display-4 fst-italic">Welcome to SkilLab</h1>
+                <p class="lead my-3">Learn, practice, and master new skills with our interactive courses.</p>
+            </div>
+        </div>
+        
+        <div class="row mb-2">
+            {{ if .Courses }}
+            <h2 class="mb-4">Available Courses</h2>
+            <div id="courses" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                {{ range .Courses }}
+                <div class="col">
+                    <a href="/courses/{{ .ID }}" style="text-decoration: none;">
+                        <div class="card shadow-sm">
+                            {{ if .Thumbnail }}
+                            <img src="{{ .Thumbnail }}" alt="Course Thumbnail" class="bd-placeholder-img card-img-top" width="100%" height="225">
+                            {{ else }}
+                            <svg class="bd-placeholder-img card-img-top" width="100%" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: Thumbnail" preserveAspectRatio="xMidYMid slice" focusable="false">
+                                <title>Placeholder</title>
+                                <rect width="100%" height="100%" fill="#55595c"></rect>
+                                <text x="50%" y="50%" fill="#eceeef" dy=".3em">No Thumbnail</text>
+                            </svg>
+                            {{ end }}
+                            <div class="card-body">
+                                <p class="card-text"><b>{{ .Name }}</b></p>
+                                <p class="card-text">{{ .Summary }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary">View</button>
+                                    </div>
+                                    <small class="text-body-secondary">{{ .Parts | len }} parts</small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {{ end }}
+            </div>
+            {{ else }}
+            <div class="col-md-12 text-center">
+                <div class="alert alert-info">
+                    <h4>No courses available yet</h4>
+                    <p>Check back later or create your own course!</p>
+                    {{ if .IsAuthenticated }}
+                    <a href="/course/create" class="btn btn-primary mt-2">Create Course</a>
+                    {{ end }}
+                </div>
+            </div>
+            {{ end }}
+        </div>
+    </main>
 
     {{ template "footer" . }}
 </body>

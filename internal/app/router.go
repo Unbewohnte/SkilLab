@@ -78,6 +78,14 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		api.POST("/login", handlers.authHandler.Login)
 		api.POST("/logout", handlers.authHandler.Logout)
 		api.GET("/current-user", authMiddleware.JWTAuthorization(tokenManager), handlers.authHandler.GetCurrentUser)
+
+		api.POST("/courses",
+			authMiddleware.Authorization("course.create"),
+			handlers.courseHandler.CreateCourse)
+
+		api.PUT("/courses/:id",
+			authMiddleware.Authorization("course.edit"),
+			handlers.courseHandler.UpdateCourse)
 	}
 
 	// Protected routes (authenticated users with site.view)
@@ -93,23 +101,6 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)
 		protected.GET("/protected", handlers.pageHandler.About)
-	}
-
-	// Course management routes
-	courseGroup := router.Group("/courses")
-	courseGroup.Use(
-		authContext,
-		authMiddleware.JWTAuthorization(tokenManager),
-		authMiddleware.RequiresView(),
-	)
-	{
-		courseGroup.POST("",
-			authMiddleware.Authorization("course.create"),
-			handlers.courseHandler.CreateCourse)
-
-		courseGroup.PUT("/:id",
-			authMiddleware.Authorization("course.edit"),
-			handlers.courseHandler.UpdateCourse)
 	}
 
 	return router
