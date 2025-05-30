@@ -60,7 +60,29 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 
 	authMiddleware := middleware.NewAuthMiddleware(db, tokenManager)
 
-	// Public routes
+	// Public API routes
+	publicAPI := router.Group("/api/v1")
+	{
+		publicAPI.POST("/register", handlers.authHandler.Register)
+		publicAPI.POST("/login", handlers.authHandler.Login)
+		publicAPI.POST("/logout", handlers.authHandler.Logout)
+	}
+
+	authAPI := router.Group("/api/v1")
+	authAPI.Use(authMiddleware.JWTAuthorization())
+	{
+		authAPI.GET("/current-user", handlers.authHandler.GetCurrentUser)
+
+		authAPI.POST("/courses",
+			authMiddleware.Authorization("courses.create"),
+			handlers.courseHandler.CreateCourse)
+
+		authAPI.PUT("/courses/:id",
+			authMiddleware.Authorization("courses.edit"),
+			handlers.courseHandler.UpdateCourse)
+	}
+
+	// Public page routes
 	public := router.Group("/")
 	public.Use(authContext)
 	{
@@ -69,34 +91,18 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		public.GET("/registration", handlers.pageHandler.Registration)
 		public.GET("/about", handlers.pageHandler.About)
 		public.GET("/404", handlers.pageHandler.NotFound)
+		public.GET("/courses/:id", handlers.courseHandler.GetCourse)
 	}
 
-	// API routes
-	api := router.Group("/api/v1")
-	{
-		api.POST("/register", handlers.authHandler.Register)
-		api.POST("/login", handlers.authHandler.Login)
-		api.POST("/logout", handlers.authHandler.Logout)
-		api.GET("/current-user", authMiddleware.JWTAuthorization(tokenManager), handlers.authHandler.GetCurrentUser)
-
-		api.POST("/courses",
-			authMiddleware.Authorization("course.create"),
-			handlers.courseHandler.CreateCourse)
-
-		api.PUT("/courses/:id",
-			authMiddleware.Authorization("course.edit"),
-			handlers.courseHandler.UpdateCourse)
-	}
-
-	// Protected routes (authenticated users with site.view)
+	// Protected page routes (authenticated users with site.view)
 	protected := router.Group("/")
 	protected.Use(
 		authContext,
-		authMiddleware.JWTAuthorization(tokenManager),
+		authMiddleware.JWTAuthorization(),
 		authMiddleware.RequiresView(),
 	)
 	{
-		// protected.GET("/course/create", handlers.pageHandler.CourseCreation)
+		protected.GET("/course/create", handlers.pageHandler.CourseCreation)
 		// protected.GET("/course/edit", handlers.pageHandler.CourseEdit)
 		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)

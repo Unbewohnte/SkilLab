@@ -32,7 +32,7 @@ func (h *PageHandler) ServeCoursePage(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "course_template.html", gin.H{
+	c.HTML(http.StatusOK, "course.html", gin.H{
 		"Course": course,
 	})
 }
@@ -113,6 +113,14 @@ func (h *PageHandler) Registration(c *gin.Context) {
 func (h *PageHandler) About(c *gin.Context) {
 	c.HTML(200, "about", gin.H{
 		"Title":           "About",
+		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
+		"UserEmail":       c.MustGet("userEmail").(string),
+	})
+}
+
+func (h *PageHandler) CourseCreation(c *gin.Context) {
+	c.HTML(200, "courseCreation", gin.H{
+		"Title":           "Course Creation Form",
 		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
 		"UserEmail":       c.MustGet("userEmail").(string),
 	})

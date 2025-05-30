@@ -9,7 +9,7 @@ import (
 type Course struct {
 	ID        uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	CreatorID uuid.UUID `gorm:"type:uuid;not null"` // Foreign key to User
-	Name      string    `gorm:"size:255;not null"`
+	Title     string    `gorm:"size:255;not null"`
 	Thumbnail string    `gorm:"size:512"` // URL to thumbnail image
 	Summary   string    `gorm:"type:text;not null"`
 	Public    bool      `gorm:"default:false"`

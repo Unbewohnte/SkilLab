@@ -143,7 +143,7 @@ func (tm *TokenManager) SetAuthCookies(c *gin.Context, tokens *domain.AuthToken)
 		"/",
 		"",
 		false, // Set to true in production (HTTPS only)
-		true,  // HttpOnly
+		false, // HttpOnly
 	)
 
 	c.SetCookie(
@@ -153,7 +153,7 @@ func (tm *TokenManager) SetAuthCookies(c *gin.Context, tokens *domain.AuthToken)
 		"/auth/refresh",
 		"",
 		false,
-		true,
+		false,
 	)
 }
 

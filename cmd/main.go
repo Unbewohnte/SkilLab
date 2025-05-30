@@ -56,6 +56,8 @@ func main() {
 		&domain.User{},
 		&domain.Role{},
 		&domain.Course{},
+		&domain.Part{},
+		&domain.TestCase{},
 		// Add other models here
 	}
 
