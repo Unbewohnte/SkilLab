@@ -111,7 +111,7 @@
             const template = document.getElementById('partTemplate');
             const clone = template.cloneNode(true);
             clone.classList.remove('d-none');
-            clone.id = '';
+            clone.removeAttribute('id'); // Remove ID completely
             
             // Update part number
             const partNumber = clone.querySelector('.part-number');
@@ -135,7 +135,7 @@
         
         // Update part numbers after removal
         function updatePartNumbers() {
-            const parts = document.querySelectorAll('.part-item');
+            const parts = document.getElementById('partsContainer').querySelectorAll('.part-item');
             parts.forEach((part, index) => {
                 part.querySelector('.part-number').textContent = index + 1;
                 part.querySelector('.part-order').value = index + 1;
@@ -145,6 +145,13 @@
         
         // Create the course
         async function createCourse() {
+            const form = document.getElementById('courseForm');
+            if (!form.checkValidity()) {
+                // Trigger HTML5 validation UI
+                form.reportValidity();
+                return;
+            }
+
             const submitBtn = document.getElementById('submitBtn');
             const errorMsg = document.getElementById('errorMessage');
             errorMsg.classList.add('d-none');
@@ -170,24 +177,35 @@
             }
             
             // Get parts data
-            const parts = document.querySelectorAll('.part-item');
+            const parts = document.getElementById('partsContainer').querySelectorAll('.part-item');
             if (parts.length === 0) {
                 showError("Please add at least one part to the course");
                 return;
             }
             
+            let hasError = false;
             parts.forEach(part => {
+                if (hasError) return; // Skip if we already have an error
+                
+                const titleInput = part.querySelector('.part-title');
+                const contentInput = part.querySelector('.part-content');
+                
+                // Add null checks
+                if (!titleInput || !contentInput) return;
+
                 const title = part.querySelector('.part-title').value.trim();
                 const content = part.querySelector('.part-content').value.trim();
                 const order = parseInt(part.querySelector('.part-order').value);
                 
                 if (!title || title.length < 3) {
                     showError("Part title must be at least 3 characters");
+                    hasError = true;
                     return;
                 }
                 
                 if (!content || content.length < 10) {
                     showError("Part content must be at least 10 characters");
+                    hasError = true;
                     return;
                 }
                 
@@ -197,6 +215,10 @@
                     order
                 });
             });
+            
+            if (hasError) {
+                return;
+            }
             
           // Disable submit button
           submitBtn.disabled = true;
@@ -228,7 +250,7 @@
             }
             
             const course = await response.json();
-            window.location.href = `/courses/${course.id}`;
+            window.location.href = `/courses/${course.ID}`;
             
         } catch (error) {
             showError(error.message || 'An error occurred while creating the course');

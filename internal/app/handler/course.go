@@ -2,6 +2,7 @@ package handler
 
 import (
 	"Unbewohnte/SkilLab/internal/domain"
+	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"net/http"
 
@@ -11,10 +12,11 @@ import (
 
 type CourseHandler struct {
 	courseService *service.CourseService
+	userRepo      repository.UserRepository
 }
 
-func NewCourseHandler(courseService *service.CourseService) *CourseHandler {
-	return &CourseHandler{courseService: courseService}
+func NewCourseHandler(courseService *service.CourseService, userRepo repository.UserRepository) *CourseHandler {
+	return &CourseHandler{courseService: courseService, userRepo: userRepo}
 }
 
 func (h *CourseHandler) CreateCourse(c *gin.Context) {
@@ -56,14 +58,37 @@ func (h *CourseHandler) GetCourse(c *gin.Context) {
 		return
 	}
 
-	// Check if user can access private course
-	userID, exists := c.Get("userID")
-	if !course.Public && (!exists || (exists && course.CreatorID != userID.(uuid.UUID))) {
-		c.JSON(http.StatusForbidden, domain.ErrorResponse{Message: "Access denied"})
-		return
+	// Get current user
+	currentUser, _ := c.Get("user")
+	var currentUserID uuid.UUID
+	if currentUser != nil {
+		currentUserID = currentUser.(*domain.User).ID
 	}
 
-	c.JSON(http.StatusOK, course)
+	// Check if current user is the creator
+	isCreator := currentUser != nil && course.CreatorID == currentUserID
+
+	// Get creator email
+	var creatorEmail string
+	creator, err := h.userRepo.GetByID(c.Request.Context(), course.CreatorID)
+	if err == nil {
+		creatorEmail = creator.Email
+	}
+
+	// Calculate next part order
+	nextPartOrder := 1
+	if len(course.Parts) > 0 {
+		nextPartOrder = course.Parts[len(course.Parts)-1].Order + 1
+	}
+
+	c.HTML(http.StatusOK, "course", gin.H{
+		"Course":          course,
+		"CreatorEmail":    creatorEmail,
+		"IsCreator":       isCreator,
+		"NextPartOrder":   nextPartOrder,
+		"IsAuthenticated": c.GetBool("isAuthenticated"),
+		"UserEmail":       c.GetString("userEmail"),
+	})
 }
 
 func (h *CourseHandler) UpdateCourse(c *gin.Context) {

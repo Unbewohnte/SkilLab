@@ -81,7 +81,7 @@ func main() {
 	courseRepo := repository.NewCourseRepository(gormDB)
 	courseService := service.NewCourseService(courseRepo)
 	pageHandler := handler.NewPageHandler(courseService)
-	courseHandler := handler.NewCourseHandler(courseService)
+	courseHandler := handler.NewCourseHandler(courseService, userRepo)
 
 	// Migrate roles
 	ctx := context.Background()
