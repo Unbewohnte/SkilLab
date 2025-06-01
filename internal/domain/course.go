@@ -18,6 +18,13 @@ type Course struct {
 	Parts     []Part    `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
 }
 
+type UpdateCourseRequest struct {
+	Title     string `json:"title"`
+	Summary   string `json:"summary"`
+	Thumbnail string `json:"thumbnail"`
+	Public    bool   `json:"public"`
+}
+
 type Part struct {
 	ID        uuid.UUID  `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	CourseID  uuid.UUID  `gorm:"type:uuid;not null"` // Foreign key to Course

@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/app/handler"
 	"Unbewohnte/SkilLab/internal/app/middleware"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
+	"Unbewohnte/SkilLab/internal/service"
 	"path/filepath"
 	"time"
 
@@ -26,7 +27,7 @@ func NewHandlers(auth *handler.AuthHandler, page *handler.PageHandler, course *h
 	}
 }
 
-func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handlers Handlers) *gin.Engine {
+func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handlers Handlers, courseService *service.CourseService) *gin.Engine {
 	router := gin.Default()
 
 	// CORS configuration
@@ -43,22 +44,24 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 	router.Static("/static", filepath.Join(wdir, "web/static"))
 	router.LoadHTMLGlob(filepath.Join(wdir, "web/templates/*"))
 
+	authMiddleware := middleware.NewAuthMiddleware(db, tokenManager, courseService)
+
 	// Common context handler for auth state
 	authContext := func(c *gin.Context) {
 		isAuthenticated := false
-		email := ""
+		user := authMiddleware.GetUserFromToken(c)
 
-		if claims, err := tokenManager.GetClaimsFromRequest(c.Request); err == nil {
+		if user != nil {
 			isAuthenticated = true
-			email = claims.Email
+			c.Set("user", user)
+		} else {
+			isAuthenticated = false
+			c.Set("user", nil)
 		}
-
 		c.Set("isAuthenticated", isAuthenticated)
-		c.Set("userEmail", email)
+
 		c.Next()
 	}
-
-	authMiddleware := middleware.NewAuthMiddleware(db, tokenManager)
 
 	// Public API routes
 	publicAPI := router.Group("/api/v1")
@@ -78,8 +81,12 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			handlers.courseHandler.CreateCourse)
 
 		authAPI.PUT("/courses/:id",
-			authMiddleware.Authorization("courses.edit"),
+			authMiddleware.RequiresPermOrOwner("courses.edit"),
 			handlers.courseHandler.UpdateCourse)
+
+		authAPI.DELETE("/courses/:id",
+			authMiddleware.RequiresPermOrOwner("courses.delete"),
+			handlers.courseHandler.DeleteCourse)
 	}
 
 	// Public page routes
@@ -103,6 +110,7 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 	)
 	{
 		protected.GET("/course/create", handlers.pageHandler.CourseCreation)
+		protected.GET("/courses/:id/edit", handlers.pageHandler.CourseEdit)
 		// protected.GET("/course/edit", handlers.pageHandler.CourseEdit)
 		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)

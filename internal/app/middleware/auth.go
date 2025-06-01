@@ -4,23 +4,27 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/repository"
+	"Unbewohnte/SkilLab/internal/service"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
 type AuthMiddleware struct {
-	db       *gorm.DB
-	tm       *jwt.TokenManager
-	userRepo repository.UserRepository
+	db            *gorm.DB
+	tm            *jwt.TokenManager
+	UserRepo      repository.UserRepository
+	CourseService *service.CourseService
 }
 
-func NewAuthMiddleware(db *gorm.DB, tm *jwt.TokenManager) *AuthMiddleware {
+func NewAuthMiddleware(db *gorm.DB, tm *jwt.TokenManager, courseService *service.CourseService) *AuthMiddleware {
 	return &AuthMiddleware{
-		db:       db,
-		tm:       tm,
-		userRepo: repository.NewUserRepository(db),
+		db:            db,
+		tm:            tm,
+		UserRepo:      repository.NewUserRepository(db),
+		CourseService: courseService,
 	}
 }
 
@@ -39,7 +43,7 @@ func (m *AuthMiddleware) JWTAuthorization() gin.HandlerFunc {
 		}
 
 		// Fetch user with roles
-		user, err := m.userRepo.GetWithRoles(c.Request.Context(), claims.UserID)
+		user, err := m.UserRepo.GetWithRoles(c.Request.Context(), claims.UserID)
 		if err != nil {
 			c.AbortWithStatus(http.StatusUnauthorized)
 			return
@@ -47,8 +51,6 @@ func (m *AuthMiddleware) JWTAuthorization() gin.HandlerFunc {
 
 		// Set user in context
 		c.Set("user", user)
-		c.Set("userID", claims.UserID)
-		c.Set("email", claims.Email)
 		c.Next()
 	}
 }
@@ -83,13 +85,6 @@ func (m *AuthMiddleware) RequiresCourseCreation() gin.HandlerFunc {
 }
 
 func hasPermission(user *domain.User, required string) bool {
-	// Site admin has all permissions
-	for _, role := range user.Roles {
-		if role.Name == "site_admin" {
-			return true
-		}
-	}
-
 	// Check permissions
 	permissions := getFlattenedPermissions(user)
 	for _, perm := range permissions {
@@ -106,4 +101,55 @@ func getFlattenedPermissions(user *domain.User) []string {
 		permissions = append(permissions, role.Permissions...)
 	}
 	return permissions
+}
+
+func (m *AuthMiddleware) RequiresPermOrOwner(permission string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		user, exists := c.Get("user")
+		if !exists {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return
+		}
+
+		// First check if user has the required permission
+		if hasPermission(user.(*domain.User), permission) {
+			c.Next()
+			return
+		}
+
+		// If not, check if user is the course owner
+		courseID, err := uuid.Parse(c.Param("id"))
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid course ID"})
+			return
+		}
+
+		// We need courseService here - let's fix that first
+		isOwner, err := m.CourseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify ownership"})
+			return
+		}
+
+		if isOwner {
+			c.Next()
+			return
+		}
+
+		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Insufficient permissions"})
+	}
+}
+
+func (m *AuthMiddleware) GetUserFromToken(c *gin.Context) *domain.User {
+	claims, err := m.tm.GetClaimsFromRequest(c.Request)
+	if err != nil {
+		return nil
+	}
+
+	user, err := m.UserRepo.GetByID(c.Request.Context(), claims.UserID)
+	if err != nil {
+		return nil
+	}
+
+	return user
 }

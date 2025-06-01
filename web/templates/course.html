@@ -132,57 +132,17 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const courseId = "{{ .Course.ID }}";
-            const isCreator = "{{ .IsCreator }}";
-            
-            console.log(isCreator);
+            const isCreator = {{ .IsCreator }};
             
             // Edit course button
             if (isCreator) {
                 const editCourseBtn = document.getElementById('editCourseBtn');
                 const deleteCourseBtn = document.getElementById('deleteCourseBtn');
-                const courseSummaryView = document.getElementById('courseSummaryView');
-                const courseSummaryEdit = document.getElementById('courseSummaryEdit');
-                const summaryEdit = document.getElementById('summaryEdit');
-                const cancelSummaryEdit = document.getElementById('cancelSummaryEdit');
-                const saveSummaryEdit = document.getElementById('saveSummaryEdit');
                 
-                // Toggle summary edit
                 editCourseBtn.addEventListener('click', () => {
-                    courseSummaryView.classList.add('d-none');
-                    courseSummaryEdit.classList.remove('d-none');
-                });
-                
-                // Cancel summary edit
-                cancelSummaryEdit.addEventListener('click', () => {
-                    courseSummaryView.classList.remove('d-none');
-                    courseSummaryEdit.classList.add('d-none');
-                });
-                
-                // Save summary edit
-                saveSummaryEdit.addEventListener('click', async () => {
-                    try {
-                        const response = await fetch(`/api/v1/courses/${courseId}`, {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            credentials: 'include',
-                            body: JSON.stringify({
-                                summary: summaryEdit.value
-                            })
-                        });
-                        
-                        if (response.ok) {
-                            location.reload();
-                        } else {
-                            const errorData = await response.json();
-                            showError(errorData.message || 'Failed to update course');
-                        }
-                    } catch (error) {
-                        showError('Network error while updating course');
-                    }
-                });
-                
+                    window.location.replace("/courses/" + courseId + "/edit");
+                })
+
                 // Delete course
                 deleteCourseBtn.addEventListener('click', async () => {
                     if (confirm('Are you sure you want to delete this course? This action cannot be undone.')) {
@@ -201,76 +161,6 @@
                         } catch (error) {
                             showError('Network error while deleting course');
                         }
-                    }
-                });
-            }
-            
-            // Part creation
-            if (isCreator) {
-                const addPartBtn = document.getElementById('addPartBtn');
-                const addFirstPartBtn = document.getElementById('addFirstPartBtn');
-                const partCreationForm = document.getElementById('partCreationForm');
-                const partForm = document.getElementById('partForm');
-                const cancelPartBtn = document.getElementById('cancelPartBtn');
-                
-                const showPartForm = () => {
-                    partCreationForm.classList.remove('d-none');
-                    window.scrollTo({
-                        top: partCreationForm.offsetTop - 20,
-                        behavior: 'smooth'
-                    });
-                };
-                
-                const hidePartForm = () => {
-                    partCreationForm.classList.add('d-none');
-                    partForm.reset();
-                };
-                
-                if (addPartBtn) addPartBtn.addEventListener('click', showPartForm);
-                if (addFirstPartBtn) addFirstPartBtn.addEventListener('click', showPartForm);
-                cancelPartBtn.addEventListener('click', hidePartForm);
-                
-                // Create new part
-                partForm.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    
-                    const title = document.getElementById('partTitle').value.trim();
-                    const content = document.getElementById('partContent').value.trim();
-                    const order = document.getElementById('partOrder').value;
-                    
-                    if (!title || title.length < 3) {
-                        showError('Part title must be at least 3 characters');
-                        return;
-                    }
-                    
-                    if (!content || content.length < 10) {
-                        showError('Part content must be at least 10 characters');
-                        return;
-                    }
-                    
-                    try {
-                        const response = await fetch(`/api/v1/courses/${courseId}/parts`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            credentials: 'include',
-                            body: JSON.stringify({
-                                title,
-                                content,
-                                order
-                            })
-                        });
-                        
-                        if (response.ok) {
-                            const part = await response.json();
-                            window.location.href = `/courses/${courseId}/parts/${part.id}`;
-                        } else {
-                            const errorData = await response.json();
-                            showError(errorData.message || 'Failed to create part');
-                        }
-                    } catch (error) {
-                        showError('Network error while creating part');
                     }
                 });
             }

@@ -23,7 +23,7 @@
         </div>
           <div class="text-end" id="bar-auth">
             {{if .IsAuthenticated}}
-              <span class="text-white me-3">{{.UserEmail}}</span>
+              <span class="text-white me-3">{{.User.Email}}</span>
               <form id="logoutForm" action="/api/v1/logout" method="POST" class="d-inline">
                 <button type="submit" class="btn btn-outline-light">
                   <span id="logoutText">Logout</span>

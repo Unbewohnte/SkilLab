@@ -84,9 +84,21 @@ func (s *CourseService) GetCourse(ctx context.Context, id uuid.UUID) (*domain.Co
 	return s.courseRepo.GetByID(ctx, id)
 }
 
-func (s *CourseService) UpdateCourse(ctx context.Context, course *domain.Course) error {
-	course.UpdatedAt = time.Now()
-	return s.courseRepo.Update(ctx, course)
+// func (s *CourseService) UpdateCourse(ctx context.Context, course *domain.Course) error {
+// 	course.UpdatedAt = time.Now()
+// 	return s.courseRepo.Update(ctx, course)
+// }
+
+func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, req domain.UpdateCourseRequest) error {
+	updates := map[string]interface{}{
+		"title":      req.Title,
+		"summary":    req.Summary,
+		"thumbnail":  req.Thumbnail,
+		"public":     req.Public,
+		"updated_at": time.Now(),
+	}
+
+	return s.courseRepo.UpdatePartial(ctx, courseID, updates)
 }
 
 func (s *CourseService) DeleteCourse(ctx context.Context, id uuid.UUID) error {
@@ -101,11 +113,11 @@ func (s *CourseService) ListUserCourses(ctx context.Context, userID uuid.UUID) (
 	return s.courseRepo.GetByCreator(ctx, userID)
 }
 
-// Additional helper methods
 func (s *CourseService) IsCourseCreator(ctx context.Context, courseID, userID uuid.UUID) (bool, error) {
 	course, err := s.courseRepo.GetByID(ctx, courseID)
 	if err != nil {
 		return false, err
 	}
+
 	return course.CreatorID == userID, nil
 }
