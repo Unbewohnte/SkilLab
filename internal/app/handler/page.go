@@ -2,6 +2,7 @@ package handler
 
 import (
 	"Unbewohnte/SkilLab/internal/domain"
+	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"net/http"
 
@@ -11,11 +12,13 @@ import (
 
 type PageHandler struct {
 	courseService *service.CourseService
+	userRepo      repository.UserRepository
 }
 
-func NewPageHandler(courseService *service.CourseService) *PageHandler {
+func NewPageHandler(courseService *service.CourseService, userRepo repository.UserRepository) *PageHandler {
 	return &PageHandler{
 		courseService: courseService,
+		userRepo:      userRepo,
 	}
 }
 
@@ -38,6 +41,52 @@ func (h *PageHandler) Index(c *gin.Context) {
 	})
 }
 
+func (h *PageHandler) Course(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		return
+	}
+
+	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Course not found"})
+		return
+	}
+
+	// Get current user
+	currentUser, _ := c.Get("user")
+	var currentUserID uuid.UUID
+	if currentUser != nil {
+		currentUserID = currentUser.(*domain.User).ID
+	}
+
+	// Check if current user is the creator
+	isCreator := currentUser != nil && course.CreatorID == currentUserID
+
+	// Get creator email
+	var creatorEmail string
+	creator, err := h.userRepo.GetByID(c.Request.Context(), course.CreatorID)
+	if err == nil {
+		creatorEmail = creator.Email
+	}
+
+	// Calculate next part order
+	nextPartOrder := 1
+	if len(course.Parts) > 0 {
+		nextPartOrder = course.Parts[len(course.Parts)-1].Order + 1
+	}
+
+	c.HTML(http.StatusOK, "course", gin.H{
+		"Course":          course,
+		"CreatorEmail":    creatorEmail,
+		"IsCreator":       isCreator,
+		"NextPartOrder":   nextPartOrder,
+		"IsAuthenticated": c.GetBool("isAuthenticated"),
+		"User":            currentUser,
+	})
+}
+
 func (h *PageHandler) Login(c *gin.Context) {
 	c.HTML(200, "login", gin.H{
 		"Title":           "Login form",
@@ -46,12 +95,25 @@ func (h *PageHandler) Login(c *gin.Context) {
 	})
 }
 
-func (h *PageHandler) NotFound(c *gin.Context) {
-	c.HTML(200, "404", gin.H{
-		"Title":           "Not Found!",
+func (h *PageHandler) Error(c *gin.Context, err domain.ErrorResponse) {
+	c.HTML(err.Code, "error", gin.H{
+		"Title":           err.Code,
 		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
 		"User":            c.MustGet("user"),
+		"Error":           err,
 	})
+}
+
+func (h *PageHandler) NotFound(c *gin.Context) {
+	h.Error(c, domain.NewErrorResponse(http.StatusNotFound, "Not found!"))
+}
+
+func (h *PageHandler) Forbidden(c *gin.Context) {
+	h.Error(c, domain.NewErrorResponse(http.StatusForbidden, "Forbidden!"))
+}
+
+func (h *PageHandler) BadRequest(c *gin.Context) {
+	h.Error(c, domain.NewErrorResponse(http.StatusBadRequest, "Bad request!"))
 }
 
 func (h *PageHandler) UserProfile(c *gin.Context) {
@@ -89,26 +151,14 @@ func (h *PageHandler) CourseCreation(c *gin.Context) {
 func (h *PageHandler) CourseEdit(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.HTML(http.StatusBadRequest, "404", nil)
+		h.BadRequest(c)
 		return
 	}
 
 	// Get course with parts
 	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
 	if err != nil {
-		c.HTML(http.StatusNotFound, "404", nil)
-		return
-	}
-
-	user, exists := c.Get("user")
-	if !exists {
-		c.HTML(http.StatusForbidden, "403", nil)
-		return
-	}
-
-	isCreator, err := h.courseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
-	if err != nil || !isCreator {
-		c.HTML(http.StatusForbidden, "403", nil)
+		h.NotFound(c)
 		return
 	}
 

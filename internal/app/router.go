@@ -71,6 +71,7 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		publicAPI.POST("/logout", handlers.authHandler.Logout)
 	}
 
+	// Protected API routes
 	authAPI := router.Group("/api/v1")
 	authAPI.Use(authMiddleware.JWTAuthorization())
 	{
@@ -97,8 +98,7 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		public.GET("/login", handlers.pageHandler.Login)
 		public.GET("/registration", handlers.pageHandler.Registration)
 		public.GET("/about", handlers.pageHandler.About)
-		public.GET("/404", handlers.pageHandler.NotFound)
-		public.GET("/courses/:id", handlers.courseHandler.GetCourse)
+		public.GET("/courses/:id", handlers.pageHandler.Course)
 	}
 
 	// Protected page routes (authenticated users with site.view)

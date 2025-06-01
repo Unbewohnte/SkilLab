@@ -1,4 +1,4 @@
-{{ define "403" }}
+{{ define "error" }}
 
 {{ template "header" . }}
 
@@ -7,9 +7,9 @@
 
     <main class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
       <div class="p-2 flex-fill text-wrap text-center">
-        <h1 class="text-danger display-2">Unauthorized!</h1>
+        <h1 class="text-danger display-2">{{ .Error.Message }}!</h1>
         <img src="/static/images/emoji-frown.svg" alt="Sad face" width="128px" >
-        <p>You don't have enough permissions!</p>
+        <p>Code: {{ .Error.Code }}</p>
       </div>
     </main>
 

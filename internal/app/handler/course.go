@@ -45,76 +45,12 @@ func (h *CourseHandler) CreateCourse(c *gin.Context) {
 	c.JSON(http.StatusCreated, course)
 }
 
-func (h *CourseHandler) GetCourse(c *gin.Context) {
-	courseID, err := uuid.Parse(c.Param("id"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
-		return
-	}
-
-	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Course not found"})
-		return
-	}
-
-	// Get current user
-	currentUser, _ := c.Get("user")
-	var currentUserID uuid.UUID
-	if currentUser != nil {
-		currentUserID = currentUser.(*domain.User).ID
-	}
-
-	// Check if current user is the creator
-	isCreator := currentUser != nil && course.CreatorID == currentUserID
-
-	// Get creator email
-	var creatorEmail string
-	creator, err := h.userRepo.GetByID(c.Request.Context(), course.CreatorID)
-	if err == nil {
-		creatorEmail = creator.Email
-	}
-
-	// Calculate next part order
-	nextPartOrder := 1
-	if len(course.Parts) > 0 {
-		nextPartOrder = course.Parts[len(course.Parts)-1].Order + 1
-	}
-
-	c.HTML(http.StatusOK, "course", gin.H{
-		"Course":          course,
-		"CreatorEmail":    creatorEmail,
-		"IsCreator":       isCreator,
-		"NextPartOrder":   nextPartOrder,
-		"IsAuthenticated": c.GetBool("isAuthenticated"),
-		"User":            currentUser,
-	})
-}
-
 func (h *CourseHandler) UpdateCourse(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
 		return
 	}
-
-	// user, exists := c.Get("user")
-	// if !exists {
-	// 	c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
-	// 	return
-	// }
-	// creatorID := user.(*domain.User).ID
-
-	// // Verify user is course creator
-	// isCreator, err := h.courseService.IsCourseCreator(c.Request.Context(), courseID, creatorID)
-	// if err != nil {
-	// 	c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify ownership"})
-	// 	return
-	// }
-	// if !isCreator {
-	// 	c.JSON(http.StatusForbidden, domain.ErrorResponse{Message: "Not course owner"})
-	// 	return
-	// }
 
 	// Use the dedicated update request struct
 	var req domain.UpdateCourseRequest
@@ -151,17 +87,6 @@ func (h *CourseHandler) DeleteCourse(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
 		return
 	}
-
-	// // Verify user is course creator
-	// isCreator, err := h.courseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
-	// if err != nil {
-	// 	c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify ownership"})
-	// 	return
-	// }
-	// if !isCreator {
-	// 	c.JSON(http.StatusForbidden, domain.ErrorResponse{Message: "Not course owner"})
-	// 	return
-	// }
 
 	if err := h.courseService.DeleteCourse(c.Request.Context(), courseID); err != nil {
 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to delete course"})
