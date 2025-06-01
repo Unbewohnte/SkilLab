@@ -103,7 +103,7 @@ func getFlattenedPermissions(user *domain.User) []string {
 	return permissions
 }
 
-func (m *AuthMiddleware) RequiresPermOrOwner(permission string) gin.HandlerFunc {
+func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user, exists := c.Get("user")
 		if !exists {

@@ -81,11 +81,11 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			handlers.courseHandler.CreateCourse)
 
 		authAPI.PUT("/courses/:id",
-			authMiddleware.RequiresPermOrOwner("courses.edit"),
+			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.courseHandler.UpdateCourse)
 
 		authAPI.DELETE("/courses/:id",
-			authMiddleware.RequiresPermOrOwner("courses.delete"),
+			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
 			handlers.courseHandler.DeleteCourse)
 	}
 
@@ -109,12 +109,18 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authMiddleware.RequiresView(),
 	)
 	{
-		protected.GET("/course/create", handlers.pageHandler.CourseCreation)
-		protected.GET("/courses/:id/edit", handlers.pageHandler.CourseEdit)
-		// protected.GET("/course/edit", handlers.pageHandler.CourseEdit)
+		protected.GET("/course/create",
+			authMiddleware.RequiresPerm("courses.create"),
+			handlers.pageHandler.CourseCreation,
+		)
+
+		protected.GET("/courses/:id/edit",
+			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
+			handlers.pageHandler.CourseEdit,
+		)
+
 		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)
-		protected.GET("/protected", handlers.pageHandler.About)
 	}
 
 	return router

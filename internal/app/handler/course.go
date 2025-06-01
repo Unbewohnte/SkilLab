@@ -98,23 +98,23 @@ func (h *CourseHandler) UpdateCourse(c *gin.Context) {
 		return
 	}
 
-	user, exists := c.Get("user")
-	if !exists {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
-		return
-	}
-	creatorID := user.(*domain.User).ID
+	// user, exists := c.Get("user")
+	// if !exists {
+	// 	c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
+	// 	return
+	// }
+	// creatorID := user.(*domain.User).ID
 
-	// Verify user is course creator
-	isCreator, err := h.courseService.IsCourseCreator(c.Request.Context(), courseID, creatorID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify ownership"})
-		return
-	}
-	if !isCreator {
-		c.JSON(http.StatusForbidden, domain.ErrorResponse{Message: "Not course owner"})
-		return
-	}
+	// // Verify user is course creator
+	// isCreator, err := h.courseService.IsCourseCreator(c.Request.Context(), courseID, creatorID)
+	// if err != nil {
+	// 	c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify ownership"})
+	// 	return
+	// }
+	// if !isCreator {
+	// 	c.JSON(http.StatusForbidden, domain.ErrorResponse{Message: "Not course owner"})
+	// 	return
+	// }
 
 	// Use the dedicated update request struct
 	var req domain.UpdateCourseRequest
@@ -146,22 +146,22 @@ func (h *CourseHandler) DeleteCourse(c *gin.Context) {
 		return
 	}
 
-	user, exists := c.Get("user")
+	_, exists := c.Get("user")
 	if !exists {
 		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
 		return
 	}
 
-	// Verify user is course creator
-	isCreator, err := h.courseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify ownership"})
-		return
-	}
-	if !isCreator {
-		c.JSON(http.StatusForbidden, domain.ErrorResponse{Message: "Not course owner"})
-		return
-	}
+	// // Verify user is course creator
+	// isCreator, err := h.courseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
+	// if err != nil {
+	// 	c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify ownership"})
+	// 	return
+	// }
+	// if !isCreator {
+	// 	c.JSON(http.StatusForbidden, domain.ErrorResponse{Message: "Not course owner"})
+	// 	return
+	// }
 
 	if err := h.courseService.DeleteCourse(c.Request.Context(), courseID); err != nil {
 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to delete course"})
