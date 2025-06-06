@@ -52,27 +52,19 @@ func (h *CourseHandler) UpdateCourse(c *gin.Context) {
 		return
 	}
 
-	// Use the dedicated update request struct
 	var req domain.UpdateCourseRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
 		return
 	}
 
-	// Pass only the updatable fields to the service
 	if err := h.courseService.UpdateCourse(c.Request.Context(), courseID, req); err != nil {
 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update course"})
 		return
 	}
 
-	// Return the updated course
-	updatedCourse, err := h.courseService.GetCourse(c.Request.Context(), courseID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to fetch updated course"})
-		return
-	}
-
-	c.JSON(http.StatusOK, updatedCourse)
+	// Return minimal success response
+	c.JSON(http.StatusOK, gin.H{"status": "success"})
 }
 
 func (h *CourseHandler) DeleteCourse(c *gin.Context) {

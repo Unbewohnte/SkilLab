@@ -11,10 +11,14 @@ import (
 
 type CourseService struct {
 	courseRepo repository.CourseRepository
+	partRepo   repository.PartRepository
 }
 
-func NewCourseService(courseRepo repository.CourseRepository) *CourseService {
-	return &CourseService{courseRepo: courseRepo}
+func NewCourseService(courseRepo repository.CourseRepository, partRepo repository.PartRepository) *CourseService {
+	return &CourseService{
+		courseRepo: courseRepo,
+		partRepo:   partRepo,
+	}
 }
 
 type CreateCourseRequest struct {
@@ -84,12 +88,8 @@ func (s *CourseService) GetCourse(ctx context.Context, id uuid.UUID) (*domain.Co
 	return s.courseRepo.GetByID(ctx, id)
 }
 
-// func (s *CourseService) UpdateCourse(ctx context.Context, course *domain.Course) error {
-// 	course.UpdatedAt = time.Now()
-// 	return s.courseRepo.Update(ctx, course)
-// }
-
 func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, req domain.UpdateCourseRequest) error {
+	// Update course metadata
 	updates := map[string]interface{}{
 		"title":      req.Title,
 		"summary":    req.Summary,
@@ -98,7 +98,12 @@ func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, re
 		"updated_at": time.Now(),
 	}
 
-	return s.courseRepo.UpdatePartial(ctx, courseID, updates)
+	if err := s.courseRepo.UpdatePartial(ctx, courseID, updates); err != nil {
+		return err
+	}
+
+	// Handle parts updates
+	return s.partRepo.UpdateCourseParts(ctx, courseID, req.Parts)
 }
 
 func (s *CourseService) DeleteCourse(ctx context.Context, id uuid.UUID) error {

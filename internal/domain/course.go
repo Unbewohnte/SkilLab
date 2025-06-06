@@ -19,10 +19,18 @@ type Course struct {
 }
 
 type UpdateCourseRequest struct {
-	Title     string `json:"title"`
-	Summary   string `json:"summary"`
-	Thumbnail string `json:"thumbnail"`
-	Public    bool   `json:"public"`
+	Title     string    `json:"title"`
+	Summary   string    `json:"summary"`
+	Thumbnail string    `json:"thumbnail"`
+	Public    bool      `json:"public"`
+	Parts     []PartDTO `json:"parts"` 
+}
+
+type PartDTO struct {
+	ID      uuid.UUID `json:"id,omitempty"`
+	Title   string    `json:"title"`
+	Content string    `json:"content"`
+	Order   int       `json:"order"`
 }
 
 type Part struct {

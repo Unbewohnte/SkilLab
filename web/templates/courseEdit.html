@@ -208,7 +208,7 @@
                 }
                 
                 courseData.parts.push({
-                    id: id || "", // Existing parts have ID, new ones don't
+                    id: id || null, // Send null for new parts
                     title: title,
                     content: content,
                     order: order
