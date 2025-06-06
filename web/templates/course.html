@@ -62,11 +62,6 @@
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h5 mb-0">Course Content</h2>
-                {{ if .IsCreator }}
-                <button class="btn btn-sm btn-primary" id="addPartBtn">
-                    <i class="bi bi-plus-lg"></i> Add Part
-                </button>
-                {{ end }}
             </div>
             <div class="card-body">
                 {{ if .Course.Parts }}
@@ -84,44 +79,10 @@
                 {{ else }}
                 <div class="text-center py-4">
                     <p class="text-muted">No parts available yet</p>
-                    {{ if .IsCreator }}
-                    <button class="btn btn-sm btn-primary" id="addFirstPartBtn">
-                        Add First Part
-                    </button>
-                    {{ end }}
                 </div>
                 {{ end }}
             </div>
         </div>
-
-        <!-- Part Creation Form (Hidden by default) -->
-        {{ if .IsCreator }}
-        <div class="card mb-4 d-none" id="partCreationForm">
-            <div class="card-header">
-                <h3 class="h6 mb-0">Create New Part</h3>
-            </div>
-            <div class="card-body">
-                <form id="partForm">
-                    <div class="mb-3">
-                        <label class="form-label">Part Title</label>
-                        <input type="text" class="form-control" id="partTitle" required minlength="3">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Content</label>
-                        <textarea class="form-control" id="partContent" rows="4" required minlength="10"></textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Order</label>
-                        <input type="number" class="form-control" id="partOrder" min="1" value="{{ .NextPartOrder }}">
-                    </div>
-                    <div class="d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-secondary" id="cancelPartBtn">Cancel</button>
-                        <button type="submit" class="btn btn-primary" id="savePartBtn">Create Part</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        {{ end }}
 
         <!-- Error Message -->
         <div id="errorMessage" class="alert alert-danger d-none mb-4"></div>
