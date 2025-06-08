@@ -1,0 +1,39 @@
+package domain
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
+
+type PartDTO struct {
+	ID      uuid.UUID `json:"id,omitempty"`
+	Title   string    `json:"title"`
+	Content string    `json:"content"`
+	Order   int       `json:"order"`
+}
+
+type Part struct {
+	ID        uuid.UUID  `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	CourseID  uuid.UUID  `gorm:"type:uuid;not null"` // Foreign key to Course
+	Title     string     `gorm:"size:255;not null"`
+	Content   string     `gorm:"type:text;not null"` // Markdown content
+	Order     int        `gorm:"not null"`           // Order in the course
+	TestCases []TestCase `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
+	CreatedAt time.Time  `gorm:"not null"`
+	UpdatedAt time.Time  `gorm:"not null"`
+}
+
+type Completion struct {
+	ID          uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	UserID      uuid.UUID `gorm:"type:uuid;not null"`
+	PartID      uuid.UUID `gorm:"type:uuid;not null"`
+	CompletedAt time.Time `gorm:"not null"`
+	User        User      `gorm:"foreignKey:UserID"` // For preloading
+}
+
+type CompletionStats struct {
+	CompletionRate float64
+	CompletedCount int64
+	TotalUsers     int64
+}

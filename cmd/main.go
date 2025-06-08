@@ -80,9 +80,11 @@ func main() {
 	authHandler := handler.NewAuthHandler(userService)
 	courseRepo := repository.NewCourseRepository(gormDB)
 	partRepo := repository.NewPartRepository(gormDB)
+	graderService := service.NewGraderService()
+	partService := service.NewPartService(partRepo, userRepo, courseRepo, graderService)
 	courseService := service.NewCourseService(courseRepo, partRepo)
-	courseHandler := handler.NewCourseHandler(courseService, userRepo)
-	pageHandler := handler.NewPageHandler(courseService, userRepo)
+	courseHandler := handler.NewCourseHandler(courseService, userRepo, partService)
+	pageHandler := handler.NewPageHandler(courseService, userRepo, partService)
 
 	// Migrate roles
 	ctx := context.Background()

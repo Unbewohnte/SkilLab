@@ -81,11 +81,11 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			authMiddleware.Authorization("courses.create"),
 			handlers.courseHandler.CreateCourse)
 
-		authAPI.PUT("/courses/:id",
+		authAPI.PUT("/courses/:courseId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.courseHandler.UpdateCourse)
 
-		authAPI.DELETE("/courses/:id",
+		authAPI.DELETE("/courses/:courseId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
 			handlers.courseHandler.DeleteCourse)
 	}
@@ -98,7 +98,8 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		public.GET("/login", handlers.pageHandler.Login)
 		public.GET("/registration", handlers.pageHandler.Registration)
 		public.GET("/about", handlers.pageHandler.About)
-		public.GET("/courses/:id", handlers.pageHandler.Course)
+		public.GET("/courses/:courseId", handlers.pageHandler.Course)
+		public.GET("/courses/:courseId/parts/:partId", handlers.pageHandler.Part)
 	}
 
 	// Protected page routes (authenticated users with site.view)
@@ -114,7 +115,7 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			handlers.pageHandler.CourseCreation,
 		)
 
-		protected.GET("/courses/:id/edit",
+		protected.GET("/courses/:courseId/edit",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.pageHandler.CourseEdit,
 		)

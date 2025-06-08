@@ -23,25 +23,7 @@ type UpdateCourseRequest struct {
 	Summary   string    `json:"summary"`
 	Thumbnail string    `json:"thumbnail"`
 	Public    bool      `json:"public"`
-	Parts     []PartDTO `json:"parts"` 
-}
-
-type PartDTO struct {
-	ID      uuid.UUID `json:"id,omitempty"`
-	Title   string    `json:"title"`
-	Content string    `json:"content"`
-	Order   int       `json:"order"`
-}
-
-type Part struct {
-	ID        uuid.UUID  `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
-	CourseID  uuid.UUID  `gorm:"type:uuid;not null"` // Foreign key to Course
-	Title     string     `gorm:"size:255;not null"`
-	Content   string     `gorm:"type:text;not null"` // Markdown content
-	Order     int        `gorm:"not null"`           // Order in the course
-	TestCases []TestCase `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
-	CreatedAt time.Time  `gorm:"not null"`
-	UpdatedAt time.Time  `gorm:"not null"`
+	Parts     []PartDTO `json:"parts"`
 }
 
 type TestCase struct {

@@ -118,7 +118,7 @@ func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.Handle
 		}
 
 		// If not, check if user is the course owner
-		courseID, err := uuid.Parse(c.Param("id"))
+		courseID, err := uuid.Parse(c.Param("courseId"))
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid course ID"})
 			return

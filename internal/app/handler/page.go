@@ -13,12 +13,17 @@ import (
 type PageHandler struct {
 	courseService *service.CourseService
 	userRepo      repository.UserRepository
+	partService   *service.PartService
 }
 
-func NewPageHandler(courseService *service.CourseService, userRepo repository.UserRepository) *PageHandler {
+func NewPageHandler(
+	courseService *service.CourseService,
+	userRepo repository.UserRepository,
+	partService *service.PartService) *PageHandler {
 	return &PageHandler{
 		courseService: courseService,
 		userRepo:      userRepo,
+		partService:   partService,
 	}
 }
 
@@ -42,7 +47,7 @@ func (h *PageHandler) Index(c *gin.Context) {
 }
 
 func (h *PageHandler) Course(c *gin.Context) {
-	courseID, err := uuid.Parse(c.Param("id"))
+	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
 		return
@@ -149,7 +154,7 @@ func (h *PageHandler) CourseCreation(c *gin.Context) {
 }
 
 func (h *PageHandler) CourseEdit(c *gin.Context) {
-	courseID, err := uuid.Parse(c.Param("id"))
+	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
 		h.BadRequest(c)
 		return
@@ -167,5 +172,70 @@ func (h *PageHandler) CourseEdit(c *gin.Context) {
 		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
 		"User":            c.MustGet("user"),
 		"Course":          course,
+	})
+}
+
+func (h *PageHandler) Part(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("courseId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		return
+	}
+
+	partID, err := uuid.Parse(c.Param("partId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		return
+	}
+
+	// Get course
+	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Course not found"})
+		return
+	}
+
+	// Get part with test cases
+	part, err := h.partService.GetPartWithTestCases(c.Request.Context(), partID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Part not found"})
+		return
+	}
+
+	// Check if current user is the creator
+	currentUser, exists := c.Get("user")
+	var isCreator bool
+	if exists {
+		isCreator = course.CreatorID == currentUser.(*domain.User).ID
+	} else {
+		isCreator = false
+	}
+
+	// Get completion stats (for creators)
+	var completionRate float64
+	var completedCount, totalUsers int64
+	var recentCompletions []domain.Completion
+	if isCreator {
+		stats, err := h.partService.GetCompletionStats(c.Request.Context(), partID)
+		if err == nil {
+			completionRate = stats.CompletionRate
+			completedCount = stats.CompletedCount
+			totalUsers = stats.TotalUsers
+		}
+
+		recentCompletions, _ = h.partService.GetRecentCompletions(c.Request.Context(), partID, 5)
+	}
+
+	c.HTML(http.StatusOK, "part", gin.H{
+		"Title":             part.Title,
+		"IsAuthenticated":   c.GetBool("isAuthenticated"),
+		"User":              c.MustGet("user"),
+		"Course":            course,
+		"Part":              part,
+		"IsCreator":         isCreator,
+		"CompletionRate":    completionRate,
+		"CompletedCount":    completedCount,
+		"TotalUsers":        totalUsers,
+		"RecentCompletions": recentCompletions,
 	})
 }

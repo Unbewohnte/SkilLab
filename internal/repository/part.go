@@ -3,6 +3,7 @@ package repository
 import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -10,6 +11,12 @@ import (
 
 type PartRepository interface {
 	UpdateCourseParts(ctx context.Context, courseID uuid.UUID, parts []domain.PartDTO) error
+	GetByID(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
+	GetWithTestCases(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
+	Delete(ctx context.Context, partID uuid.UUID) error
+	GetCompletionStats(ctx context.Context, partID uuid.UUID) (*domain.CompletionStats, error)
+	GetRecentCompletions(ctx context.Context, partID uuid.UUID, limit int) ([]domain.Completion, error)
+	RecordCompletion(ctx context.Context, userID, partID uuid.UUID) error
 }
 
 type partRepository struct {
@@ -62,4 +69,112 @@ func (r *partRepository) UpdateCourseParts(ctx context.Context, courseID uuid.UU
 		}
 		return nil
 	})
+}
+
+func (r *partRepository) GetByID(ctx context.Context, partID uuid.UUID) (*domain.Part, error) {
+	var part domain.Part
+	err := r.db.WithContext(ctx).First(&part, "id = ?", partID).Error
+	if err != nil {
+		return nil, err
+	}
+	return &part, nil
+}
+
+func (r *partRepository) GetWithTestCases(ctx context.Context, partID uuid.UUID) (*domain.Part, error) {
+	var part domain.Part
+	err := r.db.WithContext(ctx).
+		Preload("TestCases").
+		First(&part, "id = ?", partID).Error
+	if err != nil {
+		return nil, err
+	}
+	return &part, nil
+}
+
+func (r *partRepository) Delete(ctx context.Context, partID uuid.UUID) error {
+	return r.db.WithContext(ctx).Delete(&domain.Part{}, "id = ?", partID).Error
+}
+
+func (r *partRepository) GetCompletionStats(ctx context.Context, partID uuid.UUID) (*domain.CompletionStats, error) {
+	var stats domain.CompletionStats
+
+	// Total users who have access to this part
+	err := r.db.WithContext(ctx).
+		Model(&domain.User{}).
+		Joins("JOIN user_courses ON user_courses.user_id = users.id").
+		Joins("JOIN courses ON courses.id = user_courses.course_id").
+		Joins("JOIN parts ON parts.course_id = courses.id").
+		Where("parts.id = ?", partID).
+		Count(&stats.TotalUsers).Error
+	if err != nil {
+		return nil, err
+	}
+
+	// Users who completed this part
+	err = r.db.WithContext(ctx).
+		Model(&domain.Completion{}).
+		Where("part_id = ?", partID).
+		Count(&stats.CompletedCount).Error
+	if err != nil {
+		return nil, err
+	}
+
+	// Calculate completion rate
+	if stats.TotalUsers > 0 {
+		stats.CompletionRate = float64(stats.CompletedCount) / float64(stats.TotalUsers) * 100
+	}
+
+	return &stats, nil
+}
+
+func (r *partRepository) GetRecentCompletions(ctx context.Context, partID uuid.UUID, limit int) ([]domain.Completion, error) {
+	var completions []domain.Completion
+	err := r.db.WithContext(ctx).
+		Preload("User").
+		Where("part_id = ?", partID).
+		Order("completed_at DESC").
+		Limit(limit).
+		Find(&completions).Error
+	if err != nil {
+		return nil, err
+	}
+
+	// Map to DTO
+	var result []domain.Completion
+	for _, c := range completions {
+		result = append(result, domain.Completion{
+			UserID:      c.User.ID, // Or first name if available
+			CompletedAt: c.CompletedAt,
+		})
+	}
+
+	return result, nil
+}
+
+func (r *partRepository) RecordCompletion(ctx context.Context, userID, partID uuid.UUID) error {
+	// Check if already completed
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.Completion{}).
+		Where("user_id = ? AND part_id = ?", userID, partID).
+		Count(&count).Error
+	if err != nil {
+		return err
+	}
+
+	if count > 0 {
+		// Already completed - update timestamp
+		return r.db.WithContext(ctx).
+			Model(&domain.Completion{}).
+			Where("user_id = ? AND part_id = ?", userID, partID).
+			Update("completed_at", time.Now()).Error
+	}
+
+	// New completion
+	completion := domain.Completion{
+		UserID:      userID,
+		PartID:      partID,
+		CompletedAt: time.Now(),
+	}
+	return r.db.WithContext(ctx).Create(&completion).Error
 }

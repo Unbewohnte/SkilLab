@@ -12,11 +12,12 @@ import (
 
 type CourseHandler struct {
 	courseService *service.CourseService
+	partService   *service.PartService
 	userRepo      repository.UserRepository
 }
 
-func NewCourseHandler(courseService *service.CourseService, userRepo repository.UserRepository) *CourseHandler {
-	return &CourseHandler{courseService: courseService, userRepo: userRepo}
+func NewCourseHandler(courseService *service.CourseService, userRepo repository.UserRepository, partService *service.PartService) *CourseHandler {
+	return &CourseHandler{courseService: courseService, userRepo: userRepo, partService: partService}
 }
 
 func (h *CourseHandler) CreateCourse(c *gin.Context) {
@@ -46,7 +47,7 @@ func (h *CourseHandler) CreateCourse(c *gin.Context) {
 }
 
 func (h *CourseHandler) UpdateCourse(c *gin.Context) {
-	courseID, err := uuid.Parse(c.Param("id"))
+	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
 		return
@@ -68,7 +69,7 @@ func (h *CourseHandler) UpdateCourse(c *gin.Context) {
 }
 
 func (h *CourseHandler) DeleteCourse(c *gin.Context) {
-	courseID, err := uuid.Parse(c.Param("id"))
+	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
 		return
@@ -107,4 +108,34 @@ func (h *CourseHandler) ListCourses(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, courses)
+}
+
+func (h *CourseHandler) SubmitSolution(c *gin.Context) {
+	partID, err := uuid.Parse(c.Param("partId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		return
+	}
+
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
+		return
+	}
+
+	var req struct {
+		Code string `json:"code"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		return
+	}
+
+	result, err := h.partService.SubmitSolution(c.Request.Context(), userID.(uuid.UUID), partID, req.Code)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to grade solution"})
+		return
+	}
+
+	c.JSON(http.StatusOK, result)
 }
