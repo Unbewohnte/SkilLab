@@ -59,15 +59,16 @@ func (h *PageHandler) Course(c *gin.Context) {
 		return
 	}
 
-	// Get current user
-	currentUser, _ := c.Get("user")
-	var currentUserID uuid.UUID
-	if currentUser != nil {
-		currentUserID = currentUser.(*domain.User).ID
-	}
-
 	// Check if current user is the creator
-	isCreator := currentUser != nil && course.CreatorID == currentUserID
+	var isCreator bool = false
+	var currentUser *domain.User = nil
+
+	if c.GetBool("isAuthenticated") {
+		currentUser, _ := c.Get("user")
+		if currentUser != nil {
+			isCreator = course.CreatorID == currentUser.(*domain.User).ID
+		}
+	}
 
 	// Get creator email
 	var creatorEmail string
@@ -178,37 +179,38 @@ func (h *PageHandler) CourseEdit(c *gin.Context) {
 func (h *PageHandler) Part(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		h.NotFound(c)
 		return
 	}
 
 	partID, err := uuid.Parse(c.Param("partId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		h.NotFound(c)
 		return
 	}
 
 	// Get course
 	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Course not found"})
+		h.NotFound(c)
 		return
 	}
 
 	// Get part with test cases
 	part, err := h.partService.GetPartWithTestCases(c.Request.Context(), partID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Part not found"})
+		h.NotFound(c)
 		return
 	}
 
-	// Check if current user is the creator
-	currentUser, exists := c.Get("user")
-	var isCreator bool
-	if exists {
-		isCreator = course.CreatorID == currentUser.(*domain.User).ID
-	} else {
-		isCreator = false
+	// Safely handle user authentication
+	var isCreator bool = false
+	var user *domain.User = nil
+	if c.GetBool("isAuthenticated") {
+		user, _ := c.Get("user")
+		if user != nil {
+			isCreator = course.CreatorID == user.(*domain.User).ID
+		}
 	}
 
 	// Get completion stats (for creators)
@@ -229,7 +231,7 @@ func (h *PageHandler) Part(c *gin.Context) {
 	c.HTML(http.StatusOK, "part", gin.H{
 		"Title":             part.Title,
 		"IsAuthenticated":   c.GetBool("isAuthenticated"),
-		"User":              c.MustGet("user"),
+		"User":              user,
 		"Course":            course,
 		"Part":              part,
 		"IsCreator":         isCreator,

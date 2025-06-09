@@ -3,6 +3,7 @@ package app
 import (
 	"Unbewohnte/SkilLab/internal/app/handler"
 	"Unbewohnte/SkilLab/internal/app/middleware"
+	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/service"
 	"path/filepath"
@@ -49,17 +50,16 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 	// Common context handler for auth state
 	authContext := func(c *gin.Context) {
 		isAuthenticated := false
-		user := authMiddleware.GetUserFromToken(c)
+		var user *domain.User = nil
 
+		// Try to get user from token
+		user = authMiddleware.GetUserFromToken(c)
 		if user != nil {
 			isAuthenticated = true
-			c.Set("user", user)
-		} else {
-			isAuthenticated = false
-			c.Set("user", nil)
 		}
-		c.Set("isAuthenticated", isAuthenticated)
 
+		c.Set("isAuthenticated", isAuthenticated)
+		c.Set("user", user) // Set as *domain.User or nil
 		c.Next()
 	}
 
