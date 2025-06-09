@@ -5,7 +5,6 @@ import (
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
-	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -144,17 +143,13 @@ func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.Handle
 func (m *AuthMiddleware) GetUserFromToken(c *gin.Context) *domain.User {
 	claims, err := m.tm.GetClaimsFromRequest(c.Request)
 	if err != nil {
-		fmt.Printf("TEST TEST CLAIMS: %+v\n", claims)
 		return nil
 	}
 
 	user, err := m.UserRepo.GetByID(c.Request.Context(), claims.UserID)
 	if err != nil {
-		fmt.Printf("TEST TEST USER: %+v - %+v\n", claims, user)
 		return nil
 	}
-
-	fmt.Printf("TEST TEST: %+v %+v\n", claims, user)
 
 	return user
 }

@@ -62,11 +62,11 @@ func (h *PageHandler) Course(c *gin.Context) {
 	// Check if current user is the creator
 	var isCreator bool = false
 	var currentUser *domain.User = nil
-
 	if c.GetBool("isAuthenticated") {
-		currentUser, _ := c.Get("user")
-		if currentUser != nil {
-			isCreator = course.CreatorID == currentUser.(*domain.User).ID
+		user, _ := c.Get("user")
+		if user != nil {
+			currentUser = user.(*domain.User)
+			isCreator = course.CreatorID == currentUser.ID
 		}
 	}
 
@@ -207,9 +207,10 @@ func (h *PageHandler) Part(c *gin.Context) {
 	var isCreator bool = false
 	var user *domain.User = nil
 	if c.GetBool("isAuthenticated") {
-		user, _ := c.Get("user")
-		if user != nil {
-			isCreator = course.CreatorID == user.(*domain.User).ID
+		u, _ := c.Get("user")
+		if u != nil {
+			user = u.(*domain.User)
+			isCreator = course.CreatorID == user.ID
 		}
 	}
 
