@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -83,4 +84,28 @@ func (s *PartService) SubmitSolution(ctx context.Context, userID, partID uuid.UU
 	// // Save submission to repository (implementation needed)
 
 	return result, nil
+}
+
+func (s *PartService) UpdatePart(
+	ctx context.Context,
+	partID uuid.UUID,
+	title string,
+	content string,
+	order int,
+	testCases []domain.TestCase,
+) error {
+	// Update part details
+	updates := map[string]interface{}{
+		"title":      title,
+		"content":    content,
+		"order":      order,
+		"updated_at": time.Now(),
+	}
+
+	if err := s.repo.UpdatePartial(ctx, partID, updates); err != nil {
+		return err
+	}
+
+	// Update test cases
+	return s.repo.UpdateTestCases(ctx, partID, testCases)
 }

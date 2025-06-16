@@ -15,16 +15,18 @@ import (
 type AuthMiddleware struct {
 	db            *gorm.DB
 	tm            *jwt.TokenManager
-	UserRepo      repository.UserRepository
-	CourseService *service.CourseService
+	userRepo      repository.UserRepository
+	courseService *service.CourseService
+	partService   *service.PartService
 }
 
-func NewAuthMiddleware(db *gorm.DB, tm *jwt.TokenManager, courseService *service.CourseService) *AuthMiddleware {
+func NewAuthMiddleware(db *gorm.DB, tm *jwt.TokenManager, courseService *service.CourseService, partService *service.PartService) *AuthMiddleware {
 	return &AuthMiddleware{
 		db:            db,
 		tm:            tm,
-		UserRepo:      repository.NewUserRepository(db),
-		CourseService: courseService,
+		userRepo:      repository.NewUserRepository(db),
+		courseService: courseService,
+		partService:   partService,
 	}
 }
 
@@ -43,7 +45,7 @@ func (m *AuthMiddleware) JWTAuthorization() gin.HandlerFunc {
 		}
 
 		// Fetch user with roles
-		user, err := m.UserRepo.GetWithRoles(c.Request.Context(), claims.UserID)
+		user, err := m.userRepo.GetWithRoles(c.Request.Context(), claims.UserID)
 		if err != nil {
 			c.AbortWithStatus(http.StatusUnauthorized)
 			return
@@ -103,6 +105,43 @@ func getFlattenedPermissions(user *domain.User) []string {
 	return permissions
 }
 
+// func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.HandlerFunc {
+// 	return func(c *gin.Context) {
+// 		user, exists := c.Get("user")
+// 		if !exists {
+// 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+// 			return
+// 		}
+
+// 		// First check if user has the required permission
+// 		if hasPermission(user.(*domain.User), permission) {
+// 			c.Next()
+// 			return
+// 		}
+
+// 		// If not, check if user is the course owner
+// 		courseID, err := uuid.Parse(c.Param("courseId"))
+// 		if err != nil {
+// 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid course ID"})
+// 			return
+// 		}
+
+// 		// We need courseService here - let's fix that first
+// 		isOwner, err := m.CourseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
+// 		if err != nil {
+// 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify ownership"})
+// 			return
+// 		}
+
+// 		if isOwner {
+// 			c.Next()
+// 			return
+// 		}
+
+// 		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Insufficient permissions"})
+// 	}
+// }
+
 func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user, exists := c.Get("user")
@@ -120,12 +159,21 @@ func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.Handle
 		// If not, check if user is the course owner
 		courseID, err := uuid.Parse(c.Param("courseId"))
 		if err != nil {
-			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid course ID"})
-			return
+			// For part routes, try to get course from part
+			if partID, err := uuid.Parse(c.Param("partId")); err == nil {
+				part, err := m.partService.GetPart(c.Request.Context(), partID)
+				if err == nil {
+					courseID = part.CourseID
+				}
+			}
+
+			if courseID == uuid.Nil {
+				c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid course ID"})
+				return
+			}
 		}
 
-		// We need courseService here - let's fix that first
-		isOwner, err := m.CourseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
+		isOwner, err := m.courseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify ownership"})
 			return
@@ -146,7 +194,7 @@ func (m *AuthMiddleware) GetUserFromToken(c *gin.Context) *domain.User {
 		return nil
 	}
 
-	user, err := m.UserRepo.GetByID(c.Request.Context(), claims.UserID)
+	user, err := m.userRepo.GetByID(c.Request.Context(), claims.UserID)
 	if err != nil {
 		return nil
 	}

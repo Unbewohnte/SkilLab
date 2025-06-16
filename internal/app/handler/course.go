@@ -139,3 +139,55 @@ func (h *CourseHandler) SubmitSolution(c *gin.Context) {
 
 	c.JSON(http.StatusOK, result)
 }
+
+// Add to CourseHandler struct
+type PartUpdateRequest struct {
+	Title     string            `json:"title"`
+	Content   string            `json:"content"`
+	Order     int               `json:"order"`
+	TestCases []domain.TestCase `json:"testCases"`
+}
+
+func (h *CourseHandler) UpdatePart(c *gin.Context) {
+	partID, err := uuid.Parse(c.Param("partId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		return
+	}
+
+	var req PartUpdateRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		return
+	}
+
+	// Update part
+	if err := h.partService.UpdatePart(
+		c.Request.Context(),
+		partID,
+		req.Title,
+		req.Content,
+		req.Order,
+		req.TestCases,
+	); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update part"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"status": "success"})
+}
+
+func (h *CourseHandler) DeletePart(c *gin.Context) {
+	partID, err := uuid.Parse(c.Param("partId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		return
+	}
+
+	if err := h.partService.DeletePart(c.Request.Context(), partID); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to delete part"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}

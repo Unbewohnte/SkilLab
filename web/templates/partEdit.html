@@ -1,0 +1,240 @@
+{{ define "partEdit" }}
+
+{{ template "header" . }}
+
+<body class="bg-light">
+    {{ template "navbar" . }}
+    
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Edit Part: {{ .Part.Title }}</h1>
+            <a href="/courses/{{ .Course.ID }}/parts/{{ .Part.ID }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Part
+            </a>
+        </div>
+        
+        <form id="partForm">
+            <input type="hidden" id="partId" value="{{ .Part.ID }}">
+            
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">Part Information</h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="partTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="partTitle" 
+                               value="{{ .Part.Title }}" required minlength="3">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="partContent" class="form-label">Content</label>
+                        <textarea class="form-control" id="partContent" 
+                                  rows="10" required minlength="10">{{ .Part.Content }}</textarea>
+                        <div class="form-text">Markdown supported</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="partOrder" class="form-label">Order</label>
+                        <input type="number" class="form-control" id="partOrder" 
+                               min="1" value="{{ .Part.Order }}">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Test Cases Section -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Test Cases</h2>
+                    <button type="button" class="btn btn-sm btn-light" id="addTestCaseBtn">
+                        <i class="bi bi-plus-circle"></i> Add Test Case
+                    </button>
+                </div>
+                <div class="card-body" id="testCasesContainer">
+                    {{ range .Part.TestCases }}
+                    <div class="card mb-3 test-case-item" data-id="{{ .ID }}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h3 class="h6 mb-0">Test Case</h3>
+                            <button type="button" class="btn btn-sm btn-danger delete-test-case">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Input</label>
+                                <textarea class="form-control test-case-input" rows="2">{{ .Input }}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Expected Output</label>
+                                <textarea class="form-control test-case-output" rows="2">{{ .ExpectedOutput }}</textarea>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input test-case-visible" type="checkbox" 
+                                       id="visible-{{ .ID }}" {{ if .Visible }}checked{{ end }}>
+                                <label class="form-check-label" for="visible-{{ .ID }}">Visible to students</label>
+                            </div>
+                        </div>
+                    </div>
+                    {{ end }}
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="d-flex justify-content-between">
+                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    Save Changes
+                </button>
+            </div>
+            
+            <!-- Error Message -->
+            <div id="errorMessage" class="alert alert-danger mt-3 d-none"></div>
+        </form>
+    </div>
+
+    <!-- Test Case Template (Hidden) -->
+    <div id="testCaseTemplate" class="d-none">
+        <div class="card mb-3 test-case-item">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="h6 mb-0">Test Case</h3>
+                <button type="button" class="btn btn-sm btn-danger delete-test-case">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Input</label>
+                    <textarea class="form-control test-case-input" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Expected Output</label>
+                    <textarea class="form-control test-case-output" rows="2"></textarea>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input test-case-visible" type="checkbox" checked>
+                    <label class="form-check-label">Visible to students</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{ template "footer" . }}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const courseId = "{{ .Course.ID }}";
+            const partId = "{{ .Part.ID }}";
+            
+            // Add new test case
+            document.getElementById('addTestCaseBtn').addEventListener('click', () => {
+                const template = document.getElementById('testCaseTemplate');
+                const clone = template.cloneNode(true);
+                clone.classList.remove('d-none');
+                document.getElementById('testCasesContainer').appendChild(clone);
+            });
+            
+            // Delete test case
+            document.getElementById('testCasesContainer').addEventListener('click', (e) => {
+                if (e.target.closest('.delete-test-case')) {
+                    e.target.closest('.test-case-item').remove();
+                }
+            });
+            
+            // Form submission
+            document.getElementById('partForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const submitBtn = document.getElementById('submitBtn');
+                const errorMsg = document.getElementById('errorMessage');
+                errorMsg.classList.add('d-none');
+                
+                // Get part data
+                const partData = {
+                    title: document.getElementById('partTitle').value.trim(),
+                    content: document.getElementById('partContent').value.trim(),
+                    order: parseInt(document.getElementById('partOrder').value),
+                    testCases: []
+                };
+                
+                // Validate part data
+                if (partData.title.length < 3) {
+                    showError("Title must be at least 3 characters");
+                    return;
+                }
+                
+                if (partData.content.length < 10) {
+                    showError("Content must be at least 10 characters");
+                    return;
+                }
+                
+                // Get test cases
+                const testCases = document.querySelectorAll('.test-case-item');
+                testCases.forEach(testCase => {
+                    const input = testCase.querySelector('.test-case-input').value.trim();
+                    const output = testCase.querySelector('.test-case-output').value.trim();
+                    const visible = testCase.querySelector('.test-case-visible').checked;
+                    const id = testCase.dataset.id || "";
+                    
+                    if (input && output) {
+                        partData.testCases.push({
+                            id: id,
+                            input: input,
+                            expectedOutput: output,
+                            visible: visible
+                        });
+                    }
+                });
+                
+                // Update UI
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
+                
+                try {
+                    const response = await fetch(`/api/v1/parts/${partId}`, {
+                        method: 'PUT',
+                        headers: {'Content-Type': 'application/json'},
+                        credentials: 'include',
+                        body: JSON.stringify(partData)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.message || 'Failed to update part');
+                    }
+                    
+                    window.location.href = `/courses/${courseId}/parts/${partId}`;
+                    
+                } catch (error) {
+                    showError(error.message || 'An error occurred while updating the part');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Save Changes';
+                }
+            });
+            
+            function showError(message) {
+                const errorMsg = document.getElementById('errorMessage');
+                errorMsg.textContent = message;
+                errorMsg.classList.remove('d-none');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    </script>
+    
+    <style>
+        .test-case-item {
+            border-left: 4px solid #0d6efd;
+        }
+        .delete-test-case {
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .delete-test-case:hover {
+            opacity: 1;
+        }
+    </style>
+</body>
+</html>
+
+{{ end }}

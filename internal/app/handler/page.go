@@ -242,3 +242,50 @@ func (h *PageHandler) Part(c *gin.Context) {
 		"RecentCompletions": recentCompletions,
 	})
 }
+
+func (h *PageHandler) PartEdit(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("courseId"))
+	if err != nil {
+		h.NotFound(c)
+		return
+	}
+
+	partID, err := uuid.Parse(c.Param("partId"))
+	if err != nil {
+		h.NotFound(c)
+		return
+	}
+
+	// Get course
+	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
+	if err != nil {
+		h.NotFound(c)
+		return
+	}
+
+	// Get part with test cases
+	part, err := h.partService.GetPartWithTestCases(c.Request.Context(), partID)
+	if err != nil {
+		h.NotFound(c)
+		return
+	}
+
+	// Safely handle user authentication
+	var isCreator bool
+	var user *domain.User
+	if u, exists := c.Get("user"); exists && u != nil {
+		if userObj, ok := u.(*domain.User); ok {
+			user = userObj
+			isCreator = course.CreatorID == user.ID
+		}
+	}
+
+	c.HTML(http.StatusOK, "partEdit", gin.H{
+		"Title":           "Edit Part: " + part.Title,
+		"IsAuthenticated": c.GetBool("isAuthenticated"),
+		"User":            user,
+		"Course":          course,
+		"Part":            part,
+		"IsCreator":       isCreator,
+	})
+}

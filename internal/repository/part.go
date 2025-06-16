@@ -17,6 +17,8 @@ type PartRepository interface {
 	GetCompletionStats(ctx context.Context, partID uuid.UUID) (*domain.CompletionStats, error)
 	GetRecentCompletions(ctx context.Context, partID uuid.UUID, limit int) ([]domain.Completion, error)
 	RecordCompletion(ctx context.Context, userID, partID uuid.UUID) error
+	UpdatePartial(ctx context.Context, partID uuid.UUID, updates map[string]interface{}) error
+	UpdateTestCases(ctx context.Context, partID uuid.UUID, testCases []domain.TestCase) error
 }
 
 type partRepository struct {
@@ -177,4 +179,55 @@ func (r *partRepository) RecordCompletion(ctx context.Context, userID, partID uu
 		CompletedAt: time.Now(),
 	}
 	return r.db.WithContext(ctx).Create(&completion).Error
+}
+
+func (r *partRepository) UpdatePartial(ctx context.Context, partID uuid.UUID, updates map[string]interface{}) error {
+	return r.db.WithContext(ctx).
+		Model(&domain.Part{}).
+		Where("id = ?", partID).
+		Updates(updates).Error
+}
+
+func (r *partRepository) UpdateTestCases(ctx context.Context, partID uuid.UUID, testCases []domain.TestCase) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		// Delete existing test cases not in the update
+		updatedIDs := make([]uuid.UUID, 0, len(testCases))
+		for _, tc := range testCases {
+			if tc.ID != uuid.Nil {
+				updatedIDs = append(updatedIDs, tc.ID)
+			}
+		}
+
+		if err := tx.Where("part_id = ? AND id NOT IN ?", partID, updatedIDs).
+			Delete(&domain.TestCase{}).Error; err != nil {
+			return err
+		}
+
+		// Update or create test cases
+		for _, tc := range testCases {
+			if tc.ID != uuid.Nil {
+				// Update existing test case
+				if err := tx.Model(&domain.TestCase{}).Where("id = ?", tc.ID).
+					Updates(map[string]interface{}{
+						"input":           tc.Input,
+						"expected_output": tc.ExpectedOutput,
+						"visible":         tc.Visible,
+					}).Error; err != nil {
+					return err
+				}
+			} else {
+				// Create new test case
+				newTestCase := domain.TestCase{
+					PartID:         partID,
+					Input:          tc.Input,
+					ExpectedOutput: tc.ExpectedOutput,
+					Visible:        tc.Visible,
+				}
+				if err := tx.Create(&newTestCase).Error; err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
 }

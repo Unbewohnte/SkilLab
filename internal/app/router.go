@@ -28,7 +28,19 @@ func NewHandlers(auth *handler.AuthHandler, page *handler.PageHandler, course *h
 	}
 }
 
-func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handlers Handlers, courseService *service.CourseService) *gin.Engine {
+type Services struct {
+	CourseService *service.CourseService
+	PartService   *service.PartService
+}
+
+func NewServices(courseService *service.CourseService, partService *service.PartService) Services {
+	return Services{
+		CourseService: courseService,
+		PartService:   partService,
+	}
+}
+
+func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handlers Handlers, services Services) *gin.Engine {
 	router := gin.Default()
 
 	// CORS configuration
@@ -45,7 +57,12 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 	router.Static("/static", filepath.Join(wdir, "web/static"))
 	router.LoadHTMLGlob(filepath.Join(wdir, "web/templates/*"))
 
-	authMiddleware := middleware.NewAuthMiddleware(db, tokenManager, courseService)
+	authMiddleware := middleware.NewAuthMiddleware(
+		db,
+		tokenManager,
+		services.CourseService,
+		services.PartService,
+	)
 
 	// Common context handler for auth state
 	authContext := func(c *gin.Context) {
@@ -88,6 +105,14 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authAPI.DELETE("/courses/:courseId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
 			handlers.courseHandler.DeleteCourse)
+
+		authAPI.PUT("/parts/:partId",
+			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
+			handlers.courseHandler.UpdatePart)
+
+		authAPI.DELETE("/parts/:partId",
+			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
+			handlers.courseHandler.DeletePart)
 	}
 
 	// Public page routes
@@ -122,6 +147,11 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 
 		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)
+
+		protected.GET("/courses/:courseId/parts/:partId/edit",
+			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
+			handlers.pageHandler.PartEdit,
+		)
 	}
 
 	return router

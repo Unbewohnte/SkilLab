@@ -118,7 +118,7 @@ func main() {
 		gormDB,
 		tokenManager,
 		app.NewHandlers(authHandler, pageHandler, courseHandler),
-		courseService,
+		app.NewServices(courseService, partService),
 	)
 
 	// Start server
