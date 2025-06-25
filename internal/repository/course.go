@@ -31,18 +31,6 @@ func (r *courseRepository) Create(ctx context.Context, course *domain.Course) er
 	return r.db.WithContext(ctx).Create(course).Error
 }
 
-// func (r *courseRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Course, error) {
-// 	var course domain.Course
-// 	err := r.db.WithContext(ctx).
-// 		Preload("Parts").
-// 		Preload("Parts.TestCases").
-// 		First(&course, "id = ?", id).Error
-// 	if errors.Is(err, gorm.ErrRecordNotFound) {
-// 		return nil, errors.New("course not found")
-// 	}
-// 	return &course, err
-// }
-
 func (r *courseRepository) UpdatePartial(ctx context.Context, courseID uuid.UUID, updates map[string]interface{}) error {
 	return r.db.WithContext(ctx).
 		Model(&domain.Course{}).

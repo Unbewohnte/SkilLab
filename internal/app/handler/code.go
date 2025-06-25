@@ -1,25 +1,44 @@
 package handler
 
 import (
+	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/service"
+	"context"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 type CodeHandler struct {
-	codeService service.CodeService
+	codeService *service.CodeService
 }
 
-// func (h *CodeHandler) ExecuteCode(c *gin.Context) {
-// 	var req domain.CodeExecutionRequest
-// 	if err := c.ShouldBindJSON(&req); err != nil {
-// 		c.JSON(400, gin.H{"error": "invalid request"})
-// 		return
-// 	}
+func NewCodeHandler(codeService *service.CodeService) *CodeHandler {
+	return &CodeHandler{codeService: codeService}
+}
 
-// 	result, err := h.codeService.Execute(req)
-// 	if err != nil {
-// 		c.JSON(500, gin.H{"error": err.Error()})
-// 		return
-// 	}
+func (h *CodeHandler) ExecuteCode(c *gin.Context) {
+	var req domain.CodeExecutionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		return
+	}
 
-// 	c.JSON(200, result)
-// }
+	// Get user from context
+	user, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
+		return
+	}
+
+	// Add user to context
+	ctx := context.WithValue(c.Request.Context(), "userID", user.(*domain.User).ID)
+
+	result, err := h.codeService.ExecuteCode(ctx, req)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Execution failed"})
+		return
+	}
+
+	c.JSON(http.StatusOK, result)
+}

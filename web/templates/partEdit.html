@@ -174,13 +174,13 @@
                     const input = testCase.querySelector('.test-case-input').value.trim();
                     const output = testCase.querySelector('.test-case-output').value.trim();
                     const visible = testCase.querySelector('.test-case-visible').checked;
-                    const id = testCase.dataset.id || "";
+                    const id = testCase.dataset.id || ""; // Keep as string
                     
                     if (input && output) {
                         partData.testCases.push({
                             id: id,
                             input: input,
-                            expectedOutput: output,
+                            output: output,
                             visible: visible
                         });
                     }

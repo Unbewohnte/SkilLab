@@ -140,7 +140,6 @@ func (h *CourseHandler) SubmitSolution(c *gin.Context) {
 	c.JSON(http.StatusOK, result)
 }
 
-// Add to CourseHandler struct
 type PartUpdateRequest struct {
 	Title     string            `json:"title"`
 	Content   string            `json:"content"`
@@ -157,8 +156,21 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 
 	var req PartUpdateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{
+			Message: "Invalid request: " + err.Error(),
+		})
 		return
+	}
+
+	// Convert to domain test cases
+	var testCases []domain.TestCase
+	for _, tc := range req.TestCases {
+		testCases = append(testCases, domain.TestCase{
+			ID:             tc.ID,
+			Input:          tc.Input,
+			ExpectedOutput: tc.ExpectedOutput,
+			Visible:        tc.Visible,
+		})
 	}
 
 	// Update part
@@ -168,9 +180,9 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 		req.Title,
 		req.Content,
 		req.Order,
-		req.TestCases,
+		testCases,
 	); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update part"})
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update part: " + err.Error()})
 		return
 	}
 

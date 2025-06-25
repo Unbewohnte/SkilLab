@@ -6,6 +6,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/config"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
+	"Unbewohnte/SkilLab/internal/pkg/sandbox"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"context"
@@ -58,7 +59,8 @@ func main() {
 		&domain.Course{},
 		&domain.Part{},
 		&domain.TestCase{},
-		// Add other models here
+		&domain.Completion{},
+		&domain.UserCourse{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {
@@ -85,6 +87,15 @@ func main() {
 	courseService := service.NewCourseService(courseRepo, partRepo)
 	courseHandler := handler.NewCourseHandler(courseService, userRepo, partService)
 	pageHandler := handler.NewPageHandler(courseService, userRepo, partService)
+	submissionRepo := repository.NewSubmissionRepository(gormDB)
+	submissionService := service.NewSubmissionService(submissionRepo)
+	dockerExec, err := sandbox.NewDockerExecutor()
+	if err != nil {
+		panic(err)
+	}
+	codeService := service.NewCodeService(*dockerExec, partRepo, submissionRepo)
+	codeHandler := handler.NewCodeHandler(codeService)
+	submissionHandler := handler.NewSubmissionHandler(submissionService, partService)
 
 	// Migrate roles
 	ctx := context.Background()
@@ -117,7 +128,13 @@ func main() {
 		exeDir,
 		gormDB,
 		tokenManager,
-		app.NewHandlers(authHandler, pageHandler, courseHandler),
+		app.NewHandlers(
+			authHandler,
+			pageHandler,
+			courseHandler,
+			codeHandler,
+			submissionHandler,
+		),
 		app.NewServices(courseService, partService),
 	)
 

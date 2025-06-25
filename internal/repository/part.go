@@ -19,6 +19,8 @@ type PartRepository interface {
 	RecordCompletion(ctx context.Context, userID, partID uuid.UUID) error
 	UpdatePartial(ctx context.Context, partID uuid.UUID, updates map[string]interface{}) error
 	UpdateTestCases(ctx context.Context, partID uuid.UUID, testCases []domain.TestCase) error
+	GetSubmissions(ctx context.Context, partID uuid.UUID, limit int) ([]domain.Submission, error)
+	GetUserSubmissions(ctx context.Context, userID, partID uuid.UUID, limit int) ([]domain.Submission, error)
 }
 
 type partRepository struct {
@@ -27,6 +29,34 @@ type partRepository struct {
 
 func NewPartRepository(db *gorm.DB) PartRepository {
 	return &partRepository{db: db}
+}
+
+func (r *partRepository) GetSubmissions(
+	ctx context.Context,
+	partID uuid.UUID,
+	limit int,
+) ([]domain.Submission, error) {
+	var submissions []domain.Submission
+	err := r.db.WithContext(ctx).
+		Where("part_id = ?", partID).
+		Order("created_at DESC").
+		Limit(limit).
+		Find(&submissions).Error
+	return submissions, err
+}
+
+func (r *partRepository) GetUserSubmissions(
+	ctx context.Context,
+	userID, partID uuid.UUID,
+	limit int,
+) ([]domain.Submission, error) {
+	var submissions []domain.Submission
+	err := r.db.WithContext(ctx).
+		Where("user_id = ? AND part_id = ?", userID, partID).
+		Order("created_at DESC").
+		Limit(limit).
+		Find(&submissions).Error
+	return submissions, err
 }
 
 func (r *partRepository) UpdateCourseParts(ctx context.Context, courseID uuid.UUID, parts []domain.PartDTO) error {

@@ -15,16 +15,26 @@ import (
 )
 
 type Handlers struct {
-	authHandler   *handler.AuthHandler
-	pageHandler   *handler.PageHandler
-	courseHandler *handler.CourseHandler
+	authHandler       *handler.AuthHandler
+	pageHandler       *handler.PageHandler
+	courseHandler     *handler.CourseHandler
+	codeHandler       *handler.CodeHandler
+	submissionHandler *handler.SubmissionHandler
 }
 
-func NewHandlers(auth *handler.AuthHandler, page *handler.PageHandler, course *handler.CourseHandler) Handlers {
+func NewHandlers(
+	auth *handler.AuthHandler,
+	page *handler.PageHandler,
+	course *handler.CourseHandler,
+	code *handler.CodeHandler,
+	submission *handler.SubmissionHandler,
+) Handlers {
 	return Handlers{
-		authHandler:   auth,
-		pageHandler:   page,
-		courseHandler: course,
+		authHandler:       auth,
+		pageHandler:       page,
+		courseHandler:     course,
+		codeHandler:       code,
+		submissionHandler: submission,
 	}
 }
 
@@ -113,6 +123,15 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authAPI.DELETE("/parts/:partId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
 			handlers.courseHandler.DeletePart)
+
+		authAPI.POST("/execute",
+			authMiddleware.RequiresPerm("code.execute"),
+			handlers.codeHandler.ExecuteCode)
+
+		authAPI.GET("/parts/:partId/submissions", handlers.submissionHandler.GetSubmissions)
+		authAPI.GET("/submissions/:submissionId", handlers.submissionHandler.GetSubmissionDetails)
+
+		authAPI.POST("/parts/:partId/submit", handlers.submissionHandler.SubmitSolution)
 	}
 
 	// Public page routes
