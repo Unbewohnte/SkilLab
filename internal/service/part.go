@@ -95,24 +95,26 @@ func (s *PartService) GetRecentCompletions(
 // 	return result, nil
 // }
 
-func (s *PartService) SubmitSolution(ctx context.Context, userID, partID uuid.UUID, code string) (*domain.GradeResult, error) {
-	// 1. Get test cases for the part
+func (s *PartService) SubmitSolution(
+	ctx context.Context,
+	userID, partID uuid.UUID,
+	code, lang string,
+) (*domain.GradeResult, error) {
 	part, err := s.repo.GetWithTestCases(ctx, partID)
 	if err != nil {
 		return nil, err
 	}
 
-	// 2. Grade the solution
-	result, err := s.grader.GradeSolution(ctx, code, part.TestCases)
+	// Grade the solution
+	result, err := s.grader.GradeSolution(ctx, code, lang, part.TestCases)
 	if err != nil {
 		return nil, err
 	}
 
-	// 3. If all tests passed, record completion
+	// Record completion if all tests passed
 	if result.Passed {
-		err = s.repo.RecordCompletion(ctx, userID, partID)
-		if err != nil {
-			// Log error but don't fail the request
+		if err := s.repo.RecordCompletion(ctx, userID, partID); err != nil {
+			// Log error but continue
 		}
 	}
 

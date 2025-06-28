@@ -82,18 +82,21 @@ func main() {
 	authHandler := handler.NewAuthHandler(userService)
 	courseRepo := repository.NewCourseRepository(gormDB)
 	partRepo := repository.NewPartRepository(gormDB)
-	graderService := service.NewGraderService()
-	partService := service.NewPartService(partRepo, userRepo, courseRepo, graderService)
+
 	courseService := service.NewCourseService(courseRepo, partRepo)
-	courseHandler := handler.NewCourseHandler(courseService, userRepo, partService)
-	pageHandler := handler.NewPageHandler(courseService, userRepo, partService)
 	submissionRepo := repository.NewSubmissionRepository(gormDB)
 	submissionService := service.NewSubmissionService(submissionRepo)
 	dockerExec, err := sandbox.NewDockerExecutor()
 	if err != nil {
 		panic(err)
 	}
-	codeService := service.NewCodeService(*dockerExec, partRepo, submissionRepo)
+
+	graderService := service.NewGraderService(dockerExec)
+	partService := service.NewPartService(partRepo, userRepo, courseRepo, graderService)
+	courseHandler := handler.NewCourseHandler(courseService, userRepo, partService)
+	pageHandler := handler.NewPageHandler(courseService, userRepo, partService)
+
+	codeService := service.NewCodeService(dockerExec, partRepo, submissionRepo)
 	codeHandler := handler.NewCodeHandler(codeService)
 	submissionHandler := handler.NewSubmissionHandler(submissionService, partService)
 

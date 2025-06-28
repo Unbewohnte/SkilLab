@@ -16,13 +16,3 @@ type CodeExecutionResult struct {
 	MemoryUsage   int64        `json:"memoryUsage"`   // KB
 	Error         string       `json:"error,omitempty"`
 }
-
-type TestResult struct {
-	ID           uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
-	SubmissionID uuid.UUID `gorm:"type:uuid;not null"`
-	TestCaseID   uuid.UUID `gorm:"type:uuid;not null"`
-	Passed       bool      `gorm:"not null"`
-	Output       string    `gorm:"type:text"`
-	Error        string    `gorm:"type:text"`
-	Duration     int       `gorm:"not null"` // milliseconds
-}

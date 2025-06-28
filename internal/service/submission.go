@@ -16,26 +16,6 @@ func NewSubmissionService(repo repository.SubmissionRepository) *SubmissionServi
 	return &SubmissionService{repo: repo}
 }
 
-// func (s *SubmissionService) CreateSubmission(
-// 	ctx context.Context,
-// 	userID, partID uuid.UUID,
-// 	language, code string,
-// ) (*domain.Submission, error) {
-// 	submission := &domain.Submission{
-// 		UserID:   userID,
-// 		PartID:   partID,
-// 		Language: language,
-// 		Code:     code,
-// 		Status:   domain.StatusPending,
-// 	}
-
-// 	if err := s.repo.Create(ctx, submission); err != nil {
-// 		return nil, err
-// 	}
-
-// 	return submission, nil
-// }
-
 func (s *SubmissionService) CreateSubmission(ctx context.Context, submission *domain.Submission) error {
 	return s.repo.Create(ctx, submission)
 }

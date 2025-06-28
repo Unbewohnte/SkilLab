@@ -11,12 +11,12 @@ import (
 )
 
 type CodeService struct {
-	sandbox        sandbox.DockerExecutor
+	sandbox        *sandbox.DockerExecutor
 	partRepo       repository.PartRepository
 	submissionRepo repository.SubmissionRepository
 }
 
-func NewCodeService(sandbox sandbox.DockerExecutor, partRepo repository.PartRepository, submissionRepo repository.SubmissionRepository) *CodeService {
+func NewCodeService(sandbox *sandbox.DockerExecutor, partRepo repository.PartRepository, submissionRepo repository.SubmissionRepository) *CodeService {
 	return &CodeService{
 		sandbox:        sandbox,
 		partRepo:       partRepo,

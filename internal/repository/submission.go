@@ -28,7 +28,22 @@ func NewSubmissionRepository(db *gorm.DB) SubmissionRepository {
 }
 
 func (r *submissionRepository) Create(ctx context.Context, submission *domain.Submission) error {
-	return r.db.WithContext(ctx).Create(submission).Error
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// Create the submission
+		if err := tx.Create(submission).Error; err != nil {
+			return err
+		}
+
+		// Add test results
+		for i := range submission.TestResults {
+			submission.TestResults[i].SubmissionID = submission.ID
+			if err := tx.Create(&submission.TestResults[i]).Error; err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
 }
 
 func (r *submissionRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Submission, error) {
@@ -96,7 +111,7 @@ func (r *submissionRepository) AddTestResults(
 	results []domain.TestResult,
 ) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		// First update the submission status and results
+		// Update submission status
 		if err := tx.Model(&domain.Submission{}).
 			Where("id = ?", submissionID).
 			Updates(map[string]interface{}{
@@ -106,10 +121,10 @@ func (r *submissionRepository) AddTestResults(
 			return err
 		}
 
-		// Then add all test results
-		for _, result := range results {
-			result.SubmissionID = submissionID
-			if err := tx.Create(&result).Error; err != nil {
+		// Create test results with submission ID
+		for i := range results {
+			results[i].SubmissionID = submissionID
+			if err := tx.Create(&results[i]).Error; err != nil {
 				return err
 			}
 		}

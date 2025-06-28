@@ -71,6 +71,70 @@ func (h *SubmissionHandler) GetSubmissionDetails(c *gin.Context) {
 	c.JSON(http.StatusOK, submission)
 }
 
+// func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
+// 	partID, err := uuid.Parse(c.Param("partId"))
+// 	if err != nil {
+// 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+// 		return
+// 	}
+
+// 	user, exists := c.Get("user")
+// 	if !exists {
+// 		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
+// 		return
+// 	}
+// 	userID := user.(*domain.User).ID
+
+// 	var req struct {
+// 		Code         string `json:"code"`
+// 		Language     string `json:"language"`
+// 		SaveSolution bool   `json:"saveSolution"`
+// 	}
+// 	if err := c.ShouldBindJSON(&req); err != nil {
+// 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+// 		return
+// 	}
+
+// 	// Grade the solution with language
+// 	result, err := h.partService.SubmitSolution(
+// 		c.Request.Context(),
+// 		userID,
+// 		partID,
+// 		req.Code,
+// 		req.Language, // Pass language
+// 	)
+// 	if err != nil {
+// 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to grade solution"})
+// 		return
+// 	}
+
+// 	// Create submission record
+// 	submission := domain.Submission{
+// 		UserID:      userID,
+// 		PartID:      partID,
+// 		Code:        req.Code,
+// 		Score:       result.Score,
+// 		Passed:      result.Passed,
+// 		Language:    req.Language,
+// 		CreatedAt:   time.Now(),
+// 		TestResults: result.Details,
+// 	}
+
+// 	// Save submission if requested or if passed
+// 	if req.SaveSolution || result.Passed {
+// 		err = h.submissionService.CreateSubmission(c.Request.Context(), &submission)
+// 		if err != nil {
+// 			// Log error but don't fail the request
+// 			// Consider logging this error
+// 		}
+// 	}
+
+// 	c.JSON(http.StatusOK, gin.H{
+// 		"result":    result,
+// 		"submitted": req.SaveSolution || result.Passed,
+// 	})
+// }
+
 func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 	partID, err := uuid.Parse(c.Param("partId"))
 	if err != nil {
@@ -87,6 +151,7 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 
 	var req struct {
 		Code         string `json:"code"`
+		Language     string `json:"language"`
 		SaveSolution bool   `json:"saveSolution"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -95,35 +160,51 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 	}
 
 	// Grade the solution
-	result, err := h.partService.SubmitSolution(c.Request.Context(), userID, partID, req.Code)
+	result, err := h.partService.SubmitSolution(
+		c.Request.Context(),
+		userID,
+		partID,
+		req.Code,
+		req.Language,
+	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to grade solution"})
 		return
 	}
 
-	// Create submission record
-	submission := domain.Submission{
-		UserID:      userID,
-		PartID:      partID,
-		Code:        req.Code,
-		Score:       result.Score,
-		Passed:      result.Passed,
-		Language:    "go", // Default, can be dynamic
-		CreatedAt:   time.Now(),
-		TestResults: result.Details,
-	}
-
-	// Save submission if requested or if passed
+	// Create submission record only if requested or passed
+	var submissionID *uuid.UUID
 	if req.SaveSolution || result.Passed {
-		err = h.submissionService.CreateSubmission(c.Request.Context(), &submission)
-		if err != nil {
-			// Log error but don't fail the request
-			// Consider logging this error
+		submission := domain.Submission{
+			UserID:      userID,
+			PartID:      partID,
+			Code:        req.Code,
+			Score:       result.Score,
+			Passed:      result.Passed,
+			Language:    req.Language,
+			CreatedAt:   time.Now(),
+			TestResults: result.Details,
 		}
+
+		if err := h.submissionService.CreateSubmission(c.Request.Context(), &submission); err != nil {
+			// Log error but don't fail the request
+			c.JSON(http.StatusOK, gin.H{
+				"result":    result,
+				"warning":   "Submission record failed to save",
+				"submitted": false,
+			})
+			return
+		}
+		submissionID = &submission.ID
 	}
 
-	c.JSON(http.StatusOK, gin.H{
+	response := gin.H{
 		"result":    result,
 		"submitted": req.SaveSolution || result.Passed,
-	})
+	}
+	if submissionID != nil {
+		response["submissionId"] = *submissionID
+	}
+
+	c.JSON(http.StatusOK, response)
 }

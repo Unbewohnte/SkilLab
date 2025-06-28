@@ -110,36 +110,6 @@ func (h *CourseHandler) ListCourses(c *gin.Context) {
 	c.JSON(http.StatusOK, courses)
 }
 
-func (h *CourseHandler) SubmitSolution(c *gin.Context) {
-	partID, err := uuid.Parse(c.Param("partId"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
-		return
-	}
-
-	userID, exists := c.Get("userID")
-	if !exists {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
-		return
-	}
-
-	var req struct {
-		Code string `json:"code"`
-	}
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
-		return
-	}
-
-	result, err := h.partService.SubmitSolution(c.Request.Context(), userID.(uuid.UUID), partID, req.Code)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to grade solution"})
-		return
-	}
-
-	c.JSON(http.StatusOK, result)
-}
-
 type PartUpdateRequest struct {
 	Title     string            `json:"title"`
 	Content   string            `json:"content"`
