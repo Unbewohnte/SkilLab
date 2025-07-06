@@ -219,7 +219,7 @@ func (r *partRepository) UpdatePartial(ctx context.Context, partID uuid.UUID, up
 }
 
 func (r *partRepository) UpdateTestCases(ctx context.Context, partID uuid.UUID, testCases []domain.TestCase) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// Delete existing test cases not in the update
 		updatedIDs := make([]uuid.UUID, 0, len(testCases))
 		for _, tc := range testCases {
@@ -228,9 +228,17 @@ func (r *partRepository) UpdateTestCases(ctx context.Context, partID uuid.UUID, 
 			}
 		}
 
-		if err := tx.Where("part_id = ? AND id NOT IN ?", partID, updatedIDs).
-			Delete(&domain.TestCase{}).Error; err != nil {
-			return err
+		if len(updatedIDs) > 0 {
+			if err := tx.Where("part_id = ? AND id NOT IN ?", partID, updatedIDs).
+				Delete(&domain.TestCase{}).Error; err != nil {
+				return err
+			}
+		} else {
+			// If no test cases with IDs, delete all existing
+			if err := tx.Where("part_id = ?", partID).
+				Delete(&domain.TestCase{}).Error; err != nil {
+				return err
+			}
 		}
 
 		// Update or create test cases
@@ -248,6 +256,7 @@ func (r *partRepository) UpdateTestCases(ctx context.Context, partID uuid.UUID, 
 			} else {
 				// Create new test case
 				newTestCase := domain.TestCase{
+					ID:             uuid.New(),
 					PartID:         partID,
 					Input:          tc.Input,
 					ExpectedOutput: tc.ExpectedOutput,

@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -110,11 +111,18 @@ func (h *CourseHandler) ListCourses(c *gin.Context) {
 	c.JSON(http.StatusOK, courses)
 }
 
+type TestCaseRequest struct {
+	ID             uuid.UUID `json:"id"`
+	Input          string    `json:"input"`
+	ExpectedOutput string    `json:"expectedOutput"`
+	Visible        bool      `json:"visible"`
+}
+
 type PartUpdateRequest struct {
 	Title     string            `json:"title"`
 	Content   string            `json:"content"`
 	Order     int               `json:"order"`
-	TestCases []domain.TestCase `json:"testCases"`
+	TestCases []TestCaseRequest `json:"testCases"`
 }
 
 func (h *CourseHandler) UpdatePart(c *gin.Context) {
@@ -152,6 +160,7 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 		req.Order,
 		testCases,
 	); err != nil {
+		log.Printf("Failed to update part: %s\n", err)
 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update part: " + err.Error()})
 		return
 	}

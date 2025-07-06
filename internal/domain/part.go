@@ -37,3 +37,11 @@ type CompletionStats struct {
 	CompletedCount int64
 	TotalUsers     int64
 }
+
+type TestCase struct {
+	ID             uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	PartID         uuid.UUID `gorm:"type:uuid;not null"` // Foreign key to Part
+	Input          string    `gorm:"type:text;not null"`
+	ExpectedOutput string    `gorm:"type:text;not null"`
+	Visible        bool      `gorm:"default:true"` // Whether students can see this test case
+}

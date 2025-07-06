@@ -45,44 +45,6 @@
                     </div>
                 </div>
                 
-                <!-- Test Cases (Visible to all) -->
-                <div class="mb-4">
-                    <h3 class="mb-3">Test Cases</h3>
-                    <div class="accordion" id="testCasesAccordion">
-                        {{ range .Part.TestCases }}
-                        <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button {{ if not .Visible }}collapsed{{ end }}" 
-                                        type="button" 
-                                        data-bs-toggle="collapse" 
-                                        data-bs-target="#case-{{ .ID }}">
-                                    Test Case #{{ .Order }}
-                                    {{ if not .Visible }}
-                                    <span class="badge bg-warning ms-2">Hidden</span>
-                                    {{ end }}
-                                </button>
-                            </h2>
-                            <div id="case-{{ .ID }}" 
-                                 class="accordion-collapse collapse {{ if .Visible }}show{{ end }}" 
-                                 data-bs-parent="#testCasesAccordion">
-                                <div class="accordion-body">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <h5>Input:</h5>
-                                            <pre class="bg-light p-3">{{ .Input }}</pre>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <h5>Expected Output:</h5>
-                                            <pre class="bg-light p-3">{{ .ExpectedOutput }}</pre>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {{ end }}
-                    </div>
-                </div>
-                
                 {{ if .IsAuthenticated }}
                 <!-- Code Submission -->
                 <div class="card">
@@ -125,6 +87,43 @@
                             <div id="resultsContainer"></div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Test Cases (Visible to all) -->
+            <div class="mb-4">
+                <h3 class="mb-3">Test Cases</h3>
+                <div class="accordion" id="testCasesAccordion">
+                    {{ range .Part.TestCases }}
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button {{ if not .Visible }}collapsed{{ end }}" 
+                                    type="button" 
+                                    data-bs-toggle="collapse" 
+                                    data-bs-target="#case-{{ .ID }}">
+                                {{ if not .Visible }}
+                                <span class="badge bg-warning ms-2">Hidden</span>
+                                {{ end }}
+                            </button>
+                        </h2>
+                        <div id="case-{{ .ID }}" 
+                                class="accordion-collapse collapse {{ if .Visible }}show{{ end }}" 
+                                data-bs-parent="#testCasesAccordion">
+                            <div class="accordion-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5>Input:</h5>
+                                        <pre class="bg-light p-3">{{ .Input }}</pre>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5>Expected Output:</h5>
+                                        <pre class="bg-light p-3">{{ .ExpectedOutput }}</pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {{ end }}
                 </div>
             </div>
             
@@ -184,8 +183,8 @@
                             {{ range .RecentCompletions }}
                             <li class="list-group-item">
                                 <div class="d-flex justify-content-between">
-                                    <span>{{ .UserName }}</span>
-                                    <span class="text-muted">{{ .CompletionTime.Format "Jan 2" }}</span>
+                                    <span>{{ .UserID }}</span>
+                                    <span class="text-muted">{{ .CompletedAt.Format "Jan 2" }}</span>
                                 </div>
                             </li>
                             {{ else }}
@@ -227,51 +226,56 @@
         document.addEventListener('DOMContentLoaded', () => {
             const courseId = "{{ .Course.ID }}";
             const partId = "{{ .Part.ID }}";
-            const isCreator = {{ .IsCreator }};
+            const isCreator = {{ .IsCreator }} == true;
+            const isAuthenticated = {{ .IsAuthenticated }} == true;
             
             // Initialize code editor
             const codeEditor = document.getElementById('codeEditor');
             
             // Form submission
-            document.getElementById('solutionForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const submitBtn = document.querySelector('#solutionForm button[type="submit"]');
-                const saveSolution = document.getElementById('saveSolution').checked;
-                const code = codeEditor.value;
-                
-                // UI updates
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Running...';
-                document.getElementById('testResults').classList.add('d-none');
-                
-                try {
-                    const response = await fetch(`/api/v1/parts/${partId}/submit`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        credentials: 'include',
-                        body: JSON.stringify({
-                            code,
-                            saveSolution
-                        })
-                    });
+            if (isAuthenticated) {
+                document.getElementById('solutionForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = document.querySelector('#solutionForm button[type="submit"]');
+                    const saveSolution = document.getElementById('saveSolution').checked;
+                    const code = codeEditor.value;
                     
-                    if (!response.ok) {
-                        const errorData = await response.json();
-                        throw new Error(errorData.message || 'Failed to run tests');
+                    // UI updates
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Running...';
+                    document.getElementById('testResults').classList.add('d-none');
+                    
+                    try {
+                        const response = await fetch(`/api/v1/parts/${partId}/submit`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            body: JSON.stringify({
+                                code: code,
+                                saveSolution: saveSolution,
+                                language: "go"
+                            })
+                        });
+                        
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.message || 'Failed to run tests');
+                        }
+                        
+                        const results = await response.json();
+                        displayTestResults(results);
+                        
+                    } catch (error) {
+                        displayTestResults({
+                            error: error.message || 'An error occurred while running tests'
+                        });
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="bi bi-play-circle me-1"></i> Run Tests';
                     }
-                    
-                    const results = await response.json();
-                    displayTestResults(results);
-                    
-                } catch (error) {
-                    displayTestResults({
-                        error: error.message || 'An error occurred while running tests'
-                    });
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="bi bi-play-circle me-1"></i> Run Tests';
-                }
-            });
+                });
+            }
+
             
             // Display test results
             function displayTestResults(results) {

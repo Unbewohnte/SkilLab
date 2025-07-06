@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"time"
@@ -16,7 +17,7 @@ import (
 )
 
 const (
-	timeoutSeconds = 10
+	timeoutSeconds = 60
 	memoryLimitMB  = 256
 )
 
@@ -60,9 +61,10 @@ func (e *DockerExecutor) RunTests(
 	hostConfig := &container.HostConfig{
 		Mounts: []mount.Mount{
 			{
-				Type:   mount.TypeBind,
-				Source: tempDir,
-				Target: "/workspace",
+				Type:     mount.TypeBind,
+				Source:   tempDir,
+				Target:   "/workspace",
+				ReadOnly: false,
 			},
 		},
 		Resources: container.Resources{
@@ -71,7 +73,7 @@ func (e *DockerExecutor) RunTests(
 		},
 		AutoRemove:     true,
 		NetworkMode:    "none", // Disable networking
-		ReadonlyRootfs: true,
+		ReadonlyRootfs: false,
 	}
 
 	resp, err := e.client.ContainerCreate(ctx, containerConfig, hostConfig, nil, nil, "")
@@ -110,6 +112,7 @@ func (e *DockerExecutor) RunTests(
 	if err := json.Unmarshal(resultsData, &testResults); err != nil {
 		return nil, fmt.Errorf("failed to parse results: %w", err)
 	}
+	log.Printf("\n%s -- %+v\n", resultsData, testResults)
 
 	return testResults, nil
 }
@@ -146,6 +149,11 @@ func getLanguageImage(lang string) string {
 }
 
 func prepareExecutionFiles(dir, code, lang string, tests []domain.TestCase) error {
+	// Ensure directory exists
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return fmt.Errorf("failed to create execution directory: %w", err)
+	}
+
 	// Write code file
 	codeFile := filepath.Join(dir, "code."+getFileExtension(lang))
 	if err := os.WriteFile(codeFile, []byte(code), 0644); err != nil {
