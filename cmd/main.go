@@ -62,6 +62,7 @@ func main() {
 		&domain.Completion{},
 		&domain.UserCourse{},
 		&domain.Submission{},
+		&domain.TestResult{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {

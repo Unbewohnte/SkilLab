@@ -137,7 +137,13 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 	}
 
 	response := gin.H{
-		"result":    result,
+		"result": gin.H{
+			"Passed":        result.Passed,
+			"Score":         result.Score,
+			"Details":       result.Details,
+			"ExecutionTime": result.ExecutionTime,
+			"MemoryUsage":   result.MemoryUsage,
+		},
 		"submitted": req.SaveSolution || result.Passed,
 	}
 	if submissionID != nil {

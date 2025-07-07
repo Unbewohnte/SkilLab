@@ -257,13 +257,13 @@
                             })
                         });
                         
+                        const responseData = await response.json();
+                        
                         if (!response.ok) {
-                            const errorData = await response.json();
-                            throw new Error(errorData.message || 'Failed to run tests');
+                            throw new Error(responseData.message || 'Failed to run tests');
                         }
                         
-                        const results = await response.json();
-                        displayTestResults(results);
+                        displayTestResults(responseData);
                         
                     } catch (error) {
                         displayTestResults({
@@ -278,25 +278,31 @@
 
             
             // Display test results
-            function displayTestResults(results) {
+            function displayTestResults(responseData) {
                 const container = document.getElementById('resultsContainer');
                 container.innerHTML = '';
                 
-                if (results.error) {
+                if (responseData.error) {
                     container.innerHTML = `
                         <div class="alert alert-danger">
-                            <i class="bi bi-exclamation-circle me-2"></i>${results.error}
+                            <i class="bi bi-exclamation-circle me-2"></i>${responseData.error}
                         </div>
                     `;
                 } else {
+                    const result = responseData.result;
+                    const passed = result.Passed;
+                    const score = result.Score;
+                    const totalCount = result.Details.length;
+                    const passedCount = result.Details.filter(t => t.Passed).length;
+                    
                     let resultsHTML = `
-                        <div class="alert alert-${results.passed ? 'success' : 'danger'}">
+                        <div class="alert alert-${passed ? 'success' : 'danger'}">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <i class="bi bi-${results.passed ? 'check' : 'x'}-circle me-2"></i>
-                                    <strong>${results.passed ? 'All tests passed!' : 'Some tests failed'}</strong>
+                                    <i class="bi bi-${passed ? 'check' : 'x'}-circle me-2"></i>
+                                    <strong>${passed ? 'All tests passed!' : 'Some tests failed'}</strong>
                                 </div>
-                                <span>Score: ${results.score}/100</span>
+                                <span>Score: ${score}/${totalCount * 10}</span>
                             </div>
                         </div>
                         
@@ -305,47 +311,47 @@
                             <ul class="list-group">
                                 <li class="list-group-item d-flex justify-content-between">
                                     <span>Test Cases Passed:</span>
-                                    <span>${results.passedCount}/${results.totalCount}</span>
+                                    <span>${passedCount}/${totalCount}</span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between">
                                     <span>Execution Time:</span>
-                                    <span>${results.executionTime}ms</span>
+                                    <span>${result.ExecutionTime} ms</span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between">
                                     <span>Memory Usage:</span>
-                                    <span>${results.memoryUsage} MB</span>
+                                    <span>${result.MemoryUsage} MB</span>
                                 </li>
                             </ul>
                         </div>
                     `;
                     
-                    if (results.details && results.details.length > 0) {
+                    if (result.Details && result.Details.length > 0) {
                         resultsHTML += `<div class="mt-4"><h5>Details:</h5>`;
                         
-                        results.details.forEach((test, index) => {
+                        result.Details.forEach((test, index) => {
                             resultsHTML += `
                                 <div class="card mb-2">
                                     <div class="card-header d-flex justify-content-between align-items-center">
                                         <span>Test Case #${index + 1}</span>
-                                        <span class="badge bg-${test.passed ? 'success' : 'danger'}">
-                                            ${test.passed ? 'Passed' : 'Failed'}
+                                        <span class="badge bg-${test.Passed ? 'success' : 'danger'}">
+                                            ${test.Passed ? 'Passed' : 'Failed'}
                                         </span>
                                     </div>
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <h6>Input:</h6>
-                                                <pre class="bg-light p-2">${test.input}</pre>
+                                                <pre class="bg-light p-2">${test.Input || ''}</pre>
                                             </div>
                                             <div class="col-md-6">
                                                 <h6>Expected Output:</h6>
-                                                <pre class="bg-light p-2">${test.expectedOutput}</pre>
+                                                <pre class="bg-light p-2">${test.Expected || ''}</pre>
                                             </div>
                                         </div>
-                                        ${test.passed ? '' : `
+                                        ${test.Passed ? '' : `
                                         <div class="mt-2">
                                             <h6>Your Output:</h6>
-                                            <pre class="bg-light p-2 text-danger">${test.actualOutput}</pre>
+                                            <pre class="bg-light p-2 text-danger">${test.Actual || ''}</pre>
                                         </div>
                                         `}
                                     </div>
@@ -357,15 +363,17 @@
                     }
                     
                     container.innerHTML = resultsHTML;
-                    document.getElementById('testResults').classList.remove('d-none');
-                    
-                    // Scroll to results
-                    document.getElementById('testResults').scrollIntoView({ 
-                        behavior: 'smooth', 
-                        block: 'start' 
-                    });
                 }
+                
+                document.getElementById('testResults').classList.remove('d-none');
+                
+                // Scroll to results
+                document.getElementById('testResults').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
             }
+
             
             // Delete part functionality
             if (isCreator) {
