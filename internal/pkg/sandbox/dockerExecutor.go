@@ -44,7 +44,7 @@ func (e *DockerExecutor) RunTests(
 	if err != nil {
 		return nil, fmt.Errorf("failed to create temp dir: %w", err)
 	}
-	defer os.RemoveAll(tempDir)
+	// defer os.RemoveAll(tempDir)
 
 	// Prepare files
 	if err := prepareExecutionFiles(tempDir, code, lang, tests); err != nil {
