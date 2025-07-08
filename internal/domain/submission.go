@@ -16,14 +16,14 @@ const (
 )
 
 type TestResult struct {
-	SubmissionID  uuid.UUID `json:"-" gorm:"type:uuid;not null"`
-	TestCaseID    uuid.UUID `json:"testCaseId"`
-	Passed        bool      `json:"passed"`
-	Input         string    `json:"input"`
-	Expected      string    `json:"expected"`
-	Actual        string    `json:"actual"`
-	ExecutionTime int64     `json:"executionTime"` // ms
-	MemoryUsage   int       `json:"memoryUsage"`   // KB
+	SubmissionID  uuid.UUID `gorm:"type:uuid;primaryKey"`
+	TestCaseID    uuid.UUID `gorm:"type:uuid;primaryKey"`
+	Passed        bool      `gorm:"not null"`
+	Input         string    `gorm:"type:text"`
+	Expected      string    `gorm:"type:text"`
+	Actual        string    `gorm:"type:text"`
+	ExecutionTime int64     `gorm:"not null"` // ms
+	MemoryUsage   int       `gorm:"not null"` // KB
 }
 
 // Update GradeResult to use TestResult
@@ -35,7 +35,6 @@ type GradeResult struct {
 	MemoryUsage   int   // MB
 }
 
-// Update Submission to use TestResult
 type Submission struct {
 	ID          uuid.UUID    `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	UserID      uuid.UUID    `gorm:"type:uuid;not null"`

@@ -121,11 +121,24 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 			Passed:      result.Passed,
 			Language:    req.Language,
 			CreatedAt:   time.Now(),
-			TestResults: result.Details,
+			TestResults: make([]domain.TestResult, len(result.Details)),
+		}
+
+		// Copy test results with proper IDs
+		for i, detail := range result.Details {
+			submission.TestResults[i] = domain.TestResult{
+				TestCaseID:    detail.TestCaseID, // Make sure this is set
+				Passed:        detail.Passed,
+				Input:         detail.Input,
+				Expected:      detail.Expected,
+				Actual:        detail.Actual,
+				ExecutionTime: detail.ExecutionTime,
+				MemoryUsage:   detail.MemoryUsage,
+			}
 		}
 
 		if err := h.submissionService.CreateSubmission(c.Request.Context(), &submission); err != nil {
-			// Log error but don't fail the request
+			log.Printf("Failed to create submission: %v", err)
 			c.JSON(http.StatusOK, gin.H{
 				"result":    result,
 				"warning":   "Submission record failed to save",

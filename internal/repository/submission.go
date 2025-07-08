@@ -3,7 +3,6 @@ package repository
 import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"context"
-	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -29,15 +28,26 @@ func NewSubmissionRepository(db *gorm.DB) SubmissionRepository {
 
 func (r *submissionRepository) Create(ctx context.Context, submission *domain.Submission) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		// Create the submission
+		// First create the submission
 		if err := tx.Create(submission).Error; err != nil {
 			return err
 		}
 
-		// Add test results
-		for i := range submission.TestResults {
-			submission.TestResults[i].SubmissionID = submission.ID
-			if err := tx.Create(&submission.TestResults[i]).Error; err != nil {
+		// Then add test results if they exist
+		if len(submission.TestResults) > 0 {
+			// First delete any existing test results for this submission
+			if err := tx.Where("submission_id = ?", submission.ID).
+				Delete(&domain.TestResult{}).Error; err != nil {
+				return err
+			}
+
+			// Set submission ID for all test results
+			for i := range submission.TestResults {
+				submission.TestResults[i].SubmissionID = submission.ID
+			}
+
+			// Create test results in batches
+			if err := tx.CreateInBatches(submission.TestResults, 100).Error; err != nil {
 				return err
 			}
 		}
@@ -68,10 +78,7 @@ func (r *submissionRepository) GetByUserAndPart(
 		Order("created_at DESC").
 		Limit(limit).
 		Find(&submissions).Error
-	if err != nil {
-		return nil, err
-	}
-	return submissions, nil
+	return submissions, err
 }
 
 func (r *submissionRepository) GetRecentByPart(
@@ -85,10 +92,7 @@ func (r *submissionRepository) GetRecentByPart(
 		Order("created_at DESC").
 		Limit(limit).
 		Find(&submissions).Error
-	if err != nil {
-		return nil, err
-	}
-	return submissions, nil
+	return submissions, err
 }
 
 func (r *submissionRepository) UpdateStatus(
@@ -99,10 +103,7 @@ func (r *submissionRepository) UpdateStatus(
 	return r.db.WithContext(ctx).
 		Model(&domain.Submission{}).
 		Where("id = ?", id).
-		Updates(map[string]interface{}{
-			"status":     status,
-			"updated_at": time.Now(),
-		}).Error
+		Update("status", status).Error
 }
 
 func (r *submissionRepository) AddTestResults(
@@ -110,27 +111,10 @@ func (r *submissionRepository) AddTestResults(
 	submissionID uuid.UUID,
 	results []domain.TestResult,
 ) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		// Update submission status
-		if err := tx.Model(&domain.Submission{}).
-			Where("id = ?", submissionID).
-			Updates(map[string]interface{}{
-				"status":     domain.StatusCompleted,
-				"updated_at": time.Now(),
-			}).Error; err != nil {
-			return err
-		}
-
-		// Create test results with submission ID
-		for i := range results {
-			results[i].SubmissionID = submissionID
-			if err := tx.Create(&results[i]).Error; err != nil {
-				return err
-			}
-		}
-
-		return nil
-	})
+	for i := range results {
+		results[i].SubmissionID = submissionID
+	}
+	return r.db.WithContext(ctx).CreateInBatches(results, 100).Error
 }
 
 func (r *submissionRepository) CountUserSubmissions(
