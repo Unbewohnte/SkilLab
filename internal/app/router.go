@@ -6,6 +6,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/service"
+	"html/template"
 	"path/filepath"
 	"time"
 
@@ -62,6 +63,12 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		AllowCredentials: true,
 		MaxAge:           12 * time.Hour,
 	}))
+
+	router.SetFuncMap(template.FuncMap{
+		"safeHTML": func(s string) template.HTML {
+			return template.HTML(s)
+		},
+	})
 
 	// Static files and templates setup
 	router.Static("/static", filepath.Join(wdir, "web/static"))

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"Unbewohnte/SkilLab/internal/domain"
+	"Unbewohnte/SkilLab/internal/pkg/utils"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"net/http"
@@ -201,6 +202,12 @@ func (h *PageHandler) Part(c *gin.Context) {
 	if err != nil {
 		h.NotFound(c)
 		return
+	}
+
+	part.Content, err = utils.RenderMarkdown(part.Content)
+	if err != nil {
+		// Handle error or keep original content
+		part.Content = "Error rendering markdown: " + err.Error()
 	}
 
 	// Safely handle user authentication
