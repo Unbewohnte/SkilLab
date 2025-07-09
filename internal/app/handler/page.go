@@ -60,6 +60,11 @@ func (h *PageHandler) Course(c *gin.Context) {
 		return
 	}
 
+	course.Summary, err = utils.RenderMarkdown(course.Summary)
+	if err != nil {
+		course.Summary = "Error rendering markdown: " + err.Error()
+	}
+
 	// Check if current user is the creator
 	var isCreator bool = false
 	var currentUser *domain.User = nil

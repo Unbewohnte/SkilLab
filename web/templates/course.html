@@ -44,17 +44,10 @@
             <div class="card-body">
                 <h2 class="h4">About this course</h2>
                 <div id="courseSummaryView">
-                    <p class="card-text">{{ .Course.Summary }}</p>
-                </div>
-                {{ if .IsCreator }}
-                <div id="courseSummaryEdit" class="d-none">
-                    <textarea class="form-control mb-2" id="summaryEdit" rows="4">{{ .Course.Summary }}</textarea>
-                    <div class="d-flex justify-content-end gap-2">
-                        <button class="btn btn-sm btn-secondary" id="cancelSummaryEdit">Cancel</button>
-                        <button class="btn btn-sm btn-primary" id="saveSummaryEdit">Save</button>
+                    <div class="markdown-content">
+                            {{ .Course.Summary | safeHTML }}
                     </div>
                 </div>
-                {{ end }}
             </div>
         </div>
 
