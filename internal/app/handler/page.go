@@ -33,17 +33,27 @@ func (h *PageHandler) Index(c *gin.Context) {
 	user, _ := c.Get("user")
 
 	// Fetch public courses
-	courses, err := h.courseService.ListPublicCourses(c.Request.Context())
+	publicCourses, err := h.courseService.ListPublicCourses(c.Request.Context())
 	if err != nil {
-		// Handle error, but still show the page
-		courses = []domain.Course{}
+		publicCourses = []domain.Course{}
+	}
+
+	var userCourses []domain.Course
+	if isAuthenticated {
+		// Fetch user's courses if authenticated
+		currentUser := user.(*domain.User)
+		userCourses, err = h.courseService.ListUserCourses(c.Request.Context(), currentUser.ID)
+		if err != nil {
+			userCourses = []domain.Course{}
+		}
 	}
 
 	c.HTML(200, "index", gin.H{
 		"Title":           "SkilLab",
 		"IsAuthenticated": isAuthenticated,
 		"User":            user,
-		"Courses":         courses,
+		"PublicCourses":   publicCourses,
+		"UserCourses":     userCourses,
 	})
 }
 

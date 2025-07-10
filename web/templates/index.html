@@ -6,18 +6,56 @@
     {{ template "navbar" . }}
     
     <main class="container mt-5">
-        <div class="p-4 p-md-5 mb-4 rounded text-body-emphasis bg-body-secondary">
-            <div class="col-lg-6 px-0">
-                <h1 class="display-4 fst-italic">Welcome to SkilLab</h1>
-                <p class="lead my-3">Learn, practice, and master new skills with our interactive courses.</p>
+        <!-- User Courses Section (if authenticated and has courses) -->
+        {{ if and .IsAuthenticated .UserCourses }}
+        <div class="row mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>Your Courses</h2>
+                <a href="/course/create" class="btn btn-primary">Create New Course</a>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                {{ range .UserCourses }}
+                <div class="col">
+                    <a href="/courses/{{ .ID }}" style="text-decoration: none;">
+                        <div class="card shadow-sm">
+                            {{ if .Thumbnail }}
+                            <img src="{{ .Thumbnail }}" alt="Course Thumbnail" class="bd-placeholder-img card-img-top" width="100%" height="225">
+                            {{ else }}
+                            <svg class="bd-placeholder-img card-img-top" width="100%" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: Thumbnail" preserveAspectRatio="xMidYMid slice" focusable="false">
+                                <title>Placeholder</title>
+                                <rect width="100%" height="100%" fill="#55595c"></rect>
+                                <text x="50%" y="50%" fill="#eceeef" dy=".3em">No Thumbnail</text>
+                            </svg>
+                            {{ end }}
+                            <div class="card-body">
+                                <p class="card-text">
+                                    <b>{{ .Title }}</b>
+                                    <span class="badge {{ if .Public }}bg-success{{ else }}bg-warning{{ end }}">
+                                        {{ if .Public }}Public{{ else }}Private{{ end }}
+                                    </span>
+                                </p>
+                                <p class="card-text">{{ .Summary }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary">View</button>
+                                    </div>
+                                    <small class="text-body-secondary">{{ .Parts | len }} parts</small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {{ end }}
             </div>
         </div>
+        {{ end }}
         
+        <!-- Public Courses Section -->
         <div class="row mb-2">
-            {{ if .Courses }}
-            <h2 class="mb-4">Available Courses</h2>
-            <div id="courses" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
-                {{ range .Courses }}
+            {{ if .PublicCourses }}
+            <h2 class="mb-4">Public Courses</h2>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                {{ range .PublicCourses }}
                 <div class="col">
                     <a href="/courses/{{ .ID }}" style="text-decoration: none;">
                         <div class="card shadow-sm">
@@ -48,7 +86,7 @@
             {{ else }}
             <div class="col-md-12 text-center">
                 <div class="alert alert-info">
-                    <h4>No courses available yet</h4>
+                    <h4>No public courses available yet</h4>
                     <p>Check back later or create your own course!</p>
                     {{ if .IsAuthenticated }}
                     <a href="/course/create" class="btn btn-primary mt-2">Create Course</a>
