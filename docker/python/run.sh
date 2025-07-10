@@ -1,21 +1,31 @@
 #!/bin/bash
 set -e
 
-# Run tests from tests.json
-jq -c '.[]' tests.json | while read test; do
-    input=$(echo $test | jq -r '.Input')
-    expected=$(echo $test | jq -r '.ExpectedOutput')
+# Initialize results array
+results=()
+
+# Process each test case
+while read -r test; do
+    # Extract test case data
+    input=$(jq -r '.Input' <<< "$test")
+    expected=$(jq -r '.ExpectedOutput' <<< "$test")
+    id=$(jq -r '.ID' <<< "$test")
     
-    # Execute and measure performance
-    result=$(timeout 5s /usr/bin/time -f '{"time_ms": %e * 1000, "mem_kb": %M}' -o time.json python3 code.py <<< "$input" 2>&1)
+    # Create temporary files
+    time_file=$(mktemp)
+    output_file=$(mktemp)
+    
+    # Execute with timeout and capture output
+    timeout 5s /usr/bin/time -f "%e %M" -o "$time_file" python3 code.py <<< "$input" > "$output_file" 2>&1 || true
     
     # Get program output
     result=$(cat "$output_file")
     
-    # Parse timing data (using awk only)
+    # Parse timing data
     read time_sec mem_kb < "$time_file"
     time_ms=$(awk -v t="$time_sec" 'BEGIN {printf "%.0f", t * 1000}')
-    mem_kb=$(awk -v m="$mem_kb" 'BEGIN {printf "%d", m}')
+    # Convert KB to MB and round to nearest integer
+    mem_mb=$(awk -v m="$mem_kb" 'BEGIN {printf "%d", (m / 1024) + 0.5}')
     
     # Cleanup temporary files
     rm -f "$time_file" "$output_file"
@@ -27,7 +37,7 @@ jq -c '.[]' tests.json | while read test; do
         passed=false
     fi
 
-    # Create JSON result without using bc
+    # Create JSON result
     test_result=$(jq -n \
         --arg id "$id" \
         --arg input "$input" \
@@ -35,7 +45,7 @@ jq -c '.[]' tests.json | while read test; do
         --arg actual "$result" \
         --argjson passed "$passed" \
         --argjson time_ms "$time_ms" \
-        --argjson mem_kb "$mem_kb" \
+        --argjson mem_mb "$mem_mb" \
         '{
             testCaseId: $id,
             input: $input,
@@ -43,7 +53,7 @@ jq -c '.[]' tests.json | while read test; do
             actual: $actual,
             passed: $passed,
             executionTime: $time_ms,
-            memoryUsage: $mem_kb
+            memoryUsage: $mem_mb
         }')
     
     # Add to results array
