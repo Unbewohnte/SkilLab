@@ -26,4 +26,10 @@ type UpdateCourseRequest struct {
 	Parts     []PartDTO `json:"parts"`
 }
 
-
+type CoursePagination struct {
+	Courses    []Course
+	Total      int64
+	Page       int
+	PerPage    int
+	TotalPages int
+}

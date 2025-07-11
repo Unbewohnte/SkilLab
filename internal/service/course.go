@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
+	"math"
 	"time"
 
 	"github.com/google/uuid"
@@ -125,4 +126,52 @@ func (s *CourseService) IsCourseCreator(ctx context.Context, courseID, userID uu
 	}
 
 	return course.CreatorID == userID, nil
+}
+
+func (s *CourseService) ListPublicCoursesPaginated(ctx context.Context, page, perPage int) (*domain.CoursePagination, error) {
+	offset := (page - 1) * perPage
+
+	courses, err := s.courseRepo.GetPublicPaginated(ctx, offset, perPage)
+	if err != nil {
+		return nil, err
+	}
+
+	total, err := s.courseRepo.CountPublic(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	totalPages := int(math.Ceil(float64(total) / float64(perPage)))
+
+	return &domain.CoursePagination{
+		Courses:    courses,
+		Total:      total,
+		Page:       page,
+		PerPage:    perPage,
+		TotalPages: totalPages,
+	}, nil
+}
+
+func (s *CourseService) ListUserCoursesPaginated(ctx context.Context, userID uuid.UUID, page, perPage int) (*domain.CoursePagination, error) {
+	offset := (page - 1) * perPage
+
+	courses, err := s.courseRepo.GetByCreatorPaginated(ctx, userID, offset, perPage)
+	if err != nil {
+		return nil, err
+	}
+
+	total, err := s.courseRepo.CountByCreator(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	totalPages := int(math.Ceil(float64(total) / float64(perPage)))
+
+	return &domain.CoursePagination{
+		Courses:    courses,
+		Total:      total,
+		Page:       page,
+		PerPage:    perPage,
+		TotalPages: totalPages,
+	}, nil
 }

@@ -6,6 +6,7 @@ import (
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -32,19 +33,19 @@ func (h *PageHandler) Index(c *gin.Context) {
 	isAuthenticated := c.GetBool("isAuthenticated")
 	user, _ := c.Get("user")
 
-	// Fetch public courses
-	publicCourses, err := h.courseService.ListPublicCourses(c.Request.Context())
-	if err != nil {
-		publicCourses = []domain.Course{}
-	}
+	// Get pagination parameters from query (only for public courses)
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	perPage := 6
 
-	var userCourses []domain.Course
-	if isAuthenticated {
-		// Fetch user's courses if authenticated
-		currentUser := user.(*domain.User)
-		userCourses, err = h.courseService.ListUserCourses(c.Request.Context(), currentUser.ID)
-		if err != nil {
-			userCourses = []domain.Course{}
+	// Fetch public courses with pagination
+	publicCourses, err := h.courseService.ListPublicCoursesPaginated(c.Request.Context(), page, perPage)
+	if err != nil {
+		publicCourses = &domain.CoursePagination{
+			Courses:    []domain.Course{},
+			Total:      0,
+			Page:       page,
+			PerPage:    perPage,
+			TotalPages: 0,
 		}
 	}
 
@@ -53,7 +54,6 @@ func (h *PageHandler) Index(c *gin.Context) {
 		"IsAuthenticated": isAuthenticated,
 		"User":            user,
 		"PublicCourses":   publicCourses,
-		"UserCourses":     userCourses,
 	})
 }
 

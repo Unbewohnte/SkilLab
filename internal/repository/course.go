@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -17,6 +18,10 @@ type CourseRepository interface {
 	Update(ctx context.Context, course *domain.Course) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	UpdatePartial(ctx context.Context, id uuid.UUID, updates map[string]interface{}) error
+	GetPublicPaginated(ctx context.Context, offset, limit int) ([]domain.Course, error)
+	CountPublic(ctx context.Context) (int64, error)
+	GetByCreatorPaginated(ctx context.Context, userID uuid.UUID, offset, limit int) ([]domain.Course, error)
+	CountByCreator(ctx context.Context, userID uuid.UUID) (int64, error)
 }
 
 type courseRepository struct {
@@ -73,4 +78,55 @@ func (r *courseRepository) Update(ctx context.Context, course *domain.Course) er
 
 func (r *courseRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	return r.db.WithContext(ctx).Delete(&domain.Course{}, id).Error
+}
+
+func (r *courseRepository) CountByCreator(ctx context.Context, userID uuid.UUID) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.Course{}).
+		Where("creator_id = ?", userID).
+		Count(&count).Error
+	return count, err
+}
+
+func (r *courseRepository) CountPublic(ctx context.Context) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.Course{}).
+		Where("public = ?", true).
+		Count(&count).Error
+	if err != nil {
+		return 0, fmt.Errorf("failed to count public courses: %w", err)
+	}
+	return count, nil
+}
+
+func (r *courseRepository) GetPublicPaginated(ctx context.Context, offset, limit int) ([]domain.Course, error) {
+	var courses []domain.Course
+	err := r.db.WithContext(ctx).
+		Where("public = ?", true).
+		Order("created_at DESC").
+		Offset(offset).
+		Limit(limit).
+		Preload("Parts").
+		Find(&courses).Error
+	if err != nil {
+		return nil, fmt.Errorf("failed to get paginated public courses: %w", err)
+	}
+	return courses, nil
+}
+
+func (r *courseRepository) GetByCreatorPaginated(ctx context.Context, userID uuid.UUID, offset, limit int) ([]domain.Course, error) {
+	var courses []domain.Course
+	err := r.db.WithContext(ctx).
+		Where("creator_id = ?", userID).
+		Order("created_at DESC").
+		Offset(offset).
+		Limit(limit).
+		Preload("Parts").
+		Find(&courses).Error
+	if err != nil {
+		return nil, fmt.Errorf("failed to get paginated user courses: %w", err)
+	}
+	return courses, nil
 }

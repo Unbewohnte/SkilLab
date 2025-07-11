@@ -68,6 +68,20 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		"safeHTML": func(s string) template.HTML {
 			return template.HTML(s)
 		},
+		"add": func(a, b int) int {
+			return a + b
+		},
+		"sub": func(a, b int) int {
+			return a - b
+		},
+		"seq": func(start, end int) []int {
+			size := end - start + 1
+			result := make([]int, size)
+			for i := 0; i < size; i++ {
+				result[i] = start + i
+			}
+			return result
+		},
 	})
 
 	// Static files and templates setup
