@@ -2,55 +2,314 @@
 
 {{ template "header" . }}
 
-<body class="w-100 h-100">
+<body class="bg-light">
     {{ template "navbar" . }}
-
-    <h3>Profile</h3>
-
-    <div class="container py-5 h-100">
-      <div class="row d-flex justify-content-center align-items-center h-100">
-        <div class="col col-lg-6 mb-4 mb-lg-0">
-          <div class="card mb-3" style="border-radius: .5rem;">
-            <div class="row g-0">
-              <div class="col-md-4 gradient-custom text-center"
-                style="border-top-left-radius: .5rem; border-bottom-left-radius: .5rem;">
-                <img src="/static/images/person-circle.svg"
-                  alt="Avatar" class="img-fluid my-5" style="width: 80px;" />
-                <h5>{{ .Username }}</h5>
-                <i class="far fa-edit mb-5"></i>
-              </div>
-              <div class="col-md-8">
-                <div class="card-body p-4">
-                  <h6>Information</h6>
-                  <hr class="mt-0 mb-4">
-                  <div class="row pt-1">
-                    <div class="col-6 mb-3">
-                      <h6>Email</h6>
-                      <p class="text-muted" id="emailAddr">{{ .Email }}</p>
+    
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Profile Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="display-5 fw-bold">
+                        User Profile
+                        {{ if .ProfileUser.IsPremium }}
+                        <span class="badge bg-warning ms-2">Premium</span>
+                        {{ end }}
+                    </h1>
+                    
+                    {{ if .IsOwnProfile }}
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary me-2" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#editProfileModal">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
                     </div>
-                    <div class="col-6 mb-3">
-                      <h6>Login</h6>
-                      <p class="text-muted">{{ .Login }}</p>
-                    </div>
-                    <div class="col-6 mb-3">
-                      <h6>Is Mentor</h6>
-                      <p class="text-muted">{{ .IsMentor }}</p>
-                    </div>
-                  </div>
-                  <div class="d-flex justify-content-start">
-                    <a href="#!"><i class="fab fa-lg me-3"></i></a>
-                    <a href="#!"><i class="fab fa-lg me-3"></i></a>
-                    <a href="#!"><i class="fab fa-lg"></i></a>
-                  </div>
+                    {{ end }}
                 </div>
-              </div>
+
+                <!-- Basic Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="h5 mb-0">Basic Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-3">Email</dt>
+                            <dd class="col-sm-9">{{ .ProfileUser.Email }}</dd>
+
+                            <dt class="col-sm-3">Account Status</dt>
+                            <dd class="col-sm-9">
+                                {{ if .ProfileUser.IsActive }}
+                                <span class="badge bg-success">Active</span>
+                                {{ else }}
+                                <span class="badge bg-danger">Inactive</span>
+                                {{ end }}
+                            </dd>
+
+                            <dt class="col-sm-3">Member Since</dt>
+                            <dd class="col-sm-9">{{ .ProfileUser.CreatedAt.Format "Jan 2, 2006" }}</dd>
+
+                            <dt class="col-sm-3">Last Updated</dt>
+                            <dd class="col-sm-9">{{ .ProfileUser.UpdatedAt.Format "Jan 2, 2006" }}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Roles -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="h5 mb-0">Roles & Permissions</h2>
+                    </div>
+                    <div class="card-body">
+                        {{ if .ProfileUser.Roles }}
+                        <ul class="list-group list-group-flush">
+                            {{ range .ProfileUser.Roles }}
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">{{ .Name }}</span>
+                                </div>
+                                {{ if .Permissions }}
+                                <div class="mt-2">
+                                    <h6 class="small text-muted">Permissions:</h6>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {{ range $perm := .Permissions }}
+                                        <span class="badge bg-secondary">{{ $perm }}</span>
+                                        {{ end }}
+                                    </div>
+                                </div>
+                                {{ end }}
+                            </li>
+                            {{ end }}
+                        </ul>
+                        {{ else }}
+                        <div class="alert alert-info mb-0">No roles assigned</div>
+                        {{ end }}
+                    </div>
+                </div>
             </div>
-          </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                {{ if .IsOwnProfile }}
+                <!-- Account Management -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="h5 mb-0">Account Management</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <a href="#" class="text-decoration-none" 
+                                   data-bs-toggle="modal" 
+                                   data-bs-target="#changePasswordModal">
+                                    <i class="bi bi-key me-2"></i> Change Password
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="#" class="text-decoration-none">
+                                    <i class="bi bi-envelope me-2"></i> Update Email
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a href="#" class="text-decoration-none text-danger">
+                                    <i class="bi bi-trash me-2"></i> Delete Account
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Security -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="h5 mb-0">Security</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <a href="#" class="text-decoration-none">
+                                    <i class="bi bi-shield-lock me-2"></i> View Login History
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                {{ end }}
+
+                <!-- Statistics -->
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="h5 mb-0">Statistics</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Courses Created</span>
+                                <span class="badge bg-primary rounded-pill">0</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Parts Completed</span>
+                                <span class="badge bg-primary rounded-pill">0</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Submissions</span>
+                                <span class="badge bg-primary rounded-pill">0</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
 
+    <!-- Edit Profile Modal -->
+    {{ if .IsOwnProfile }}
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProfileForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" value="{{ .ProfileUser.Email }}">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="isPremium" 
+                                   {{ if .ProfileUser.IsPremium }}checked{{ end }}>
+                            <label class="form-check-label" for="isPremium">
+                                Premium Account
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Change Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm">
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="savePasswordBtn">Change Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{ end }}
+
     {{ template "footer" . }}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const isOwnProfile = {{ .IsOwnProfile }};
+            
+            if (isOwnProfile) {
+                // Edit Profile
+                document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
+                    const email = document.getElementById('email').value;
+                    const isPremium = document.getElementById('isPremium').checked;
+                    
+                    try {
+                        const response = await fetch('/api/v1/users/me', {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                email: email,
+                                isPremium: isPremium
+                            })
+                        });
+                        
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            const error = await response.json();
+                            alert(`Error: ${error.message}`);
+                        }
+                    } catch (error) {
+                        alert('Failed to update profile');
+                    }
+                });
+                
+                // Change Password
+                document.getElementById('savePasswordBtn')?.addEventListener('click', async () => {
+                    const currentPassword = document.getElementById('currentPassword').value;
+                    const newPassword = document.getElementById('newPassword').value;
+                    const confirmPassword = document.getElementById('confirmPassword').value;
+                    
+                    if (newPassword !== confirmPassword) {
+                        alert('New passwords do not match');
+                        return;
+                    }
+                    
+                    try {
+                        const response = await fetch('/api/v1/users/me/password', {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                currentPassword: currentPassword,
+                                newPassword: newPassword
+                            })
+                        });
+                        
+                        if (response.ok) {
+                            alert('Password changed successfully');
+                            document.getElementById('changePasswordForm').reset();
+                            bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
+                        } else {
+                            const error = await response.json();
+                            alert(`Error: ${error.message}`);
+                        }
+                    } catch (error) {
+                        alert('Failed to change password');
+                    }
+                });
+            }
+        });
+    </script>
+    
+    <style>
+        .list-group-item a {
+            transition: color 0.2s;
+        }
+        .list-group-item a:hover {
+            color: #0d6efd;
+        }
+    </style>
 </body>
 </html>
 

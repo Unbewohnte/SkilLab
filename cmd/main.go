@@ -81,7 +81,7 @@ func main() {
 	roleRepo := repository.NewRoleRepository(gormDB)
 	userRepo := repository.NewUserRepository(gormDB)
 	userService := service.NewUserService(userRepo, roleRepo, tokenManager)
-	authHandler := handler.NewAuthHandler(userService)
+	authHandler := handler.NewAuthHandler(userService, userRepo)
 	courseRepo := repository.NewCourseRepository(gormDB)
 	partRepo := repository.NewPartRepository(gormDB)
 

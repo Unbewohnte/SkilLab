@@ -139,10 +139,37 @@ func (h *PageHandler) BadRequest(c *gin.Context) {
 }
 
 func (h *PageHandler) UserProfile(c *gin.Context) {
-	c.HTML(200, "profile", gin.H{
-		"Title":           "Profile",
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"User":            c.MustGet("user"),
+	// Get user ID from URL
+	userID, err := uuid.Parse(c.Param("userId"))
+	if err != nil {
+		h.BadRequest(c)
+		return
+	}
+
+	// Get the profile user
+	profileUser, err := h.userRepo.GetWithRoles(c.Request.Context(), userID)
+	if err != nil {
+		h.NotFound(c)
+		return
+	}
+
+	// Get current user (viewer)
+	var currentUser *domain.User = nil
+	if c.GetBool("isAuthenticated") {
+		if u, exists := c.Get("user"); exists && u != nil {
+			currentUser = u.(*domain.User)
+		}
+	}
+
+	// Check if current user is viewing their own profile
+	isOwnProfile := currentUser != nil && currentUser.ID == profileUser.ID
+
+	c.HTML(http.StatusOK, "profile", gin.H{
+		"Title":           "Profile: " + profileUser.Email,
+		"IsAuthenticated": c.GetBool("isAuthenticated"),
+		"CurrentUser":     currentUser,
+		"ProfileUser":     profileUser,
+		"IsOwnProfile":    isOwnProfile,
 	})
 }
 

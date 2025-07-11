@@ -185,8 +185,9 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			handlers.pageHandler.CourseEdit,
 		)
 
-		// protected.GET("/admin/panel", handlers.pageHandler.ControlPanel)
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)
+		// authAPI.PUT("/users/me", handlers.authHandler.UpdateProfile)
+		// authAPI.PUT("/users/me/password", handlers.authHandler.ChangePassword)
 
 		protected.GET("/courses/:courseId/parts/:partId/edit",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
