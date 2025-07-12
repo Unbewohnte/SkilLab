@@ -14,7 +14,7 @@ type User struct {
 	UpdatedAt    time.Time
 	IsActive     bool   `gorm:"default:true;not null"`
 	IsPremium    bool   `gorm:"default:false;not null"`
-	Roles        []Role `gorm:"many2many:user_roles;"`
+	Roles        []Role `gorm:"many2many:user_roles;constraint:OnDelete:CASCADE;"`
 }
 
 type UserDTO struct {

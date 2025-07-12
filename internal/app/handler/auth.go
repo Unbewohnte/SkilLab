@@ -108,37 +108,109 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Profile updated successfully"})
 }
 
-// func (h *AuthHandler) ChangePassword(c *gin.Context) {
-// 	currentUser := c.MustGet("user").(*domain.User)
+func (h *AuthHandler) ChangePassword(c *gin.Context) {
+	currentUser := c.MustGet("user").(*domain.User)
 
-// 	var passwordData struct {
-// 		CurrentPassword string `json:"currentPassword" binding:"required"`
-// 		NewPassword     string `json:"newPassword" binding:"required,min=8"`
-// 	}
+	var passwordData struct {
+		CurrentPassword string `json:"currentPassword" binding:"required"`
+		NewPassword     string `json:"newPassword" binding:"required,min=8"`
+	}
 
-// 	if err := c.ShouldBindJSON(&passwordData); err != nil {
-// 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid password data"})
-// 		return
-// 	}
+	if err := c.ShouldBindJSON(&passwordData); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid password data"})
+		return
+	}
 
-// 	// Verify current password
-// 	if !h.userService.VerifyPassword(currentUser.PasswordHash, passwordData.CurrentPassword) {
-// 		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Current password is incorrect"})
-// 		return
-// 	}
+	// Verify current password
+	if !h.userService.VerifyPassword(currentUser.PasswordHash, passwordData.CurrentPassword) {
+		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Current password is incorrect"})
+		return
+	}
 
-// 	// Update password
-// 	newHash, err := h.userService.HashPassword(passwordData.NewPassword)
-// 	if err != nil {
-// 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to hash new password"})
-// 		return
-// 	}
+	// Update password
+	newHash, err := h.userService.HashPassword(passwordData.NewPassword)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to hash new password"})
+		return
+	}
 
-// 	currentUser.PasswordHash = newHash
-// 	if err := h.userRepo.Update(c.Request.Context(), currentUser); err != nil {
-// 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update password"})
-// 		return
-// 	}
+	// Use the dedicated password update method
+	if err := h.userRepo.UpdatePassword(c.Request.Context(), currentUser.ID, newHash); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update password"})
+		return
+	}
 
-// 	c.JSON(http.StatusOK, gin.H{"message": "Password changed successfully"})
-// }
+	c.JSON(http.StatusOK, gin.H{"message": "Password changed successfully"})
+}
+
+func (h *AuthHandler) DeleteAccount(c *gin.Context) {
+	currentUser := c.MustGet("user").(*domain.User)
+
+	var deleteData struct {
+		Password string `json:"password" binding:"required"`
+	}
+
+	if err := c.ShouldBindJSON(&deleteData); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request data"})
+		return
+	}
+
+	// Verify password
+	if !h.userService.VerifyPassword(currentUser.PasswordHash, deleteData.Password) {
+		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Password is incorrect"})
+		return
+	}
+
+	// Delete user
+	if err := h.userService.UserRepo.Delete(c.Request.Context(), currentUser.ID); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to delete account"})
+		return
+	}
+
+	// Clear authentication cookies
+	c.SetCookie("access_token", "", -1, "/", "", false, true)
+	c.SetCookie("refresh_token", "", -1, "/", "", false, true)
+
+	c.JSON(http.StatusOK, gin.H{"message": "Account deleted successfully"})
+}
+
+func (h *AuthHandler) UpdateEmail(c *gin.Context) {
+	currentUser := c.MustGet("user").(*domain.User)
+
+	var updateData struct {
+		NewEmail string `json:"newEmail" binding:"required,email"`
+		Password string `json:"password" binding:"required"`
+	}
+
+	if err := c.ShouldBindJSON(&updateData); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request data"})
+		return
+	}
+
+	// Verify password
+	if !h.userService.VerifyPassword(currentUser.PasswordHash, updateData.Password) {
+		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Password is incorrect"})
+		return
+	}
+
+	// Check if email is already in use
+	existingUser, err := h.userService.UserRepo.GetByEmail(c.Request.Context(), updateData.NewEmail)
+	if err == nil && existingUser.ID != currentUser.ID {
+		c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "Email is already in use"})
+		return
+	}
+
+	// Update email
+	if err := h.userService.UserRepo.UpdateEmail(c.Request.Context(), currentUser.ID, updateData.NewEmail); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update email"})
+		return
+	}
+
+	// Update the current user object in context
+	currentUser.Email = updateData.NewEmail
+
+	c.JSON(http.StatusOK, gin.H{
+		"message":  "Email updated successfully",
+		"newEmail": updateData.NewEmail,
+	})
+}

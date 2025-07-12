@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -20,6 +21,8 @@ type UserRepository interface {
 	RemoveRole(ctx context.Context, userID uuid.UUID, roleID uuid.UUID) error
 	HasRole(ctx context.Context, userID uuid.UUID, roleName string) (bool, error)
 	GetWithRoles(ctx context.Context, userID uuid.UUID) (*domain.User, error)
+	UpdatePassword(ctx context.Context, id uuid.UUID, newHash string) error
+	UpdateEmail(ctx context.Context, id uuid.UUID, newEmail string) error
 }
 
 type userRepository struct {
@@ -88,17 +91,6 @@ func (r *userRepository) Update(ctx context.Context, user domain.User) (*domain.
 	return &user, nil
 }
 
-func (r *userRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	result := r.db.WithContext(ctx).Delete(&domain.User{}, "id = ?", id)
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected == 0 {
-		return errors.New("user not found")
-	}
-	return nil
-}
-
 func (r *userRepository) AddRole(ctx context.Context, userID uuid.UUID, roleID uuid.UUID) error {
 	// Check if user exists
 	var user domain.User
@@ -146,4 +138,44 @@ func (r *userRepository) HasRole(ctx context.Context, userID uuid.UUID, roleName
 		}
 	}
 	return false, nil
+}
+
+func (r *userRepository) UpdatePassword(ctx context.Context, id uuid.UUID, newHash string) error {
+	return r.db.WithContext(ctx).
+		Model(&domain.User{}).
+		Where("id = ?", id).
+		Update("password_hash", newHash).
+		Update("updated_at", time.Now()).
+		Error
+}
+
+func (r *userRepository) UpdateEmail(ctx context.Context, id uuid.UUID, newEmail string) error {
+	return r.db.WithContext(ctx).
+		Model(&domain.User{}).
+		Where("id = ?", id).
+		Update("email", newEmail).
+		Update("updated_at", time.Now()).
+		Error
+}
+
+func (r *userRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	// Start a transaction
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// First remove all role associations
+		if err := tx.Model(&domain.User{ID: id}).
+			Association("Roles").
+			Clear(); err != nil {
+			return fmt.Errorf("failed to clear user roles: %w", err)
+		}
+
+		// Then delete the user
+		result := tx.Delete(&domain.User{}, "id = ?", id)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return errors.New("user not found")
+		}
+		return nil
+	})
 }

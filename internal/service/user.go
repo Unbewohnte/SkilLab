@@ -82,3 +82,16 @@ func (s *UserService) Login(ctx context.Context, req *domain.LoginRequest) (*dom
 func (s *UserService) RefreshToken(ctx context.Context, refreshToken string) (*domain.AuthToken, error) {
 	return s.TokenManager.RefreshTokens(refreshToken)
 }
+
+func (s *UserService) VerifyPassword(hashedPassword, plainPassword string) bool {
+	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(plainPassword))
+	return err == nil
+}
+
+func (s *UserService) HashPassword(plainPassword string) (string, error) {
+	hashedBytes, err := bcrypt.GenerateFromPassword([]byte(plainPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return "", err
+	}
+	return string(hashedBytes), nil
+}
