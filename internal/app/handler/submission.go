@@ -84,7 +84,7 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
 		return
 	}
-	userID := user.(*domain.User).ID
+	currentUser := user.(*domain.User)
 
 	var req struct {
 		Code         string `json:"code"`
@@ -99,7 +99,7 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 	// Grade the solution
 	result, err := h.partService.SubmitSolution(
 		c.Request.Context(),
-		userID,
+		currentUser.ID,
 		partID,
 		req.Code,
 		req.Language,
@@ -114,7 +114,7 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 	var submissionID *uuid.UUID
 	if req.SaveSolution || result.Passed {
 		submission := domain.Submission{
-			UserID:      userID,
+			UserID:      currentUser.ID,
 			PartID:      partID,
 			Code:        req.Code,
 			Score:       result.Score,
@@ -127,7 +127,7 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 		// Copy test results with proper IDs
 		for i, detail := range result.Details {
 			submission.TestResults[i] = domain.TestResult{
-				TestCaseID:    detail.TestCaseID, // Make sure this is set
+				TestCaseID:    detail.TestCaseID,
 				Passed:        detail.Passed,
 				Input:         detail.Input,
 				Expected:      detail.Expected,

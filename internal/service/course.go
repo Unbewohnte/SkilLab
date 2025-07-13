@@ -11,14 +11,20 @@ import (
 )
 
 type CourseService struct {
-	courseRepo repository.CourseRepository
-	partRepo   repository.PartRepository
+	courseRepo     repository.CourseRepository
+	partRepo       repository.PartRepository
+	completionRepo repository.CompletionRepository
 }
 
-func NewCourseService(courseRepo repository.CourseRepository, partRepo repository.PartRepository) *CourseService {
+func NewCourseService(
+	courseRepo repository.CourseRepository,
+	partRepo repository.PartRepository,
+	completionRepo repository.CompletionRepository,
+) *CourseService {
 	return &CourseService{
-		courseRepo: courseRepo,
-		partRepo:   partRepo,
+		courseRepo:     courseRepo,
+		partRepo:       partRepo,
+		completionRepo: completionRepo,
 	}
 }
 
@@ -174,4 +180,30 @@ func (s *CourseService) ListUserCoursesPaginated(ctx context.Context, userID uui
 		PerPage:    perPage,
 		TotalPages: totalPages,
 	}, nil
+}
+
+func (s *CourseService) GetCourseWithProgress(ctx context.Context, courseID uuid.UUID, userID uuid.UUID) (*domain.Course, error) {
+	course, err := s.courseRepo.GetByID(ctx, courseID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Get completion count
+	completedCount, err := s.completionRepo.CountForUserInCourse(ctx, userID, courseID)
+	if err != nil {
+		return course, nil // Return course without progress if error
+	}
+
+	// Calculate progress
+	totalParts := int64(len(course.Parts))
+	progress := 0.0
+	if totalParts > 0 {
+		progress = math.Round(float64(completedCount) / float64(totalParts) * 100)
+	}
+
+	course.CompletedParts = int(completedCount)
+	course.TotalParts = int(totalParts)
+	course.Progress = progress
+
+	return course, nil
 }

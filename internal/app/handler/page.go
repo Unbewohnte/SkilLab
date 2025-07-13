@@ -64,10 +64,43 @@ func (h *PageHandler) Course(c *gin.Context) {
 		return
 	}
 
-	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Course not found"})
-		return
+	var course *domain.Course
+	var currentUser *domain.User
+
+	// Check if current user is authenticated
+	if c.GetBool("isAuthenticated") {
+		user, _ := c.Get("user")
+		if user != nil {
+			currentUser = user.(*domain.User)
+			// Get course with progress
+			course, _ = h.courseService.GetCourseWithProgress(c.Request.Context(), courseID, currentUser.ID)
+		}
+	}
+
+	// Fallback to basic course if no user or error
+	if course == nil {
+		course, err = h.courseService.GetCourse(c.Request.Context(), courseID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Failed to retrieve course"})
+			return
+		}
+	}
+
+	if currentUser != nil && course != nil {
+		partIDs := make([]uuid.UUID, len(course.Parts))
+		for i, part := range course.Parts {
+			partIDs[i] = part.ID
+		}
+
+		completionStatus, _ := h.partService.GetPartsCompletionStatus(
+			c.Request.Context(),
+			currentUser.ID,
+			partIDs,
+		)
+
+		for i := range course.Parts {
+			course.Parts[i].IsCompleted = completionStatus[course.Parts[i].ID]
+		}
 	}
 
 	course.Summary, err = utils.RenderMarkdown(course.Summary)
@@ -77,11 +110,9 @@ func (h *PageHandler) Course(c *gin.Context) {
 
 	// Check if current user is the creator
 	var isCreator bool = false
-	var currentUser *domain.User = nil
 	if c.GetBool("isAuthenticated") {
 		user, _ := c.Get("user")
 		if user != nil {
-			currentUser = user.(*domain.User)
 			isCreator = course.CreatorID == currentUser.ID
 		}
 	}
@@ -239,28 +270,29 @@ func (h *PageHandler) Part(c *gin.Context) {
 		return
 	}
 
-	// Get part with test cases
-	part, err := h.partService.GetPartWithTestCases(c.Request.Context(), partID)
-	if err != nil {
-		h.NotFound(c)
-		return
+	// Safely handle user authentication
+	var isCreator bool = false
+	var currentUser *domain.User = nil
+	if c.GetBool("isAuthenticated") {
+		u, _ := c.Get("user")
+		if u != nil {
+			currentUser = u.(*domain.User)
+			isCreator = course.CreatorID == currentUser.ID
+		}
+	}
+
+	// Get part with test cases and completion status
+	var part *domain.Part
+	if currentUser != nil {
+		part, _ = h.partService.GetPartWithTestCasesAndStatus(c.Request.Context(), partID, currentUser.ID)
+	} else {
+		part, _ = h.partService.GetPartWithTestCases(c.Request.Context(), partID)
 	}
 
 	part.Content, err = utils.RenderMarkdown(part.Content)
 	if err != nil {
 		// Handle error or keep original content
 		part.Content = "Error rendering markdown: " + err.Error()
-	}
-
-	// Safely handle user authentication
-	var isCreator bool = false
-	var user *domain.User = nil
-	if c.GetBool("isAuthenticated") {
-		u, _ := c.Get("user")
-		if u != nil {
-			user = u.(*domain.User)
-			isCreator = course.CreatorID == user.ID
-		}
 	}
 
 	// Get completion stats (for creators)
@@ -281,7 +313,7 @@ func (h *PageHandler) Part(c *gin.Context) {
 	c.HTML(http.StatusOK, "part", gin.H{
 		"Title":             part.Title,
 		"IsAuthenticated":   c.GetBool("isAuthenticated"),
-		"User":              user,
+		"User":              currentUser,
 		"Course":            course,
 		"Part":              part,
 		"IsCreator":         isCreator,

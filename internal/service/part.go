@@ -4,16 +4,20 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
+	"errors"
+	"log"
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type PartService struct {
-	repo       repository.PartRepository
-	userRepo   repository.UserRepository
-	courseRepo repository.CourseRepository
-	grader     GraderService
+	repo           repository.PartRepository
+	userRepo       repository.UserRepository
+	courseRepo     repository.CourseRepository
+	grader         GraderService
+	completionRepo repository.CompletionRepository
 }
 
 func NewPartService(
@@ -21,12 +25,14 @@ func NewPartService(
 	userRepo repository.UserRepository,
 	courseRepo repository.CourseRepository,
 	grader GraderService,
+	completionRepo repository.CompletionRepository,
 ) *PartService {
 	return &PartService{
-		repo:       repo,
-		userRepo:   userRepo,
-		courseRepo: courseRepo,
-		grader:     grader,
+		repo:           repo,
+		userRepo:       userRepo,
+		courseRepo:     courseRepo,
+		grader:         grader,
+		completionRepo: completionRepo,
 	}
 }
 
@@ -72,8 +78,21 @@ func (s *PartService) SubmitSolution(
 
 	// Record completion if all tests passed
 	if result.Passed {
-		if err := s.repo.RecordCompletion(ctx, userID, partID); err != nil {
-			// Log error but continue
+		// Use completionRepo directly
+		_, err := s.completionRepo.GetByUserAndPart(ctx, userID, partID)
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				_, createErr := s.completionRepo.Create(ctx, domain.Completion{
+					UserID:      userID,
+					PartID:      partID,
+					CompletedAt: time.Now(),
+				})
+				if createErr != nil {
+					log.Printf("Failed to create completion: %v", createErr)
+				}
+			} else {
+				log.Printf("Error checking completion: %v", err)
+			}
 		}
 	}
 
@@ -102,4 +121,38 @@ func (s *PartService) UpdatePart(
 
 	// Update test cases
 	return s.repo.UpdateTestCases(ctx, partID, testCases)
+}
+
+func (s *PartService) GetPartWithTestCasesAndStatus(
+	ctx context.Context,
+	partID uuid.UUID,
+	userID uuid.UUID,
+) (*domain.Part, error) {
+	part, err := s.repo.GetWithTestCases(ctx, partID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Check if user has completed this part
+	completion, err := s.completionRepo.GetByUserAndPart(ctx, userID, partID)
+	if err == nil && completion != nil {
+		part.IsCompleted = true
+	}
+
+	return part, nil
+}
+
+func (s *PartService) GetPartsCompletionStatus(
+	ctx context.Context,
+	userID uuid.UUID,
+	partIDs []uuid.UUID,
+) (map[uuid.UUID]bool, error) {
+	statusMap := make(map[uuid.UUID]bool)
+
+	for _, partID := range partIDs {
+		completion, err := s.completionRepo.GetByUserAndPart(ctx, userID, partID)
+		statusMap[partID] = err == nil && completion != nil // true if completed, false if not
+	}
+
+	return statusMap, nil
 }

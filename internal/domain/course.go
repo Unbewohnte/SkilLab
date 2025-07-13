@@ -7,15 +7,18 @@ import (
 )
 
 type Course struct {
-	ID        uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
-	CreatorID uuid.UUID `gorm:"type:uuid;not null"` // Foreign key to User
-	Title     string    `gorm:"size:255;not null"`
-	Thumbnail string    `gorm:"size:512"` // URL to thumbnail image
-	Summary   string    `gorm:"type:text;not null"`
-	Public    bool      `gorm:"default:false"`
-	CreatedAt time.Time `gorm:"not null"`
-	UpdatedAt time.Time `gorm:"not null"`
-	Parts     []Part    `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
+	ID             uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	CreatorID      uuid.UUID `gorm:"type:uuid;not null"` // Foreign key to User
+	Title          string    `gorm:"size:255;not null"`
+	Thumbnail      string    `gorm:"size:512"` // URL to thumbnail image
+	Summary        string    `gorm:"type:text;not null"`
+	Public         bool      `gorm:"default:false"`
+	CreatedAt      time.Time `gorm:"not null"`
+	UpdatedAt      time.Time `gorm:"not null"`
+	Parts          []Part    `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
+	CompletedParts int       `gorm:"-" json:"completedParts"`
+	TotalParts     int       `gorm:"-" json:"totalParts"`
+	Progress       float64   `gorm:"-" json:"progress"`
 }
 
 type UpdateCourseRequest struct {
