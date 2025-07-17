@@ -5,6 +5,7 @@ import (
 	"Unbewohnte/SkilLab/internal/pkg/utils"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -13,19 +14,22 @@ import (
 )
 
 type PageHandler struct {
-	courseService *service.CourseService
-	userRepo      repository.UserRepository
-	partService   *service.PartService
+	courseService     *service.CourseService
+	userRepo          repository.UserRepository
+	partService       *service.PartService
+	completionService *service.CompletionService
 }
 
 func NewPageHandler(
 	courseService *service.CourseService,
 	userRepo repository.UserRepository,
-	partService *service.PartService) *PageHandler {
+	partService *service.PartService,
+	completionService *service.CompletionService) *PageHandler {
 	return &PageHandler{
-		courseService: courseService,
-		userRepo:      userRepo,
-		partService:   partService,
+		courseService:     courseService,
+		userRepo:          userRepo,
+		partService:       partService,
+		completionService: completionService,
 	}
 }
 
@@ -284,7 +288,26 @@ func (h *PageHandler) Part(c *gin.Context) {
 	// Get part with test cases and completion status
 	var part *domain.Part
 	if currentUser != nil {
-		part, _ = h.partService.GetPartWithTestCasesAndStatus(c.Request.Context(), partID, currentUser.ID)
+		part, _ = h.partService.GetPartWithTestCasesAndStatus(
+			c.Request.Context(),
+			partID,
+			currentUser.ID,
+		)
+
+		// Auto-complete content parts
+		if part != nil && part.Type == domain.PartTypeContent {
+			if err := h.completionService.RecordCompletionIfNeeded(
+				c.Request.Context(),
+				currentUser.ID,
+				part.ID,
+				part.Type,
+			); err != nil {
+				log.Printf("Failed to record completion: %v", err)
+			} else {
+				// Update status immediately
+				part.IsCompleted = true
+			}
+		}
 	} else {
 		part, _ = h.partService.GetPartWithTestCases(c.Request.Context(), partID)
 	}

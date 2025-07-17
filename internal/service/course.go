@@ -40,6 +40,7 @@ type CreateCourseRequest struct {
 type PartRequest struct {
 	Title     string            `json:"title"`
 	Content   string            `json:"content"`
+	Type      domain.PartType   `json:"type"`
 	Order     int               `json:"order"`
 	TestCases []TestCaseRequest `json:"test_cases"`
 }
@@ -68,17 +69,20 @@ func (s *CourseService) CreateCourse(ctx context.Context, req CreateCourseReques
 			Title:     partReq.Title,
 			Content:   partReq.Content,
 			Order:     partReq.Order,
+			Type:      partReq.Type,
 			CreatedAt: now,
 			UpdatedAt: now,
 		}
 
-		// Convert test cases
-		for _, tcReq := range partReq.TestCases {
-			part.TestCases = append(part.TestCases, domain.TestCase{
-				Input:          tcReq.Input,
-				ExpectedOutput: tcReq.ExpectedOutput,
-				Visible:        tcReq.Visible,
-			})
+		// Only add test cases for coding parts
+		if partReq.Type == domain.PartTypeCoding {
+			for _, tcReq := range partReq.TestCases {
+				part.TestCases = append(part.TestCases, domain.TestCase{
+					Input:          tcReq.Input,
+					ExpectedOutput: tcReq.ExpectedOutput,
+					Visible:        tcReq.Visible,
+				})
+			}
 		}
 
 		course.Parts = append(course.Parts, part)

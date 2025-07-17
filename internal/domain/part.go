@@ -13,6 +13,13 @@ type PartDTO struct {
 	Order   int       `json:"order"`
 }
 
+type PartType string
+
+const (
+	PartTypeContent PartType = "content"
+	PartTypeCoding  PartType = "coding"
+)
+
 type Part struct {
 	ID          uuid.UUID  `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	CourseID    uuid.UUID  `gorm:"type:uuid;not null"` // Foreign key to Course
@@ -23,6 +30,7 @@ type Part struct {
 	CreatedAt   time.Time  `gorm:"not null"`
 	UpdatedAt   time.Time  `gorm:"not null"`
 	IsCompleted bool       `gorm:"-" json:"isCompleted"` // Computed field
+	Type        PartType   `gorm:"type:varchar(20);not null;default:'content'" json:"type"`
 }
 
 type Completion struct {

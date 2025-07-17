@@ -82,6 +82,22 @@
                                 <input type="number" class="form-control part-order" 
                                        min="1" value="{{ .Order }}">
                             </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Part Type</label>
+                                <select class="form-select part-type">
+                                    <option value="content">Content (Auto-complete when viewed)</option>
+                                    <option value="coding">Coding Problem (Requires solution)</option>
+                                </select>
+                            </div>
+
+                            <div class="test-cases-container mb-3 d-none">
+                                <label class="form-label">Test Cases</label>
+                                <div class="test-cases-list mb-2"></div>
+                                <button type="button" class="btn btn-sm btn-outline-primary add-test-case">
+                                    <i class="bi bi-plus-circle"></i> Add Test Case
+                                </button>
+                            </div>
                         </div>
                     </div>
                     {{ end }}
@@ -108,6 +124,20 @@
     <script>
         const courseId = "{{ .Course.ID }}";
         let partCounter = {{ len .Course.Parts }} + 1;
+
+        // Add event listeners for type changes
+        document.addEventListener('change', (e) => {
+            if (e.target.classList.contains('part-type')) {
+                handlePartTypeChange(e.target);
+            }
+        });
+
+        // Add event listeners for test case buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('add-test-case')) {
+                addTestCase(e.target);
+            }
+        });
         
         // Add new part
         function addNewPart() {
@@ -211,7 +241,14 @@
                     id: id || null, // Send null for new parts
                     title: title,
                     content: content,
-                    order: order
+                    order: order,
+                    type: part.querySelector('.part-type').value,
+                    testCases: part.querySelector('.part-type').value === 'coding' ? 
+                        Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
+                            input: tc.querySelector('.test-case-input').value,
+                            expectedOutput: tc.querySelector('.test-case-output').value,
+                            visible: tc.querySelector('.test-case-visible').checked
+                        })) : []
                 });
             });
             
@@ -256,6 +293,52 @@
             errorMsg.classList.remove('d-none');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        function handlePartTypeChange(selectElement) {
+            const container = selectElement.closest('.part-item');
+            const testCasesContainer = container.querySelector('.test-cases-container');
+            
+            if (selectElement.value === 'coding') {
+                testCasesContainer.classList.remove('d-none');
+            } else {
+                testCasesContainer.classList.add('d-none');
+            }
+        }
+
+        function addTestCase(button) {
+            const container = button.closest('.test-cases-container');
+            const list = container.querySelector('.test-cases-list');
+            
+            const testCaseId = 'tc-' + Math.random().toString(36).substr(2, 9);
+            const testCaseHtml = `
+            <div class="card mb-2 test-case-item" id="${testCaseId}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input test-case-visible" type="checkbox" checked>
+                            <label class="form-check-label">Visible to students</label>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeTestCase('${testCaseId}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Input</label>
+                        <textarea class="form-control test-case-input" rows="2"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Expected Output</label>
+                        <textarea class="form-control test-case-output" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>`;
+            
+            list.insertAdjacentHTML('beforeend', testCaseHtml);
+        }
+
+        function removeTestCase(id) {
+            document.getElementById(id)?.remove();
+        }
     </script>
     
     <style>
@@ -264,6 +347,23 @@
         }
         .part-item:hover {
             box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+
+        .test-case-item {
+            background-color: #f8f9fa;
+            border-left: 3px solid #0d6efd;
+        }
+        .part-type-description {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        .test-cases-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .test-case-item + .test-case-item {
+            margin-top: 0.5rem;
         }
     </style>
 </body>

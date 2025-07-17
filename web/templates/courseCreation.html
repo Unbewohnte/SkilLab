@@ -98,6 +98,23 @@
                     <label class="form-label">Order</label>
                     <input type="number" class="form-control part-order" min="1" value="1">
                 </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Part Type</label>
+                    <select class="form-select part-type">
+                        <option value="content">Content (Auto-complete when viewed)</option>
+                        <option value="coding">Coding Problem (Requires solution)</option>
+                    </select>
+                </div>
+
+                <!-- Add test cases container (initially hidden) -->
+                <div class="test-cases-container mb-3 d-none">
+                    <label class="form-label">Test Cases</label>
+                    <div class="test-cases-list mb-2"></div>
+                    <button type="button" class="btn btn-sm btn-outline-primary add-test-case">
+                        <i class="bi bi-plus-circle"></i> Add Test Case
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -210,9 +227,16 @@
                 }
                 
                 courseData.parts.push({
-                    title,
-                    content,
-                    order
+                    title: title,
+                    content: content,
+                    order: order,
+                    type: part.querySelector('.part-type').value,
+                    testCases: part.querySelector('.part-type').value === 'coding' ? 
+                        Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
+                            input: tc.querySelector('.test-case-input').value,
+                            expectedOutput: tc.querySelector('.test-case-output').value,
+                            visible: tc.querySelector('.test-case-visible').checked
+                        })) : []
                 });
             });
             
@@ -299,6 +323,23 @@
         .card {
             border-radius: 10px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .test-case-item {
+            background-color: #f8f9fa;
+            border-left: 3px solid #0d6efd;
+        }
+        .part-type-description {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        .test-cases-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .test-case-item + .test-case-item {
+            margin-top: 0.5rem;
         }
     </style>
 </body>

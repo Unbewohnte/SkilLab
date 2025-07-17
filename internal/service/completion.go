@@ -63,3 +63,31 @@ func (s *CompletionService) GetCompletionsForUser(ctx context.Context, userID, c
 func (s *CompletionService) CountCompletionsForUser(ctx context.Context, userID, courseID uuid.UUID) (int64, error) {
 	return s.repo.CountForUserInCourse(ctx, userID, courseID)
 }
+
+func (s *CompletionService) RecordCompletionIfNeeded(
+	ctx context.Context,
+	userID, partID uuid.UUID,
+	partType domain.PartType,
+) error {
+	// Only for content parts
+	if partType != domain.PartTypeContent {
+		return nil
+	}
+
+	// Check if already completed
+	completion, err := s.repo.GetByUserAndPart(ctx, userID, partID)
+	if err != nil {
+		return err
+	}
+	if completion != nil {
+		return nil // already completed
+	}
+
+	// Create new completion
+	_, err = s.repo.Create(ctx, domain.Completion{
+		UserID:      userID,
+		PartID:      partID,
+		CompletedAt: time.Now(),
+	})
+	return err
+}
