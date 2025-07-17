@@ -105,7 +105,13 @@ func main() {
 	)
 	completionService := service.NewCompletionService(completionRepo)
 	courseHandler := handler.NewCourseHandler(courseService, userRepo, partService)
-	pageHandler := handler.NewPageHandler(courseService, userRepo, partService, completionService)
+	pageHandler := handler.NewPageHandler(
+		courseService,
+		userRepo,
+		userService,
+		partService,
+		completionService,
+	)
 
 	codeService := service.NewCodeService(dockerExec, partRepo, submissionRepo)
 	codeHandler := handler.NewCodeHandler(codeService)

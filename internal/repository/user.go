@@ -23,6 +23,9 @@ type UserRepository interface {
 	GetWithRoles(ctx context.Context, userID uuid.UUID) (*domain.User, error)
 	UpdatePassword(ctx context.Context, id uuid.UUID, newHash string) error
 	UpdateEmail(ctx context.Context, id uuid.UUID, newEmail string) error
+	CountCoursesCreated(ctx context.Context, userID uuid.UUID) (int64, error)
+	CountPartsCompleted(ctx context.Context, userID uuid.UUID) (int64, error)
+	CountSubmissions(ctx context.Context, userID uuid.UUID) (int64, error)
 }
 
 type userRepository struct {
@@ -178,4 +181,31 @@ func (r *userRepository) Delete(ctx context.Context, id uuid.UUID) error {
 		}
 		return nil
 	})
+}
+
+func (r *userRepository) CountCoursesCreated(ctx context.Context, userID uuid.UUID) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.Course{}).
+		Where("creator_id = ?", userID).
+		Count(&count).Error
+	return count, err
+}
+
+func (r *userRepository) CountPartsCompleted(ctx context.Context, userID uuid.UUID) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.Completion{}).
+		Where("user_id = ?", userID).
+		Count(&count).Error
+	return count, err
+}
+
+func (r *userRepository) CountSubmissions(ctx context.Context, userID uuid.UUID) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.Submission{}).
+		Where("user_id = ?", userID).
+		Count(&count).Error
+	return count, err
 }

@@ -35,3 +35,9 @@ func (u *User) ToDTO() *UserDTO {
 		IsActive:  u.IsActive,
 	}
 }
+
+type UserStatistics struct {
+	CoursesCreated   int64 `json:"coursesCreated"`
+	PartsCompleted   int64 `json:"partsCompleted"`
+	SubmissionsCount int64 `json:"submissionsCount"`
+}

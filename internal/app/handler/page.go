@@ -16,6 +16,7 @@ import (
 type PageHandler struct {
 	courseService     *service.CourseService
 	userRepo          repository.UserRepository
+	userService       *service.UserService
 	partService       *service.PartService
 	completionService *service.CompletionService
 }
@@ -23,11 +24,13 @@ type PageHandler struct {
 func NewPageHandler(
 	courseService *service.CourseService,
 	userRepo repository.UserRepository,
+	userService *service.UserService,
 	partService *service.PartService,
 	completionService *service.CompletionService) *PageHandler {
 	return &PageHandler{
 		courseService:     courseService,
 		userRepo:          userRepo,
+		userService:       userService,
 		partService:       partService,
 		completionService: completionService,
 	}
@@ -199,12 +202,24 @@ func (h *PageHandler) UserProfile(c *gin.Context) {
 	// Check if current user is viewing their own profile
 	isOwnProfile := currentUser != nil && currentUser.ID == profileUser.ID
 
+	// Get user statistics
+	var stats *domain.UserStatistics
+	if h.userService != nil {
+		stats, _ = h.userService.GetUserStatistics(c.Request.Context(), profileUser.ID)
+	}
+
+	// If stats are nil, initialize with zero values
+	if stats == nil {
+		stats = &domain.UserStatistics{}
+	}
+
 	c.HTML(http.StatusOK, "profile", gin.H{
 		"Title":           "Profile: " + profileUser.Email,
 		"IsAuthenticated": c.GetBool("isAuthenticated"),
 		"CurrentUser":     currentUser,
 		"ProfileUser":     profileUser,
 		"IsOwnProfile":    isOwnProfile,
+		"Stats":           stats,
 	})
 }
 

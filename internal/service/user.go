@@ -95,3 +95,26 @@ func (s *UserService) HashPassword(plainPassword string) (string, error) {
 	}
 	return string(hashedBytes), nil
 }
+
+func (s *UserService) GetUserStatistics(ctx context.Context, userID uuid.UUID) (*domain.UserStatistics, error) {
+	coursesCreated, err := s.UserRepo.CountCoursesCreated(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	partsCompleted, err := s.UserRepo.CountPartsCompleted(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	submissionsCount, err := s.UserRepo.CountSubmissions(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &domain.UserStatistics{
+		CoursesCreated:   coursesCreated,
+		PartsCompleted:   partsCompleted,
+		SubmissionsCount: submissionsCount,
+	}, nil
+}
