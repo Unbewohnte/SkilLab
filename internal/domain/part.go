@@ -7,10 +7,19 @@ import (
 )
 
 type PartDTO struct {
-	ID      uuid.UUID `json:"id,omitempty"`
-	Title   string    `json:"title"`
-	Content string    `json:"content"`
-	Order   int       `json:"order"`
+	ID        uuid.UUID     `json:"id,omitempty"`
+	Title     string        `json:"title"`
+	Content   string        `json:"content"`
+	Order     int           `json:"order"`
+	Type      PartType      `json:"type"`
+	TestCases []TestCaseDTO `json:"testCases"`
+}
+
+type TestCaseDTO struct {
+	ID             uuid.UUID `json:"id,omitempty"`
+	Input          string    `json:"input"`
+	ExpectedOutput string    `json:"expectedOutput"`
+	Visible        bool      `json:"visible"`
 }
 
 type PartType string

@@ -85,17 +85,45 @@
 
                             <div class="mb-3">
                                 <label class="form-label">Part Type</label>
-                                <select class="form-select part-type">
-                                    <option value="content">Content (Auto-complete when viewed)</option>
-                                    <option value="coding">Coding Problem (Requires solution)</option>
+                                <select class="form-select part-type" onchange="handlePartTypeChange(this)">
+                                    <option value="content" {{ if eq .Type "content" }}selected{{ end }}>Content</option>
+                                    <option value="coding" {{ if eq .Type "coding" }}selected{{ end }}>Coding Problem</option>
                                 </select>
                             </div>
 
-                            <div class="test-cases-container mb-3 d-none">
-                                <label class="form-label">Test Cases</label>
-                                <div class="test-cases-list mb-2"></div>
-                                <button type="button" class="btn btn-sm btn-outline-primary add-test-case">
-                                    <i class="bi bi-plus-circle"></i> Add Test Case
+                            <!-- Test Cases Section (dynamically shown based on type) -->
+                            <div class="test-cases-container" style="{{ if ne .Type "coding" }}display: none;{{ end }}">
+                                <h5>Test Cases</h5>
+                                <div class="test-cases-list">
+                                    {{ range .TestCases }}
+                                    <div class="card mb-2 test-case-item">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input test-case-visible" type="checkbox" 
+                                                        {{ if .Visible }}checked{{ end }}>
+                                                    <label class="form-check-label">Visible to students</label>
+                                                </div>
+                                                <button type="button" class="btn btn-sm btn-danger" 
+                                                        onclick="removeTestCase(this)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label">Input</label>
+                                                <textarea class="form-control test-case-input" rows="2">{{ .Input }}</textarea>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label">Expected Output</label>
+                                                <textarea class="form-control test-case-output" rows="2">{{ .ExpectedOutput }}</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {{ end }}
+                                </div>
+                                <button type="button" class="btn btn-sm btn-primary mt-2"
+                                        onclick="addTestCase(this)">
+                                    <i class="bi bi-plus-circle me-1"></i> Add Test Case
                                 </button>
                             </div>
                         </div>
@@ -124,6 +152,56 @@
     <script>
         const courseId = "{{ .Course.ID }}";
         let partCounter = {{ len .Course.Parts }} + 1;
+
+
+        // Handle part type changes
+        function handlePartTypeChange(selectElement) {
+            const container = selectElement.closest('.part-item');
+            const testCasesContainer = container.querySelector('.test-cases-container');
+            
+            if (selectElement.value === 'coding') {
+                testCasesContainer.style.display = 'block';
+            } else {
+                testCasesContainer.style.display = 'none';
+            }
+        }
+
+        // Add new test case
+        function addTestCase(button) {
+            const container = button.closest('.test-cases-container');
+            const list = container.querySelector('.test-cases-list');
+            
+            const testCaseHtml = `
+            <div class="card mb-2 test-case-item">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input test-case-visible" type="checkbox" checked>
+                            <label class="form-check-label">Visible to students</label>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger" 
+                                onclick="removeTestCase(this)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Input</label>
+                        <textarea class="form-control test-case-input" rows="2"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Expected Output</label>
+                        <textarea class="form-control test-case-output" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>`;
+            
+            list.insertAdjacentHTML('beforeend', testCaseHtml);
+        }
+
+        // Remove test case
+        function removeTestCase(button) {
+            button.closest('.test-case-item').remove();
+        }
 
         // Add event listeners for type changes
         document.addEventListener('change', (e) => {
@@ -224,6 +302,7 @@
                 const title = part.querySelector('.part-title').value.trim();
                 const content = part.querySelector('.part-content').value.trim();
                 const order = parseInt(part.querySelector('.part-order').value);
+                const type = part.querySelector('.part-type').value;
                 
                 if (!title || title.length < 3) {
                     showError("Part title must be at least 3 characters");
@@ -236,19 +315,26 @@
                     hasError = true;
                     return;
                 }
+
+                // Collect test cases
+                const testCases = [];
+                if (type === 'coding') {
+                    part.querySelectorAll('.test-case-item').forEach(tc => {
+                        testCases.push({
+                            input: tc.querySelector('.test-case-input').value,
+                            expectedOutput: tc.querySelector('.test-case-output').value,
+                            visible: tc.querySelector('.test-case-visible').checked
+                        });
+                    });
+                }
                 
                 courseData.parts.push({
                     id: id || null, // Send null for new parts
                     title: title,
                     content: content,
                     order: order,
-                    type: part.querySelector('.part-type').value,
-                    testCases: part.querySelector('.part-type').value === 'coding' ? 
-                        Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
-                            input: tc.querySelector('.test-case-input').value,
-                            expectedOutput: tc.querySelector('.test-case-output').value,
-                            visible: tc.querySelector('.test-case-visible').checked
-                        })) : []
+                    type: type,
+                    testCases: testCases
                 });
             });
             

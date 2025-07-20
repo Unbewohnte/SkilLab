@@ -122,6 +122,7 @@ type PartUpdateRequest struct {
 	Title     string            `json:"title"`
 	Content   string            `json:"content"`
 	Order     int               `json:"order"`
+	Type      string            `json:"type"`
 	TestCases []TestCaseRequest `json:"testCases"`
 }
 
@@ -157,6 +158,7 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 		partID,
 		req.Title,
 		req.Content,
+		domain.PartType(req.Type),
 		req.Order,
 		testCases,
 	); err != nil {

@@ -104,13 +104,14 @@ func (s *PartService) UpdatePart(
 	partID uuid.UUID,
 	title string,
 	content string,
+	partType domain.PartType, // Add this parameter
 	order int,
-	testCases []domain.TestCase,
+	testCases []domain.TestCase, // Add this parameter
 ) error {
-	// Update part details
 	updates := map[string]interface{}{
 		"title":      title,
 		"content":    content,
+		"type":       partType, // Include type
 		"order":      order,
 		"updated_at": time.Now(),
 	}
@@ -119,8 +120,11 @@ func (s *PartService) UpdatePart(
 		return err
 	}
 
-	// Update test cases
-	return s.repo.UpdateTestCases(ctx, partID, testCases)
+	// Handle test cases based on type
+	if partType == domain.PartTypeCoding {
+		return s.repo.UpdateTestCases(ctx, partID, testCases)
+	}
+	return s.repo.DeleteAllTestCases(ctx, partID)
 }
 
 func (s *PartService) GetPartWithTestCasesAndStatus(

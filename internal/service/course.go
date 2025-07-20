@@ -100,6 +100,29 @@ func (s *CourseService) GetCourse(ctx context.Context, id uuid.UUID) (*domain.Co
 }
 
 func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, req domain.UpdateCourseRequest) error {
+	// Convert PartDTO to domain.Part for test case handling
+	parts := make([]domain.PartDTO, len(req.Parts))
+	for i, p := range req.Parts {
+		testCases := make([]domain.TestCaseDTO, len(p.TestCases))
+		for j, tc := range p.TestCases {
+			testCases[j] = domain.TestCaseDTO{
+				ID:             tc.ID,
+				Input:          tc.Input,
+				ExpectedOutput: tc.ExpectedOutput,
+				Visible:        tc.Visible,
+			}
+		}
+
+		parts[i] = domain.PartDTO{
+			ID:        p.ID,
+			Title:     p.Title,
+			Content:   p.Content,
+			Order:     p.Order,
+			Type:      p.Type,
+			TestCases: testCases,
+		}
+	}
+
 	// Update course metadata
 	updates := map[string]interface{}{
 		"title":      req.Title,
@@ -114,7 +137,7 @@ func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, re
 	}
 
 	// Handle parts updates
-	return s.partRepo.UpdateCourseParts(ctx, courseID, req.Parts)
+	return s.partRepo.UpdateCourseParts(ctx, courseID, parts)
 }
 
 func (s *CourseService) DeleteCourse(ctx context.Context, id uuid.UUID) error {
