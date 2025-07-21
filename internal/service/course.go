@@ -35,6 +35,7 @@ type CreateCourseRequest struct {
 	Summary   string        `json:"summary"`
 	Public    bool          `json:"public"`
 	Parts     []PartRequest `json:"parts"`
+	Tags      []string      `json:"tags"`
 }
 
 type PartRequest struct {
@@ -53,6 +54,12 @@ type TestCaseRequest struct {
 
 func (s *CourseService) CreateCourse(ctx context.Context, req CreateCourseRequest) (*domain.Course, error) {
 	now := time.Now()
+	// Upsert tags first
+	tags, err := s.courseRepo.UpsertTags(ctx, req.Tags)
+	if err != nil {
+		return nil, err
+	}
+
 	course := &domain.Course{
 		CreatorID: req.CreatorID,
 		Title:     req.Title,
@@ -61,6 +68,7 @@ func (s *CourseService) CreateCourse(ctx context.Context, req CreateCourseReques
 		Public:    req.Public,
 		CreatedAt: now,
 		UpdatedAt: now,
+		Tags:      tags,
 	}
 
 	// Convert request parts to domain parts
@@ -123,6 +131,12 @@ func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, re
 		}
 	}
 
+	// Upsert tags first
+	tags, err := s.courseRepo.UpsertTags(ctx, req.Tags)
+	if err != nil {
+		return err
+	}
+
 	// Update course metadata
 	updates := map[string]interface{}{
 		"title":      req.Title,
@@ -133,6 +147,17 @@ func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, re
 	}
 
 	if err := s.courseRepo.UpdatePartial(ctx, courseID, updates); err != nil {
+		return err
+	}
+
+	// Update tags
+	course, err := s.courseRepo.GetByID(ctx, courseID)
+	if err != nil {
+		return err
+	}
+
+	// Replace tags
+	if err := s.courseRepo.ReplaceTags(ctx, course, tags); err != nil {
 		return err
 	}
 

@@ -45,6 +45,21 @@
                             <label class="form-check-label" for="isPublic">Public Course</label>
                         </div>
                     </div>
+
+                    <!-- Tags -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h2 class="h5 mb-0">Course Tags</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="courseTags" class="form-label">Tags</label>
+                                <input type="text" class="form-control" id="courseTags" 
+                                    value="{{ range $index, $tag := .Course.Tags }}{{ if $index }}, {{ end }}{{ $tag.Name }}{{ end }}">
+                                <div class="form-text">Comma-separated list of tags</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             
@@ -275,6 +290,10 @@
                 summary: document.getElementById('courseSummary').value.trim(),
                 thumbnail: document.getElementById('thumbnailUrl').value.trim(),
                 public: document.getElementById('isPublic').checked,
+                tags: document.getElementById('courseTags').value
+                    .split(',')
+                    .map(tag => tag.trim())
+                    .filter(tag => tag !== ''),
                 parts: []
             };
             

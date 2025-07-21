@@ -47,6 +47,12 @@
                                     </div>
                                 </div>
                                 {{ end }}
+
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    {{ range .Tags }}
+                                    <span class="badge bg-secondary">{{ .Name }}</span>
+                                    {{ end }}
+                                </div>
                                 
                                 <p class="card-text">{{ .Summary }}</p>
                                 <div class="d-flex justify-content-between align-items-center">

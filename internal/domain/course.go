@@ -16,6 +16,7 @@ type Course struct {
 	CreatedAt      time.Time `gorm:"not null"`
 	UpdatedAt      time.Time `gorm:"not null"`
 	Parts          []Part    `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
+	Tags           []Tag     `gorm:"many2many:course_tags;"`
 	CompletedParts int       `gorm:"-" json:"completedParts"`
 	TotalParts     int       `gorm:"-" json:"totalParts"`
 	Progress       float64   `gorm:"-" json:"progress"`
@@ -27,6 +28,7 @@ type UpdateCourseRequest struct {
 	Thumbnail string    `json:"thumbnail"`
 	Public    bool      `json:"public"`
 	Parts     []PartDTO `json:"parts"`
+	Tags      []string  `json:"tags"`
 }
 
 type CoursePagination struct {
@@ -35,4 +37,9 @@ type CoursePagination struct {
 	Page       int
 	PerPage    int
 	TotalPages int
+}
+
+type Tag struct {
+	ID   uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	Name string    `gorm:"size:100;unique;not null"`
 }

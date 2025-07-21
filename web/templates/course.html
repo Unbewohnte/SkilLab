@@ -67,6 +67,11 @@
         <div class="card mb-4">
             <div class="card-body">
                 <h2 class="h4">About this course</h2>
+                <div class="mb-2">
+                    {{ range .Course.Tags }}
+                    <span class="badge bg-secondary me-1">{{ .Name }}</span>
+                    {{ end }}
+                </div>
                 <div id="courseSummaryView">
                     <div class="markdown-content">
                             {{ .Course.Summary | safeHTML }}

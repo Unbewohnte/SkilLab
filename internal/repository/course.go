@@ -22,6 +22,8 @@ type CourseRepository interface {
 	CountPublic(ctx context.Context) (int64, error)
 	GetByCreatorPaginated(ctx context.Context, userID uuid.UUID, offset, limit int) ([]domain.Course, error)
 	CountByCreator(ctx context.Context, userID uuid.UUID) (int64, error)
+	UpsertTags(ctx context.Context, tags []string) ([]domain.Tag, error)
+	ReplaceTags(ctx context.Context, course *domain.Course, tags []domain.Tag) error
 }
 
 type courseRepository struct {
@@ -47,6 +49,7 @@ func (r *courseRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.C
 	var course domain.Course
 	err := r.db.WithContext(ctx).
 		Preload("Parts").
+		Preload("Tags").
 		First(&course, "id = ?", id).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, errors.New("course not found")
@@ -59,6 +62,7 @@ func (r *courseRepository) GetAllPublic(ctx context.Context) ([]domain.Course, e
 	err := r.db.WithContext(ctx).
 		Where("public = ?", true).
 		Preload("Parts").
+		Preload("Tags").
 		Find(&courses).Error
 	return courses, err
 }
@@ -68,6 +72,7 @@ func (r *courseRepository) GetByCreator(ctx context.Context, creatorID uuid.UUID
 	err := r.db.WithContext(ctx).
 		Where("creator_id = ?", creatorID).
 		Preload("Parts").
+		Preload("Tags").
 		Find(&courses).Error
 	return courses, err
 }
@@ -109,6 +114,7 @@ func (r *courseRepository) GetPublicPaginated(ctx context.Context, offset, limit
 		Offset(offset).
 		Limit(limit).
 		Preload("Parts").
+		Preload("Tags").
 		Find(&courses).Error
 	if err != nil {
 		return nil, fmt.Errorf("failed to get paginated public courses: %w", err)
@@ -124,9 +130,41 @@ func (r *courseRepository) GetByCreatorPaginated(ctx context.Context, userID uui
 		Offset(offset).
 		Limit(limit).
 		Preload("Parts").
+		Preload("Tags").
 		Find(&courses).Error
 	if err != nil {
 		return nil, fmt.Errorf("failed to get paginated user courses: %w", err)
 	}
 	return courses, nil
+}
+
+func (r *courseRepository) UpsertTags(ctx context.Context, tagNames []string) ([]domain.Tag, error) {
+	var tags []domain.Tag
+	return tags, r.db.Transaction(func(tx *gorm.DB) error {
+		for _, name := range tagNames {
+			var tag domain.Tag
+			result := tx.WithContext(ctx).Where("name = ?", name).First(&tag)
+
+			if result.Error != nil {
+				if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+					// Create new tag if not exists
+					tag = domain.Tag{
+						ID:   uuid.New(),
+						Name: name,
+					}
+					if err := tx.WithContext(ctx).Create(&tag).Error; err != nil {
+						return err
+					}
+				} else {
+					return result.Error
+				}
+			}
+			tags = append(tags, tag)
+		}
+		return nil
+	})
+}
+
+func (r *courseRepository) ReplaceTags(ctx context.Context, course *domain.Course, tags []domain.Tag) error {
+	return r.db.WithContext(ctx).Model(course).Association("Tags").Replace(tags)
 }
