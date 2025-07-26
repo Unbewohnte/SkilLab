@@ -80,6 +80,44 @@
             </div>
         </div>
 
+        <!-- Course files -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0">Course Files</h2>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Size</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filesList">
+                            {{ range .Course.Files }}
+                            <tr data-id="{{ .ID }}">
+                                <td>{{ .Name }}</td>
+                                <td>{{ formatFileSize .Size }}</td>
+                                <td>
+                                    <a href="/courses/{{ $.Course.ID }}/files/{{ .ID }}" 
+                                    class="btn btn-sm btn-outline-primary me-1" download>
+                                        <i class="bi bi-download">Download</i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {{ else }}
+                            <tr>
+                                <td colspan="4" class="text-center">No files uploaded yet</td>
+                            </tr>
+                            {{ end }}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- Course Parts -->
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
