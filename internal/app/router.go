@@ -6,6 +6,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/service"
+	"fmt"
 	"html/template"
 	"path/filepath"
 	"time"
@@ -82,6 +83,15 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			}
 			return result
 		},
+		"formatFileSize": func(bytes int64) string {
+			if bytes < 1024 {
+				return fmt.Sprintf("%d B", bytes)
+			} else if bytes < 1024*1024 {
+				return fmt.Sprintf("%.1f KB", float64(bytes)/1024)
+			} else {
+				return fmt.Sprintf("%.1f MB", float64(bytes)/1024/1024)
+			}
+		},
 	})
 
 	// Static files and templates setup
@@ -137,6 +147,10 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
 			handlers.courseHandler.DeleteCourse)
 
+		authAPI.POST("/courses/:courseId/files", handlers.courseHandler.AddFile)
+		authAPI.PUT("/courses/:courseId/files/:fileId", handlers.courseHandler.UpdateFile)
+		authAPI.DELETE("/courses/:courseId/files/:fileId", handlers.courseHandler.DeleteFile)
+
 		authAPI.PUT("/parts/:partId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.courseHandler.UpdatePart)
@@ -153,6 +167,11 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authAPI.GET("/submissions/:submissionId", handlers.submissionHandler.GetSubmissionDetails)
 
 		authAPI.POST("/parts/:partId/submit", handlers.submissionHandler.SubmitSolution)
+
+		authAPI.PUT("/users/me", handlers.authHandler.UpdateProfile)
+		authAPI.PUT("/users/me/email", handlers.authHandler.UpdateEmail)
+		authAPI.PUT("/users/me/password", handlers.authHandler.ChangePassword)
+		authAPI.DELETE("/users/me", handlers.authHandler.DeleteAccount)
 	}
 
 	// Public page routes
@@ -165,6 +184,7 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		public.GET("/about", handlers.pageHandler.About)
 		public.GET("/courses/:courseId", handlers.pageHandler.Course)
 		public.GET("/courses/:courseId/parts/:partId", handlers.pageHandler.Part)
+		public.GET("/courses/:courseId/files/:fileId", handlers.courseHandler.DownloadFile)
 	}
 
 	// Protected page routes (authenticated users with site.view)
@@ -186,10 +206,6 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		)
 
 		protected.GET("/users/:userId", handlers.pageHandler.UserProfile)
-		authAPI.PUT("/users/me", handlers.authHandler.UpdateProfile)
-		authAPI.PUT("/users/me/email", handlers.authHandler.UpdateEmail)
-		authAPI.PUT("/users/me/password", handlers.authHandler.ChangePassword)
-		authAPI.DELETE("/users/me", handlers.authHandler.DeleteAccount)
 
 		protected.GET("/courses/:courseId/parts/:partId/edit",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),

@@ -4,8 +4,11 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -183,4 +186,130 @@ func (h *CourseHandler) DeletePart(c *gin.Context) {
 	}
 
 	c.Status(http.StatusNoContent)
+}
+
+func (h *CourseHandler) AddFile(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("courseId"))
+	if err != nil {
+		log.Printf("AddFile: Invalid course ID format: %s", c.Param("courseId"))
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		return
+	}
+	log.Printf("AddFile: Attempting to add file for course ID: %s", courseID.String())
+
+	fileHeader, err := c.FormFile("file")
+	if err != nil {
+		log.Printf("AddFile: Failed to retrieve file from form (courseID: %s): %v", courseID.String(), err)
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "File is required or error reading file"})
+		return
+	}
+	log.Printf("AddFile: Retrieved file header - Name: %s, Size: %d", fileHeader.Filename, fileHeader.Size)
+
+	// Read file content
+	fileData, err := fileHeader.Open()
+	if err != nil {
+		log.Printf("AddFile: Failed to open uploaded file (courseID: %s, filename: %s): %v", courseID.String(), fileHeader.Filename, err)
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to read file"})
+		return
+	}
+	defer func() {
+		if closeErr := fileData.Close(); closeErr != nil {
+			log.Printf("AddFile: Error closing uploaded file (courseID: %s, filename: %s): %v", courseID.String(), fileHeader.Filename, closeErr) // Log close error
+		}
+	}()
+
+	content, err := io.ReadAll(fileData)
+	if err != nil {
+		log.Printf("AddFile: Failed to read uploaded file content (courseID: %s, filename: %s): %v", courseID.String(), fileHeader.Filename, err) // Log read error
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to read file content"})
+		return
+	}
+	log.Printf("AddFile: Successfully read file content, size: %d bytes", len(content)) // Log content size
+
+	visibility := domain.FileVisibilityPrivate
+	if c.PostForm("fileVisibility") == "public" {
+		visibility = domain.FileVisibilityPublic
+	}
+
+	// Prevent creating files with no extension
+	fileName := c.PostForm("fileName")
+	if filepath.Ext(fileName) == "" {
+		fileName = fileName + filepath.Ext(fileHeader.Filename)
+	}
+
+	req := domain.AddFileRequest{
+		Name:       fileName,
+		Visibility: visibility,
+	}
+
+	// --- Logging before service call ---
+	log.Printf("AddFile: Calling service.AddFile (courseID: %s, filename: %s, visibility: %s)", courseID.String(), req.Name, visibility)
+
+	addedFile, err := h.courseService.AddFile(c.Request.Context(), courseID, req, content)
+	if err != nil {
+		log.Printf("AddFile: Service failed to add file (courseID: %s, filename: %s): %v", courseID.String(), req.Name, err) // Log service error
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: fmt.Sprintf("Failed to add file: %v", err)})    // Include error detail for debugging (remove in prod if sensitive)
+		return
+	}
+
+	log.Printf("AddFile: Successfully added file, ID: %s, Path: %s", addedFile.ID.String(), addedFile.Path) // Log success
+	c.JSON(http.StatusCreated, addedFile)
+}
+
+func (h *CourseHandler) UpdateFile(c *gin.Context) {
+	fileID, err := uuid.Parse(c.Param("fileId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid file ID"})
+		return
+	}
+
+	var req domain.UpdateFileRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		return
+	}
+
+	if err := h.courseService.UpdateFile(c.Request.Context(), fileID, req); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update file"})
+		return
+	}
+
+	c.Status(http.StatusOK)
+}
+
+func (h *CourseHandler) DeleteFile(c *gin.Context) {
+	fileID, err := uuid.Parse(c.Param("fileId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid file ID"})
+		return
+	}
+
+	if err := h.courseService.DeleteFile(c.Request.Context(), fileID); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to delete file"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
+func (h *CourseHandler) DownloadFile(c *gin.Context) {
+	fileID, err := uuid.Parse(c.Param("fileId"))
+	if err != nil {
+		log.Printf("DownloadFile: Invalid file ID format: %s", c.Param("fileId"))
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid file ID"})
+		return
+	}
+	log.Printf("DownloadFile: Attempting to download file ID: %s", fileID.String())
+
+	data, file, err := h.courseService.DownloadFile(c.Request.Context(), fileID)
+	if err != nil {
+		log.Printf("DownloadFile: Service failed (fileID: %s): %v", fileID.String(), err)
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to retrieve file"})
+		return
+	}
+
+	log.Printf("DownloadFile: Serving file (fileID: %s, name: %s)", file.ID.String(), file.Name)
+	// Set headers
+	c.Header("Content-Disposition", "attachment; filename="+file.Name)
+	c.Data(http.StatusOK, "application/octet-stream", data)
 }

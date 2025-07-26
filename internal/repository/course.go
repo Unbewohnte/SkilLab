@@ -24,6 +24,11 @@ type CourseRepository interface {
 	CountByCreator(ctx context.Context, userID uuid.UUID) (int64, error)
 	UpsertTags(ctx context.Context, tags []string) ([]domain.Tag, error)
 	ReplaceTags(ctx context.Context, course *domain.Course, tags []domain.Tag) error
+	AddFile(ctx context.Context, courseID uuid.UUID, file *domain.CourseFile) error
+	UpdateFile(ctx context.Context, fileID uuid.UUID, updates map[string]interface{}) error
+	DeleteFile(ctx context.Context, fileID uuid.UUID) error
+	GetFileByID(ctx context.Context, fileID uuid.UUID) (*domain.CourseFile, error)
+	GetCourseFiles(ctx context.Context, courseID uuid.UUID) ([]domain.CourseFile, error)
 }
 
 type courseRepository struct {
@@ -50,6 +55,7 @@ func (r *courseRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.C
 	err := r.db.WithContext(ctx).
 		Preload("Parts").
 		Preload("Tags").
+		Preload("Files").
 		First(&course, "id = ?", id).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, errors.New("course not found")
@@ -167,4 +173,34 @@ func (r *courseRepository) UpsertTags(ctx context.Context, tagNames []string) ([
 
 func (r *courseRepository) ReplaceTags(ctx context.Context, course *domain.Course, tags []domain.Tag) error {
 	return r.db.WithContext(ctx).Model(course).Association("Tags").Replace(tags)
+}
+
+func (r *courseRepository) AddFile(ctx context.Context, courseID uuid.UUID, file *domain.CourseFile) error {
+	file.CourseID = courseID
+	return r.db.WithContext(ctx).Create(file).Error
+}
+
+func (r *courseRepository) UpdateFile(ctx context.Context, fileID uuid.UUID, updates map[string]interface{}) error {
+	return r.db.WithContext(ctx).
+		Model(&domain.CourseFile{}).
+		Where("id = ?", fileID).
+		Updates(updates).Error
+}
+
+func (r *courseRepository) DeleteFile(ctx context.Context, fileID uuid.UUID) error {
+	return r.db.WithContext(ctx).Delete(&domain.CourseFile{}, "id = ?", fileID).Error
+}
+
+func (r *courseRepository) GetFileByID(ctx context.Context, fileID uuid.UUID) (*domain.CourseFile, error) {
+	var file domain.CourseFile
+	err := r.db.WithContext(ctx).First(&file, "id = ?", fileID).Error
+	return &file, err
+}
+
+func (r *courseRepository) GetCourseFiles(ctx context.Context, courseID uuid.UUID) ([]domain.CourseFile, error) {
+	var files []domain.CourseFile
+	err := r.db.WithContext(ctx).
+		Where("course_id = ?", courseID).
+		Find(&files).Error
+	return files, err
 }

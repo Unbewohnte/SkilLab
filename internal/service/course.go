@@ -4,7 +4,11 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
+	"fmt"
+	"log"
 	"math"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/google/uuid"
@@ -14,17 +18,20 @@ type CourseService struct {
 	courseRepo     repository.CourseRepository
 	partRepo       repository.PartRepository
 	completionRepo repository.CompletionRepository
+	storagePath    string
 }
 
 func NewCourseService(
 	courseRepo repository.CourseRepository,
 	partRepo repository.PartRepository,
 	completionRepo repository.CompletionRepository,
+	storagePath string,
 ) *CourseService {
 	return &CourseService{
 		courseRepo:     courseRepo,
 		partRepo:       partRepo,
 		completionRepo: completionRepo,
+		storagePath:    storagePath,
 	}
 }
 
@@ -258,4 +265,87 @@ func (s *CourseService) GetCourseWithProgress(ctx context.Context, courseID uuid
 	course.Progress = progress
 
 	return course, nil
+}
+
+func (s *CourseService) AddFile(ctx context.Context, courseID uuid.UUID, req domain.AddFileRequest, fileData []byte) (*domain.CourseFile, error) {
+	// Create storage directory if needed
+	storagePath := filepath.Join(s.storagePath, "courses", courseID.String())
+	if err := os.MkdirAll(storagePath, 0755); err != nil {
+		return nil, fmt.Errorf("failed to create storage directory: %w", err)
+	}
+	log.Printf("STORAGE PATH: %v", storagePath)
+
+	// Create unique filename
+	fileID := uuid.New()
+
+	ext := filepath.Ext(req.Name)
+	if ext == "" {
+		ext = ".bin"
+	}
+	filename := fileID.String() + ext
+	filePath := filepath.Join(storagePath, filename)
+
+	log.Printf("FILE: %v", storagePath)
+
+	// Save file
+	if err := os.WriteFile(filePath, fileData, 0644); err != nil {
+		return nil, err
+	}
+
+	// Create file record
+	file := &domain.CourseFile{
+		ID:         fileID,
+		Name:       req.Name,
+		Path:       filePath,
+		Size:       int64(len(fileData)),
+		Visibility: req.Visibility,
+		CreatedAt:  time.Now(),
+	}
+
+	if err := s.courseRepo.AddFile(ctx, courseID, file); err != nil {
+		os.Remove(filePath) // Clean up if DB fails
+		return nil, err
+	}
+
+	return file, nil
+}
+
+func (s *CourseService) UpdateFile(ctx context.Context, fileID uuid.UUID, req domain.UpdateFileRequest) error {
+	updates := map[string]interface{}{
+		"name":       req.Name,
+		"visibility": req.Visibility,
+	}
+	return s.courseRepo.UpdateFile(ctx, fileID, updates)
+}
+
+func (s *CourseService) DeleteFile(ctx context.Context, fileID uuid.UUID) error {
+	file, err := s.courseRepo.GetFileByID(ctx, fileID)
+	if err != nil {
+		return err
+	}
+
+	if err := s.courseRepo.DeleteFile(ctx, fileID); err != nil {
+		return err
+	}
+
+	// Delete physical file
+	return os.Remove(file.Path)
+}
+
+func (s *CourseService) GetCourseFiles(ctx context.Context, courseID uuid.UUID) ([]domain.CourseFile, error) {
+	return s.courseRepo.GetCourseFiles(ctx, courseID)
+}
+
+func (s *CourseService) DownloadFile(ctx context.Context, fileID uuid.UUID) ([]byte, *domain.CourseFile, error) {
+	file, err := s.courseRepo.GetFileByID(ctx, fileID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	data, err := os.ReadFile(file.Path)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return data, file, nil
 }

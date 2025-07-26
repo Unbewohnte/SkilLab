@@ -33,6 +33,14 @@ func main() {
 		panic(err)
 	}
 
+	// Create storage directory
+	storagePath := filepath.Join(exeDir, cfg.Storage.Path)
+	if _, err := os.Stat(storagePath); os.IsNotExist(err) {
+		if err := os.MkdirAll(storagePath, 0755); err != nil {
+			panic(fmt.Sprintf("Failed to create storage directory: %v", err))
+		}
+	}
+
 	// Initialize database
 	connStr := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
 		cfg.Database.Host,
@@ -64,6 +72,7 @@ func main() {
 		&domain.Submission{},
 		&domain.TestResult{},
 		&domain.Tag{},
+		&domain.CourseFile{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {
@@ -88,7 +97,7 @@ func main() {
 	completionRepo := repository.NewCompletionRepository(gormDB)
 	// completionService := service.NewCompletionService(completionRepo)
 
-	courseService := service.NewCourseService(courseRepo, partRepo, completionRepo)
+	courseService := service.NewCourseService(courseRepo, partRepo, completionRepo, storagePath)
 	submissionRepo := repository.NewSubmissionRepository(gormDB)
 	submissionService := service.NewSubmissionService(submissionRepo)
 	dockerExec, err := sandbox.NewDockerExecutor()

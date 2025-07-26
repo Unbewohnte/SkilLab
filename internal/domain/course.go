@@ -6,20 +6,48 @@ import (
 	"github.com/google/uuid"
 )
 
+type FileVisibility string
+
+const (
+	FileVisibilityPublic  FileVisibility = "public"
+	FileVisibilityPrivate FileVisibility = "private"
+)
+
+type CourseFile struct {
+	ID         uuid.UUID      `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	CourseID   uuid.UUID      `gorm:"type:uuid;not null"`
+	Name       string         `gorm:"size:255;not null"`
+	Path       string         `gorm:"not null"` // Storage path
+	Size       int64          `gorm:"not null"` // File size in bytes
+	Visibility FileVisibility `gorm:"type:varchar(20);not null;default:'private'"`
+	CreatedAt  time.Time      `gorm:"not null"`
+}
+
+type AddFileRequest struct {
+	Name       string         `json:"name"`
+	Visibility FileVisibility `json:"visibility"`
+}
+
+type UpdateFileRequest struct {
+	Name       string         `json:"name"`
+	Visibility FileVisibility `json:"visibility"`
+}
+
 type Course struct {
-	ID             uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
-	CreatorID      uuid.UUID `gorm:"type:uuid;not null"` // Foreign key to User
-	Title          string    `gorm:"size:255;not null"`
-	Thumbnail      string    `gorm:"size:512"` // URL to thumbnail image
-	Summary        string    `gorm:"type:text;not null"`
-	Public         bool      `gorm:"default:false"`
-	CreatedAt      time.Time `gorm:"not null"`
-	UpdatedAt      time.Time `gorm:"not null"`
-	Parts          []Part    `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
-	Tags           []Tag     `gorm:"many2many:course_tags;"`
-	CompletedParts int       `gorm:"-" json:"completedParts"`
-	TotalParts     int       `gorm:"-" json:"totalParts"`
-	Progress       float64   `gorm:"-" json:"progress"`
+	ID             uuid.UUID    `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	CreatorID      uuid.UUID    `gorm:"type:uuid;not null"` // Foreign key to User
+	Title          string       `gorm:"size:255;not null"`
+	Thumbnail      string       `gorm:"size:512"` // URL to thumbnail image
+	Summary        string       `gorm:"type:text;not null"`
+	Public         bool         `gorm:"default:false"`
+	CreatedAt      time.Time    `gorm:"not null"`
+	UpdatedAt      time.Time    `gorm:"not null"`
+	Parts          []Part       `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
+	Tags           []Tag        `gorm:"many2many:course_tags;"`
+	CompletedParts int          `gorm:"-" json:"completedParts"`
+	TotalParts     int          `gorm:"-" json:"totalParts"`
+	Progress       float64      `gorm:"-" json:"progress"`
+	Files          []CourseFile `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
 }
 
 type UpdateCourseRequest struct {
