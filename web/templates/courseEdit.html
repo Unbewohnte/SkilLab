@@ -101,13 +101,13 @@
                                     class="btn btn-sm btn-outline-primary me-1" download>
                                         <i class="bi bi-download">Download</i>
                                     </a>
-                                    <button class="btn btn-sm btn-outline-secondary me-1 edit-file" 
+                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1 edit-file" 
                                             data-id="{{ .ID }}"
                                             data-name="{{ .Name }}"
                                             data-visibility="{{ .Visibility }}">
                                         <i class="bi bi-pencil">Edit</i>
                                     </button>
-                                    <button class="btn btn-sm btn-outline-danger delete-file" data-id="{{ .ID }}">
+                                    <button type="button" class="btn btn-sm btn-outline-danger delete-file" data-id="{{ .ID }}">
                                         <i class="bi bi-trash">Delete</i>
                                     </button>
                                 </td>
