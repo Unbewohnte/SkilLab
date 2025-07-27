@@ -20,32 +20,40 @@
         <!-- Main Content Column (Left) -->
         <div class="col-lg-8 order-lg-1 order-2">
             <!-- Part Header -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="display-5 fw-bold">
-                    {{ .Part.Title }}
-                </h1>
-                <!-- Completion -->
-                {{ if .Part.IsCompleted }}
-                    <span class="badge bg-success ms-2">
-                        <i class="bi bi-check-circle"></i> Completed
-                    </span>
-                {{ end }}
-
+            <div class="row align-items-center mb-4">
+                <!-- Title Column -->
+                <div class="col-12 col-md-8 mb-2 mb-md-0">
+                    <div class="d-flex flex-wrap align-items-center">
+                        <h1 class="display-5 fw-bold text-break mb-2 mb-md-0 me-2">
+                            {{ .Part.Title }}
+                        </h1>
+                        <!-- Completion Badge -->
+                        {{ if .Part.IsCompleted }}
+                            <span class="badge bg-success mb-2 mb-md-0">
+                                <i class="bi bi-check-circle"></i> Completed
+                            </span>
+                        {{ end }}
+                    </div>
+                </div>
+                
+                <!-- Action Buttons Column -->
                 {{ if .IsCreator }}
-                <div>
-                    <a href="/courses/{{ .Course.ID }}/parts/{{ .Part.ID }}/edit" 
-                       class="btn btn-sm btn-outline-primary me-2">
-                        <i class="bi bi-pencil"></i> Edit
-                    </a>
-                    <button class="btn btn-sm btn-outline-danger" 
-                            data-bs-toggle="modal" 
-                            data-bs-target="#deletePartModal">
-                        <i class="bi bi-trash"></i> Delete
-                    </button>
+                <div class="col-12 col-md-4">
+                    <div class="d-flex flex-wrap justify-content-md-end">
+                        <a href="/courses/{{ .Course.ID }}/parts/{{ .Part.ID }}/edit" 
+                        class="btn btn-sm btn-outline-primary me-2 mb-2 mb-md-0">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger mb-2 mb-md-0"
+                                data-bs-toggle="modal" 
+                                data-bs-target="#deletePartModal">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </div>
                 </div>
                 {{ end }}
             </div>
-            
+                
             <!-- Part Content -->
             <div class="card mb-4">
                 <div class="card-body">
@@ -108,19 +116,15 @@
             {{ end }}
 
             {{ if eq .Part.Type "coding" }}
-            <!-- Test Cases Card -->
-            <div class="card">
-                <!-- Test Results -->
-                <div id="testResults" class="mt-4 d-none">
-                    <h3 class="mb-3">Test Results</h3>
-                    <div class="card">
-                        <div class="card-body">
-                            <div id="resultsContainer"></div>
-                        </div>
-                    </div>
+            <!-- Test Results -->
+            <div id="testResults" class="card mb-4 d-none">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">Test Results</h2>
+                </div>
+                <div class="card-body">
+                    <div id="resultsContainer"></div>
                 </div>
             </div>
-
             {{ end }}
         </div>
 
@@ -182,6 +186,7 @@
                                         type="button" 
                                         data-bs-toggle="collapse" 
                                         data-bs-target="#case-{{ .ID }}">
+                                    Test Case
                                     {{ if not .Visible }}
                                     <span class="badge bg-warning ms-2">Hidden</span>
                                     {{ end }}
@@ -221,7 +226,7 @@
                         {{ range .RecentCompletions }}
                         <li class="list-group-item">
                             <div class="d-flex justify-content-between">
-                                <span>{{ .UserID }}</span>
+                                <span>{{ .User.Email }}</span>
                                 <span class="text-muted">{{ .CompletedAt.Format "Jan 2" }}</span>
                             </div>
                         </li>
@@ -236,8 +241,8 @@
     </div>
 </div>
 
-    {{ template "footer" . }}
-    
+{{ template "footer" . }}
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const courseId = "{{ .Course.ID }}";

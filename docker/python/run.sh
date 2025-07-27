@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+# Write test case files
+for file in "${FILES[@]}"; do
+    echo "$file" > "${file##*/}"
+done
+
 # Initialize results array
 results=()
 

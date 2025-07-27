@@ -56,10 +56,19 @@ type CompletionStats struct {
 	TotalUsers     int64
 }
 
+type TestCaseFile struct {
+	ID         uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	TestCaseID uuid.UUID `gorm:"type:uuid;not null"`
+	FileName   string    `gorm:"not null"`
+	Content    []byte    `gorm:"type:bytea;not null"`
+	IsFixture  bool      `gorm:"default:true"` // True for read-only fixtures
+}
+
 type TestCase struct {
-	ID             uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
-	PartID         uuid.UUID `gorm:"type:uuid;not null"` // Foreign key to Part
-	Input          string    `gorm:"type:text;not null"`
-	ExpectedOutput string    `gorm:"type:text;not null"`
-	Visible        bool      `gorm:"default:true"` // Whether students can see this test case
+	ID             uuid.UUID      `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	PartID         uuid.UUID      `gorm:"type:uuid;not null"` // Foreign key to Part
+	Input          string         `gorm:"type:text;not null"`
+	ExpectedOutput string         `gorm:"type:text;not null"`
+	Visible        bool           `gorm:"default:true"` // Whether students can see this test case
+	Files          []TestCaseFile `gorm:"foreignKey:TestCaseID;constraint:OnDelete:CASCADE"`
 }

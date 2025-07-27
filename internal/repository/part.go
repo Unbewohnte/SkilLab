@@ -22,6 +22,9 @@ type PartRepository interface {
 	GetSubmissions(ctx context.Context, partID uuid.UUID, limit int) ([]domain.Submission, error)
 	GetUserSubmissions(ctx context.Context, userID, partID uuid.UUID, limit int) ([]domain.Submission, error)
 	DeleteAllTestCases(ctx context.Context, partID uuid.UUID) error
+	AddTestCaseFiles(ctx context.Context, testCaseFiles []domain.TestCaseFile) error
+	DeleteTestCaseFile(ctx context.Context, fileID uuid.UUID) error
+	GetWithTestCasesAndFiles(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
 }
 
 type partRepository struct {
@@ -358,4 +361,37 @@ func (r *partRepository) updateTestCases(ctx context.Context, partID uuid.UUID, 
 		}
 		return nil
 	})
+}
+
+func (r *partRepository) AddTestCaseFiles(
+	ctx context.Context,
+	testCaseFiles []domain.TestCaseFile,
+) error {
+	if len(testCaseFiles) == 0 {
+		return nil
+	}
+	return r.db.WithContext(ctx).CreateInBatches(testCaseFiles, 100).Error
+}
+
+func (r *partRepository) DeleteTestCaseFile(
+	ctx context.Context,
+	fileID uuid.UUID,
+) error {
+	return r.db.WithContext(ctx).
+		Delete(&domain.TestCaseFile{}, "id = ?", fileID).Error
+}
+
+func (r *partRepository) GetWithTestCasesAndFiles(
+	ctx context.Context,
+	partID uuid.UUID,
+) (*domain.Part, error) {
+	var part domain.Part
+	err := r.db.WithContext(ctx).
+		Preload("TestCases").
+		Preload("TestCases.Files").
+		First(&part, "id = ?", partID).Error
+	if err != nil {
+		return nil, err
+	}
+	return &part, nil
 }

@@ -151,6 +151,14 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authAPI.PUT("/courses/:courseId/files/:fileId", handlers.courseHandler.UpdateFile)
 		authAPI.DELETE("/courses/:courseId/files/:fileId", handlers.courseHandler.DeleteFile)
 
+		authAPI.POST("/test-cases/:testCaseId/files",
+			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
+			handlers.courseHandler.AddTestCaseFiles)
+
+		authAPI.DELETE("/test-case-files/:fileId",
+			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
+			handlers.courseHandler.DeleteTestCaseFile)
+
 		authAPI.PUT("/parts/:partId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.courseHandler.UpdatePart)

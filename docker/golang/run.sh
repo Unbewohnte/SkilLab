@@ -10,6 +10,12 @@ go mod init $MODULE
 # Build the code
 go build -o user_code code.go
 
+
+# Write test case files
+for file in "${FILES[@]}"; do
+    echo "$file" > "${file##*/}"
+done
+
 # Initialize results array
 results=()
 

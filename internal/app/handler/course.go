@@ -313,3 +313,43 @@ func (h *CourseHandler) DownloadFile(c *gin.Context) {
 	c.Header("Content-Disposition", "attachment; filename="+file.Name)
 	c.Data(http.StatusOK, "application/octet-stream", data)
 }
+
+func (h *CourseHandler) AddTestCaseFiles(c *gin.Context) {
+	testCaseID, _ := uuid.Parse(c.Param("testCaseId"))
+
+	form, _ := c.MultipartForm()
+	files := form.File["files"]
+
+	var testCaseFiles []domain.TestCaseFile
+	for _, file := range files {
+		content, _ := file.Open()
+		data, _ := io.ReadAll(content)
+
+		testCaseFiles = append(testCaseFiles, domain.TestCaseFile{
+			TestCaseID: testCaseID,
+			FileName:   file.Filename,
+			Content:    data,
+			IsFixture:  true,
+		})
+	}
+
+	if err := h.partService.AddTestCaseFiles(c.Request.Context(), testCaseFiles); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
+			Message: "Failed to add files",
+		})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{"status": "files added"})
+}
+
+func (h *CourseHandler) DeleteTestCaseFile(c *gin.Context) {
+	fileID, _ := uuid.Parse(c.Param("fileId"))
+	if err := h.partService.DeleteTestCaseFile(c.Request.Context(), fileID); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
+			Message: "Failed to delete file",
+		})
+		return
+	}
+	c.Status(http.StatusNoContent)
+}

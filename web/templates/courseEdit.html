@@ -402,6 +402,13 @@ function addNewPart() {
                 <label class="form-label">Order</label>
                 <input type="number" class="form-control part-order" min="1" value="${partCounter}">
             </div>
+            <div class="mb-3">
+                <label class="form-label">Part Type</label>
+                <select class="form-select part-type" onchange="handlePartTypeChange(this)">
+                    <option value="content" {{ if eq .Type "content" }}selected{{ end }}>Content</option>
+                    <option value="coding" {{ if eq .Type "coding" }}selected{{ end }}>Coding Problem</option>
+                </select>
+            </div>
         </div>
     </div>`;
     

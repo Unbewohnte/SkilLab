@@ -2,6 +2,7 @@ package service
 
 import (
 	"Unbewohnte/SkilLab/internal/domain"
+	"Unbewohnte/SkilLab/internal/pkg/sandbox"
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
 	"errors"
@@ -70,8 +71,19 @@ func (s *PartService) SubmitSolution(
 		return nil, err
 	}
 
+	// Convert test case files to ExecutionFile format
+	var files []sandbox.ExecutionFile
+	for _, tc := range part.TestCases {
+		for _, f := range tc.Files {
+			files = append(files, sandbox.ExecutionFile{
+				Name:    f.FileName,
+				Content: f.Content,
+			})
+		}
+	}
+
 	// Grade the solution
-	result, err := s.grader.GradeSolution(ctx, code, lang, part.TestCases)
+	result, err := s.grader.GradeSolution(ctx, code, lang, part.TestCases, files)
 	if err != nil {
 		return nil, err
 	}
@@ -159,4 +171,25 @@ func (s *PartService) GetPartsCompletionStatus(
 	}
 
 	return statusMap, nil
+}
+
+func (s *PartService) AddTestCaseFiles(
+	ctx context.Context,
+	testCaseFiles []domain.TestCaseFile,
+) error {
+	return s.repo.AddTestCaseFiles(ctx, testCaseFiles)
+}
+
+func (s *PartService) DeleteTestCaseFile(
+	ctx context.Context,
+	fileID uuid.UUID,
+) error {
+	return s.repo.DeleteTestCaseFile(ctx, fileID)
+}
+
+func (s *PartService) GetWithTestCasesAndFiles(
+	ctx context.Context,
+	partID uuid.UUID,
+) (*domain.Part, error) {
+	return s.repo.GetWithTestCasesAndFiles(ctx, partID)
 }

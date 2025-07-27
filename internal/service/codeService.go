@@ -33,7 +33,7 @@ func (s *CodeService) ExecuteCode(ctx context.Context, req domain.CodeExecutionR
 
 	// Execute in sandbox
 	start := time.Now()
-	results, err := s.sandbox.RunTests(ctx, req.Code, req.Language, part.TestCases)
+	results, err := s.sandbox.RunTests(ctx, req.Code, req.Language, part.TestCases, []sandbox.ExecutionFile{})
 	execTime := time.Since(start).Milliseconds()
 
 	// Handle sandbox errors

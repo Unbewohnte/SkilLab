@@ -13,6 +13,7 @@ type GraderService interface {
 		code string,
 		lang string,
 		testCases []domain.TestCase,
+		files []sandbox.ExecutionFile, // Add this parameter
 	) (*domain.GradeResult, error)
 }
 
@@ -29,11 +30,12 @@ func (g *Grader) GradeSolution(
 	code string,
 	lang string,
 	testCases []domain.TestCase,
+	files []sandbox.ExecutionFile,
 ) (*domain.GradeResult, error) {
 	start := time.Now()
 
 	// Execute tests in sandbox
-	testResults, err := g.sandbox.RunTests(ctx, code, lang, testCases)
+	testResults, err := g.sandbox.RunTests(ctx, code, lang, testCases, files)
 	if err != nil {
 		return nil, err
 	}

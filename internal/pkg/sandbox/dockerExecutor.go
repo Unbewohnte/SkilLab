@@ -20,6 +20,11 @@ const (
 	memoryLimitMB  = 256
 )
 
+type ExecutionFile struct {
+	Name    string
+	Content []byte
+}
+
 type DockerExecutor struct {
 	client *client.Client
 }
@@ -37,6 +42,7 @@ func (e *DockerExecutor) RunTests(
 	code string,
 	lang string,
 	tests []domain.TestCase,
+	files []ExecutionFile,
 ) ([]domain.TestResult, error) {
 	// Create temp directory
 	tempDir, err := os.MkdirTemp("", "skillab-sandbox")
@@ -48,6 +54,14 @@ func (e *DockerExecutor) RunTests(
 	// Prepare files
 	if err := prepareExecutionFiles(tempDir, code, lang, tests); err != nil {
 		return nil, err
+	}
+
+	// Write additional files
+	for _, file := range files {
+		filePath := filepath.Join(tempDir, file.Name)
+		if err := os.WriteFile(filePath, file.Content, 0644); err != nil {
+			return nil, fmt.Errorf("failed to write file %s: %w", file.Name, err)
+		}
 	}
 
 	// Create container

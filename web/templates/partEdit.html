@@ -155,6 +155,23 @@
                     <label class="form-label">Expected Output</label>
                     <textarea class="form-control test-case-output" rows="2"></textarea>
                 </div>
+                <div class="file-section mt-3">
+                    <h6>Files</h6>
+                    <div class="file-list mb-2">
+                        {{ range .Files }}
+                        <div class="file-item d-flex justify-content-between align-items-center mb-1">
+                            <span>{{ .FileName }}</span>
+                            <button class="btn btn-sm btn-danger delete-file" data-id="{{ .ID }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        {{ end }}
+                    </div>
+                    <div class="input-group">
+                        <input type="file" class="form-control file-upload" multiple>
+                        <button class="btn btn-primary add-file">Add Files</button>
+                    </div>
+                </div>
                 <div class="form-check form-switch">
                     <input class="form-check-input test-case-visible" type="checkbox" checked>
                     <label class="form-check-label">Visible to students</label>
@@ -342,6 +359,36 @@
             errorMsg.classList.remove('d-none');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+
+        document.querySelectorAll('.add-file').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const testCaseItem = e.target.closest('.test-case-item');
+                const fileInput = testCaseItem.querySelector('.file-upload');
+                
+                const formData = new FormData();
+                for (const file of fileInput.files) {
+                    formData.append('files', file);
+                }
+                
+                const response = await fetch(`/api/v1/test-cases/${testCaseId}/files`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                // Update UI with new files
+            });
+        });
+
+        document.querySelectorAll('.delete-file').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const fileId = e.target.dataset.id;
+                await fetch(`/api/v1/test-case-files/${fileId}`, {
+                    method: 'DELETE'
+                });
+                e.target.closest('.file-item').remove();
+            });
+        });
     });
 </script>
     

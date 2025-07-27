@@ -7,24 +7,24 @@
 
     <main class="container mt-5">
         <!-- Course Header -->
-        <div class="row mb-4">
-            <div class="col-md-8">
-                <h1>
-                    {{ .Course.Title }}
+        <div class="row align-items-center mb-4">
+            <!-- Title Column -->
+            <div class="col-12 col-md-8 mb-2 mb-md-0">
+                <div class="d-flex flex-wrap align-items-center">
+                    <h1 class="display-5 fw-bold text-break mb-2 mb-md-0 me-2">
+                        {{ .Course.Title }}
+                    </h1>
                     {{ if .IsCreator }}
-                    <button class="btn btn-sm btn-outline-secondary ms-3" id="editCourseBtn">
+                    <button class="btn btn-sm btn-outline-secondary mb-2 mb-md-0" id="editCourseBtn">
                         <i class="bi bi-pencil"></i> Edit
                     </button>
+
+                    <button class="btn btn-sm btn-danger mb-2 mb-md-0" id="deleteCourseBtn">
+                        <i class="bi bi-trash"></i> Delete Course
+                    </button>
                     {{ end }}
-                </h1>
-                <p class="text-muted">Created by {{ .CreatorEmail }}</p>
-            </div>
-            <div class="col-md-4 text-end">
-                {{ if .IsCreator }}
-                <button class="btn btn-sm btn-danger" id="deleteCourseBtn">
-                    <i class="bi bi-trash"></i> Delete Course
-                </button>
-                {{ end }}
+                </div>
+                <p class="text-muted mt-1 mt-md-0">Created by {{ .CreatorEmail }}</p>
             </div>
         </div>
 
