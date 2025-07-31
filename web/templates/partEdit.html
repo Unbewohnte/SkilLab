@@ -64,7 +64,7 @@
                 
                 <div class="card-body" id="testCasesContainer">
                     {{ range .Part.TestCases }}
-                    <div class="card mb-3 test-case-item">
+                    <div class="card mb-3 test-case-item" data-id="{{ .ID }}">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h3 class="h6 mb-0">Test Case</h3>
                             <button type="button" class="btn btn-sm btn-danger delete-test-case">
@@ -91,36 +91,6 @@
                 </div>
             </div>
 
-            <!-- Test Cases Section -->
-            <div class="card mb-4">
-                <div class="card-body" id="testCasesContainer">
-                    {{ range .Part.TestCases }}
-                    <div class="card mb-3 test-case-item" data-id="{{ .ID }}">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h3 class="h6 mb-0">Test Case</h3>
-                            <button type="button" class="btn btn-sm btn-danger delete-test-case">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label class="form-label">Input</label>
-                                <textarea class="form-control test-case-input" rows="2">{{ .Input }}</textarea>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Expected Output</label>
-                                <textarea class="form-control test-case-output" rows="2">{{ .ExpectedOutput }}</textarea>
-                            </div>
-                            <div class="form-check form-switch">
-                                <input class="form-check-input test-case-visible" type="checkbox" 
-                                       id="visible-{{ .ID }}" {{ if .Visible }}checked{{ end }}>
-                                <label class="form-check-label" for="visible-{{ .ID }}">Visible to students</label>
-                            </div>
-                        </div>
-                    </div>
-                    {{ end }}
-                </div>
-            </div>
             
             <!-- Actions -->
             <div class="d-flex justify-content-between">
@@ -281,14 +251,13 @@
             if (partData.type === 'coding') {
                 const testCases = document.querySelectorAll('.test-case-item');
                 testCases.forEach(testCase => {
-                    const id = testCase.dataset.id || null;
                     const input = testCase.querySelector('.test-case-input').value.trim();
                     const output = testCase.querySelector('.test-case-output').value.trim();
                     const visible = testCase.querySelector('.test-case-visible').checked;
                     
                     if (input && output) {
                         partData.testCases.push({
-                            id: id,
+                            id: testCase.dataset.id || null,
                             input: input,
                             expectedOutput: output,
                             visible: visible
@@ -307,24 +276,6 @@
                 showError("Content must be at least 10 characters");
                 return;
             }
-            
-            // Get test cases
-            const testCases = document.querySelectorAll('.test-case-item');
-            testCases.forEach(testCase => {
-                const id = testCase.dataset.id || null;
-                const input = testCase.querySelector('.test-case-input').value.trim();
-                const output = testCase.querySelector('.test-case-output').value.trim();
-                const visible = testCase.querySelector('.test-case-visible').checked;
-                
-                if (input && output) {
-                    partData.testCases.push({
-                        id: id,
-                        input: input,
-                        expectedOutput: output,
-                        visible: visible
-                    });
-                }
-            });
             
             // Update UI
             submitBtn.disabled = true;

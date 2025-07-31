@@ -254,53 +254,61 @@ func (r *partRepository) UpdatePartial(ctx context.Context, partID uuid.UUID, up
 
 func (r *partRepository) UpdateTestCases(ctx context.Context, partID uuid.UUID, testCases []domain.TestCase) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		// Delete existing test cases not in the update
-		updatedIDs := make([]uuid.UUID, 0, len(testCases))
+		// Get existing test cases for this part
+		var existingTestCases []domain.TestCase
+		if err := tx.Where("part_id = ?", partID).Find(&existingTestCases).Error; err != nil {
+			return err
+		}
+
+		// Create maps for existing and new test cases
+		existingMap := make(map[uuid.UUID]domain.TestCase)
+		for _, tc := range existingTestCases {
+			existingMap[tc.ID] = tc
+		}
+
+		newMap := make(map[uuid.UUID]domain.TestCase)
 		for _, tc := range testCases {
 			if tc.ID != uuid.Nil {
-				updatedIDs = append(updatedIDs, tc.ID)
+				newMap[tc.ID] = tc
 			}
 		}
 
-		if len(updatedIDs) > 0 {
-			if err := tx.Where("part_id = ? AND id NOT IN ?", partID, updatedIDs).
-				Delete(&domain.TestCase{}).Error; err != nil {
-				return err
-			}
-		} else {
-			// If no test cases with IDs, delete all existing
-			if err := tx.Where("part_id = ?", partID).
-				Delete(&domain.TestCase{}).Error; err != nil {
-				return err
+		// Delete test cases that exist in DB but not in the new set
+		for id, tc := range existingMap {
+			if _, exists := newMap[id]; !exists {
+				if err := tx.Delete(&tc).Error; err != nil {
+					return err
+				}
 			}
 		}
 
 		// Update or create test cases
 		for _, tc := range testCases {
+			tc.PartID = partID
+
 			if tc.ID != uuid.Nil {
 				// Update existing test case
-				if err := tx.Model(&domain.TestCase{}).Where("id = ?", tc.ID).
-					Updates(map[string]interface{}{
+				if _, exists := existingMap[tc.ID]; exists {
+					updates := map[string]interface{}{
 						"input":           tc.Input,
 						"expected_output": tc.ExpectedOutput,
 						"visible":         tc.Visible,
-					}).Error; err != nil {
-					return err
+					}
+					if err := tx.Model(&domain.TestCase{}).
+						Where("id = ?", tc.ID).
+						Updates(updates).Error; err != nil {
+						return err
+					}
 				}
 			} else {
 				// Create new test case
-				newTestCase := domain.TestCase{
-					ID:             uuid.New(),
-					PartID:         partID,
-					Input:          tc.Input,
-					ExpectedOutput: tc.ExpectedOutput,
-					Visible:        tc.Visible,
-				}
-				if err := tx.Create(&newTestCase).Error; err != nil {
+				tc.ID = uuid.New()
+				if err := tx.Create(&tc).Error; err != nil {
 					return err
 				}
 			}
 		}
+
 		return nil
 	})
 }
