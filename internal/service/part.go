@@ -120,6 +120,12 @@ func (s *PartService) UpdatePart(
 	order int,
 	testCases []domain.TestCase,
 ) error {
+	// Get current part type BEFORE updating
+	currentPart, err := s.repo.GetByID(ctx, partID)
+	if err != nil {
+		return err
+	}
+
 	updates := map[string]interface{}{
 		"title":      title,
 		"content":    content,
@@ -128,22 +134,21 @@ func (s *PartService) UpdatePart(
 		"updated_at": time.Now(),
 	}
 
-	if err := s.repo.UpdatePartial(ctx, partID, updates); err != nil {
-		return err
+	// Handle test cases based on type change
+	if currentPart.Type == domain.PartTypeCoding && partType != domain.PartTypeCoding {
+		// Switching from coding to non-coding: delete all test cases
+		if err := s.repo.DeleteAllTestCases(ctx, partID); err != nil {
+			return err
+		}
+	} else if partType == domain.PartTypeCoding {
+		// Staying as coding or switching to coding: update test cases
+		if err := s.repo.UpdateTestCases(ctx, partID, testCases); err != nil {
+			return err
+		}
 	}
 
-	// Only handle test cases for coding parts
-	if partType == domain.PartTypeCoding {
-		return s.repo.UpdateTestCases(ctx, partID, testCases)
-	}
-
-	// Only delete test cases if switching from coding to content
-	currentPart, err := s.repo.GetByID(ctx, partID)
-	if err == nil && currentPart.Type == domain.PartTypeCoding {
-		return s.repo.DeleteAllTestCases(ctx, partID)
-	}
-
-	return nil
+	// Update part metadata last
+	return s.repo.UpdatePartial(ctx, partID, updates)
 }
 
 func (s *PartService) GetPartWithTestCasesAndStatus(
