@@ -130,19 +130,27 @@ type PartUpdateRequest struct {
 }
 
 func (h *CourseHandler) UpdatePart(c *gin.Context) {
-	partID, err := uuid.Parse(c.Param("partId"))
+	partIDStr := c.Param("partId")
+	log.Printf("Received request to update part with ID: %s", partIDStr)
+
+	partID, err := uuid.Parse(partIDStr)
 	if err != nil {
+		log.Printf("Invalid part ID format: %s, error: %v", partIDStr, err)
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
 		return
 	}
 
 	var req PartUpdateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		log.Printf("Failed to bind JSON request for part update: %v", err)
 		c.JSON(http.StatusBadRequest, domain.ErrorResponse{
 			Message: "Invalid request: " + err.Error(),
 		})
 		return
 	}
+
+	log.Printf("Successfully parsed request for part update. Title: %s, Type: %s, Order: %d, TestCasesCount: %d",
+		req.Title, req.Type, req.Order, len(req.TestCases))
 
 	// Convert to domain test cases
 	var testCases []domain.TestCase
@@ -155,6 +163,8 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 		})
 	}
 
+	log.Printf("Converted %d test cases for part update", len(testCases))
+
 	// Update part
 	if err := h.partService.UpdatePart(
 		c.Request.Context(),
@@ -165,12 +175,28 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 		req.Order,
 		testCases,
 	); err != nil {
-		log.Printf("Failed to update part: %s\n", err)
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update part: " + err.Error()})
+		log.Printf("Failed to update part in service: partID=%s, error=%v", partID, err)
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
+			Message: "Failed to update part: " + err.Error(),
+		})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"status": "success"})
+	log.Printf("Successfully updated part: %s", partID)
+
+	// Fetch updated part with test cases and files
+	updatedPart, err := h.partService.GetWithTestCasesAndFiles(c.Request.Context(), partID)
+	if err != nil {
+		log.Printf("Failed to fetch updated part after update: partID=%s, error=%v", partID, err)
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
+			Message: "Failed to get updated part",
+		})
+		return
+	}
+
+	log.Printf("Successfully fetched updated part with test cases and files: %s", partID)
+
+	c.JSON(http.StatusOK, updatedPart)
 }
 
 func (h *CourseHandler) DeletePart(c *gin.Context) {
@@ -315,15 +341,56 @@ func (h *CourseHandler) DownloadFile(c *gin.Context) {
 }
 
 func (h *CourseHandler) AddTestCaseFiles(c *gin.Context) {
-	testCaseID, _ := uuid.Parse(c.Param("testCaseId"))
+	testCaseIDStr := c.Param("testCaseId")
+	testCaseID, err := uuid.Parse(testCaseIDStr)
+	if err != nil {
+		log.Printf("AddTestCaseFiles: Invalid test case ID format: %s", testCaseIDStr)
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid test case ID"})
+		return
+	}
+	log.Printf("AddTestCaseFiles: Processing test case files for testCaseID: %s", testCaseID.String())
 
-	form, _ := c.MultipartForm()
+	form, err := c.MultipartForm()
+	if err != nil {
+		log.Printf("AddTestCaseFiles: Failed to parse multipart form (testCaseID: %s): %v",
+			testCaseID.String(), err)
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Failed to parse form data"})
+		return
+	}
+
 	files := form.File["files"]
+	if len(files) == 0 {
+		log.Printf("AddTestCaseFiles: No files provided in request (testCaseID: %s)",
+			testCaseID.String())
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "No files provided"})
+		return
+	}
 
 	var testCaseFiles []domain.TestCaseFile
 	for _, file := range files {
-		content, _ := file.Open()
-		data, _ := io.ReadAll(content)
+		log.Printf("AddTestCaseFiles: Processing file '%s' for testCaseID: %s",
+			file.Filename, testCaseID.String())
+
+		content, err := file.Open()
+		if err != nil {
+			log.Printf("AddTestCaseFiles: Failed to open file '%s' (testCaseID: %s): %v",
+				file.Filename, testCaseID.String(), err)
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
+				Message: "Failed to process file: " + file.Filename,
+			})
+			return
+		}
+		defer content.Close()
+
+		data, err := io.ReadAll(content)
+		if err != nil {
+			log.Printf("AddTestCaseFiles: Failed to read file '%s' (testCaseID: %s): %v",
+				file.Filename, testCaseID.String(), err)
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
+				Message: "Failed to read file content: " + file.Filename,
+			})
+			return
+		}
 
 		testCaseFiles = append(testCaseFiles, domain.TestCaseFile{
 			TestCaseID: testCaseID,
@@ -333,14 +400,34 @@ func (h *CourseHandler) AddTestCaseFiles(c *gin.Context) {
 		})
 	}
 
+	log.Printf("AddTestCaseFiles: Attempting to add %d files for testCaseID: %s",
+		len(testCaseFiles), testCaseID.String())
+
 	if err := h.partService.AddTestCaseFiles(c.Request.Context(), testCaseFiles); err != nil {
+		log.Printf("AddTestCaseFiles: Service failed to add files (testCaseID: %s): %v",
+			testCaseID.String(), err)
 		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
-			Message: "Failed to add files",
+			Message: "Failed to add test case files",
 		})
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{"status": "files added"})
+	log.Printf("AddTestCaseFiles: Successfully added %d files for testCaseID: %s",
+		len(testCaseFiles), testCaseID.String())
+
+	// Return added files for UI update
+	addedFiles := make([]gin.H, len(testCaseFiles))
+	for i, f := range testCaseFiles {
+		addedFiles[i] = gin.H{
+			"id":       f.ID,
+			"fileName": f.FileName,
+		}
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"status": "files added",
+		"files":  addedFiles,
+	})
 }
 
 func (h *CourseHandler) DeleteTestCaseFile(c *gin.Context) {

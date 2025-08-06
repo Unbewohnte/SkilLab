@@ -96,8 +96,6 @@ func main() {
 	courseRepo := repository.NewCourseRepository(gormDB)
 	partRepo := repository.NewPartRepository(gormDB)
 	completionRepo := repository.NewCompletionRepository(gormDB)
-	// completionService := service.NewCompletionService(completionRepo)
-
 	courseService := service.NewCourseService(courseRepo, partRepo, completionRepo, storagePath)
 	submissionRepo := repository.NewSubmissionRepository(gormDB)
 	submissionService := service.NewSubmissionService(submissionRepo)

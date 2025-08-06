@@ -3,6 +3,7 @@ package repository
 import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"context"
+	"log"
 	"time"
 
 	"github.com/google/uuid"
@@ -344,13 +345,8 @@ func (r *partRepository) updateTestCases(ctx context.Context, partID uuid.UUID, 
 		// Update or create test cases
 		for _, tc := range testCases {
 			if tc.ID != uuid.Nil {
-				// Update existing test case
-				if err := tx.Model(&domain.TestCase{}).Where("id = ?", tc.ID).
-					Updates(map[string]interface{}{
-						"input":           tc.Input,
-						"expected_output": tc.ExpectedOutput,
-						"visible":         tc.Visible,
-					}).Error; err != nil {
+				if err := tx.Where("test_case_id = ?", tc.ID).
+					Delete(&domain.TestCaseFile{}).Error; err != nil {
 					return err
 				}
 			} else {
@@ -362,9 +358,13 @@ func (r *partRepository) updateTestCases(ctx context.Context, partID uuid.UUID, 
 					ExpectedOutput: tc.ExpectedOutput,
 					Visible:        tc.Visible,
 				}
+				log.Printf("AFTER: %+v", newTestCase)
 				if err := tx.Create(&newTestCase).Error; err != nil {
+					log.Printf("ERRRRR: %s", err)
 					return err
 				}
+				// Set the new ID for frontend reference
+				tc.ID = newTestCase.ID
 			}
 		}
 		return nil
@@ -378,7 +378,15 @@ func (r *partRepository) AddTestCaseFiles(
 	if len(testCaseFiles) == 0 {
 		return nil
 	}
-	return r.db.WithContext(ctx).CreateInBatches(testCaseFiles, 100).Error
+
+	// Generate IDs for new files
+	for i := range testCaseFiles {
+		if testCaseFiles[i].ID == uuid.Nil {
+			testCaseFiles[i].ID = uuid.New()
+		}
+	}
+
+	return r.db.WithContext(ctx).Create(&testCaseFiles).Error
 }
 
 func (r *partRepository) DeleteTestCaseFile(

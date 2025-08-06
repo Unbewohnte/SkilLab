@@ -109,7 +109,9 @@
 
     <!-- Test Case Template (Hidden) -->
     <template id="testCaseTemplate">
-        <div class="card mb-3 test-case-item">
+        <div class="test-case-item mb-3" data-id="{{ .ID }}">
+            <input type="hidden" class="pending-files" value="[]">
+
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="h6 mb-0">Test Case</h3>
                 <button type="button" class="btn btn-sm btn-danger delete-test-case">
@@ -157,29 +159,41 @@
         const courseId = "{{ .Course.ID }}";
         const partId = "{{ .Part.ID }}";
         const container = document.getElementById('testCasesContainer');
-
-
         const partTypeSelect = document.getElementById('partType');
         const testCasesSection = document.getElementById('testCasesSection');
         const addTestCaseBtn = document.getElementById('addTestCaseBtn');
         
+        // Track pending files for new test cases
+        const pendingFilesMap = new Map();
+        
         // Initialize part type visibility
         updatePartTypeVisibility();
-
 
         // Add new test case
         document.getElementById('addTestCaseBtn').addEventListener('click', () => {
             const template = document.getElementById('testCaseTemplate');
             const clone = template.content.cloneNode(true);
+            const newItem = clone.querySelector('.test-case-item');
             container.appendChild(clone);
+            
+            // Initialize pending files array for new test case
+            const tempId = `temp_${Date.now()}`;
+            newItem.dataset.tempId = tempId;
+            pendingFilesMap.set(tempId, []);
         });
 
         // Delete test case using event delegation
-        document.getElementById('testCasesContainer').addEventListener('click', (e) => {
+        container.addEventListener('click', (e) => {
             if (e.target.classList.contains('delete-test-case') || 
                 e.target.closest('.delete-test-case')) {
                 const item = e.target.closest('.test-case-item');
-                if (item) item.remove();
+                if (item) {
+                    // Clean up pending files
+                    if (item.dataset.tempId) {
+                        pendingFilesMap.delete(item.dataset.tempId);
+                    }
+                    item.remove();
+                }
             }
         });
         
@@ -196,8 +210,9 @@
                             this.value = 'coding';
                             updatePartTypeVisibility();
                         } else {
-                            // Clear test cases when switching to content
-                            document.getElementById('testCasesContainer').innerHTML = '';
+                            // Clear test cases and pending files
+                            container.innerHTML = '';
+                            pendingFilesMap.clear();
                         }
                     }
                 }
@@ -216,18 +231,14 @@
             }
         }
         
-        // Add new test case
-        document.getElementById('addTestCaseBtn').addEventListener('click', () => {
-            const template = document.getElementById('testCaseTemplate');
-            const clone = template.cloneNode(true);
-            clone.classList.remove('d-none');
-            container.appendChild(clone);
-        });
-
         // Delete test case
         container.addEventListener('click', (e) => {
             if (e.target.closest('.delete-test-case')) {
-                e.target.closest('.test-case-item').remove();
+                const item = e.target.closest('.test-case-item');
+                if (item.dataset.tempId) {
+                    pendingFilesMap.delete(item.dataset.tempId);
+                }
+                item.remove();
             }
         });
 
@@ -247,21 +258,37 @@
                 testCases: []
             };
 
+            // Track test cases with pending files
+            const testCasesWithFiles = [];
+            
             // Only collect test cases for coding parts
             if (partData.type === 'coding') {
                 const testCases = document.querySelectorAll('.test-case-item');
-                testCases.forEach(testCase => {
+                testCases.forEach((testCase, index) => {
                     const input = testCase.querySelector('.test-case-input').value.trim();
                     const output = testCase.querySelector('.test-case-output').value.trim();
                     const visible = testCase.querySelector('.test-case-visible').checked;
                     
                     if (input && output) {
-                        partData.testCases.push({
+                        const testCaseData = {
                             id: testCase.dataset.id || null,
                             input: input,
                             expectedOutput: output,
                             visible: visible
-                        });
+                        };
+                        
+                        partData.testCases.push(testCaseData);
+                        
+                        // Track pending files
+                        if (testCase.dataset.tempId) {
+                            const pendingFiles = pendingFilesMap.get(testCase.dataset.tempId) || [];
+                            if (pendingFiles.length > 0) {
+                                testCasesWithFiles.push({
+                                    index: index,
+                                    files: pendingFiles
+                                });
+                            }
+                        }
                     }
                 });
             }
@@ -282,6 +309,7 @@
             submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
             
             try {
+                // First: Save part and test cases (without files)
                 const response = await fetch(`/api/v1/parts/${partId}`, {
                     method: 'PUT',
                     headers: {'Content-Type': 'application/json'},
@@ -293,7 +321,27 @@
                     const errorData = await response.json();
                     throw new Error(errorData.message || 'Failed to update part');
                 }
+
+                const updatedPart = await response.json();
                 
+                // Second: Upload files for test cases that need them
+                for (const {index, files} of testCasesWithFiles) {
+                    const testCase = updatedPart.testCases[index];
+                    if (testCase && testCase.id) {
+                        const formData = new FormData();
+                        for (const file of files) {
+                            formData.append('files', file);
+                        }
+                        
+                        await fetch(`/api/v1/test-cases/${testCase.id}/files`, {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'include'
+                        });
+                    }
+                }
+                
+                // Redirect after all operations complete
                 window.location.href = `/courses/${courseId}/parts/${partId}`;
                 
             } catch (error) {
@@ -311,34 +359,115 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-
+        // Handle file uploads for test cases
         document.querySelectorAll('.add-file').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 const testCaseItem = e.target.closest('.test-case-item');
                 const fileInput = testCaseItem.querySelector('.file-upload');
                 
-                const formData = new FormData();
-                for (const file of fileInput.files) {
-                    formData.append('files', file);
+                // For existing test cases: upload immediately
+                if (testCaseItem.dataset.id) {
+                    const formData = new FormData();
+                    for (const file of fileInput.files) {
+                        formData.append('files', file);
+                    }
+                    
+                    try {
+                        const response = await fetch(`/api/v1/test-cases/${testCaseItem.dataset.id}/files`, {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'include'
+                        });
+                        
+                        if (!response.ok) {
+                            const error = await response.json();
+                            throw new Error(error.message);
+                        }
+                        
+                        // Update UI
+                        const result = await response.json();
+                        result.files.forEach(file => {
+                            const fileItem = document.createElement('div');
+                            fileItem.className = 'file-item d-flex justify-content-between align-items-center mb-1';
+                            fileItem.innerHTML = `
+                                <span>${file.fileName}</span>
+                                <button class="btn btn-sm btn-danger delete-file" data-id="${file.id}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            `;
+                            testCaseItem.querySelector('.file-list').appendChild(fileItem);
+                        });
+                    } catch (error) {
+                        alert(`Failed to add files: ${error.message}`);
+                    }
+                } 
+                // For new test cases: store files for later upload
+                else if (testCaseItem.dataset.tempId) {
+                    const files = Array.from(fileInput.files);
+                    if (files.length > 0) {
+                        // Store files for later
+                        pendingFilesMap.set(testCaseItem.dataset.tempId, files);
+                        
+                        // Update UI to show pending files
+                        const fileList = testCaseItem.querySelector('.file-list');
+                        fileList.innerHTML = '';
+                        
+                        files.forEach(file => {
+                            const fileItem = document.createElement('div');
+                            fileItem.className = 'file-item d-flex justify-content-between align-items-center mb-1';
+                            fileItem.innerHTML = `
+                                <span>${file.name} (pending upload)</span>
+                            `;
+                            fileList.appendChild(fileItem);
+                        });
+                    }
+                } 
+                // Fallback for test cases without ID
+                else {
+                    alert("Please save the test case first before adding files");
                 }
-                
-                const response = await fetch(`/api/v1/test-cases/${testCaseId}/files`, {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                // Update UI with new files
             });
         });
 
-        document.querySelectorAll('.delete-file').forEach(btn => {
-            btn.addEventListener('click', async (e) => {
-                const fileId = e.target.dataset.id;
-                await fetch(`/api/v1/test-case-files/${fileId}`, {
-                    method: 'DELETE'
+        // Handle file deletion
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-file') || 
+                e.target.closest('.delete-file')) {
+                
+                const deleteBtn = e.target.closest('.delete-file');
+                const fileId = deleteBtn.dataset.id;
+                const fileItem = e.target.closest('.file-item');
+                
+                fetch(`/api/v1/test-case-files/${fileId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                })
+                .then(response => {
+                    if (response.ok) fileItem.remove();
+                    else alert('Failed to delete file');
+                })
+                .catch(error => {
+                    console.error('Error deleting file:', error);
+                    alert('Failed to delete file: ' + error.message);
                 });
-                e.target.closest('.file-item').remove();
-            });
+            }
+        });
+
+        // Update UI when files are selected
+        container.addEventListener('change', (e) => {
+            if (e.target.classList.contains('file-upload')) {
+                const fileInput = e.target;
+                const testCaseItem = fileInput.closest('.test-case-item');
+                const fileCount = fileInput.files.length;
+                
+                // Update button text
+                const addButton = testCaseItem.querySelector('.add-file');
+                if (fileCount > 0) {
+                    addButton.textContent = `Add ${fileCount} File(s)`;
+                } else {
+                    addButton.textContent = 'Add Files';
+                }
+            }
         });
     });
 </script>
