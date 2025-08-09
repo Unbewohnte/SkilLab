@@ -36,10 +36,16 @@ func NewPageHandler(
 	}
 }
 
-func (h *PageHandler) Index(c *gin.Context) {
-	isAuthenticated := c.GetBool("isAuthenticated")
-	user, _ := c.Get("user")
+func (h *PageHandler) baseContext(c *gin.Context) gin.H {
+	return gin.H{
+		"Title":           "SkilLab", // Default title
+		"IsAuthenticated": c.GetBool("isAuthenticated"),
+		"User":            c.MustGet("user"),
+		"CSRFToken":       c.MustGet("CSRFToken"), // Always included
+	}
+}
 
+func (h *PageHandler) Index(c *gin.Context) {
 	// Get pagination parameters from query (only for public courses)
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	perPage := 6
@@ -56,12 +62,12 @@ func (h *PageHandler) Index(c *gin.Context) {
 		}
 	}
 
-	c.HTML(200, "index", gin.H{
-		"Title":           "SkilLab",
-		"IsAuthenticated": isAuthenticated,
-		"User":            user,
-		"PublicCourses":   publicCourses,
-	})
+	// Build context using helper
+	ctx := h.baseContext(c)
+	ctx["Title"] = "SkilLab"
+	ctx["PublicCourses"] = publicCourses
+
+	c.HTML(200, "index", ctx)
 }
 
 func (h *PageHandler) Course(c *gin.Context) {
@@ -137,31 +143,29 @@ func (h *PageHandler) Course(c *gin.Context) {
 		nextPartOrder = course.Parts[len(course.Parts)-1].Order + 1
 	}
 
-	c.HTML(http.StatusOK, "course", gin.H{
-		"Course":          course,
-		"CreatorEmail":    creatorEmail,
-		"IsCreator":       isCreator,
-		"NextPartOrder":   nextPartOrder,
-		"IsAuthenticated": c.GetBool("isAuthenticated"),
-		"User":            currentUser,
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = course.Title
+	ctx["Course"] = course
+	ctx["CreatorEmail"] = creatorEmail
+	ctx["IsCreator"] = isCreator
+	ctx["NextPartOrder"] = nextPartOrder
+
+	c.HTML(http.StatusOK, "course", ctx)
 }
 
 func (h *PageHandler) Login(c *gin.Context) {
-	c.HTML(200, "login", gin.H{
-		"Title":           "Login form",
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"User":            c.MustGet("user"),
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = "Login form"
+
+	c.HTML(200, "login", ctx)
 }
 
 func (h *PageHandler) Error(c *gin.Context, err domain.ErrorResponse) {
-	c.HTML(err.Code, "error", gin.H{
-		"Title":           err.Code,
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"User":            c.MustGet("user"),
-		"Error":           err,
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = err.Code
+	ctx["Error"] = err
+
+	c.HTML(err.Code, "error", ctx)
 }
 
 func (h *PageHandler) NotFound(c *gin.Context) {
@@ -213,38 +217,35 @@ func (h *PageHandler) UserProfile(c *gin.Context) {
 		stats = &domain.UserStatistics{}
 	}
 
-	c.HTML(http.StatusOK, "profile", gin.H{
-		"Title":           "Profile: " + profileUser.Email,
-		"IsAuthenticated": c.GetBool("isAuthenticated"),
-		"CurrentUser":     currentUser,
-		"ProfileUser":     profileUser,
-		"IsOwnProfile":    isOwnProfile,
-		"Stats":           stats,
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = "Profile: " + profileUser.Email
+	ctx["CurrentUser"] = currentUser
+	ctx["ProfileUser"] = profileUser
+	ctx["IsOwnProfile"] = isOwnProfile
+	ctx["Stats"] = stats
+
+	c.HTML(http.StatusOK, "profile", ctx)
 }
 
 func (h *PageHandler) Registration(c *gin.Context) {
-	c.HTML(200, "registration", gin.H{
-		"Title":           "Registration form",
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"User":            c.MustGet("user"),
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = "Registration form"
+
+	c.HTML(200, "registration", ctx)
 }
 
 func (h *PageHandler) About(c *gin.Context) {
-	c.HTML(200, "about", gin.H{
-		"Title":           "About",
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"User":            c.MustGet("user"),
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = "About SkilLab"
+
+	c.HTML(200, "about", ctx)
 }
 
 func (h *PageHandler) CourseCreation(c *gin.Context) {
-	c.HTML(200, "courseCreation", gin.H{
-		"Title":           "Course Creation Form",
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"User":            c.MustGet("user"),
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = "Course Creation Form"
+
+	c.HTML(200, "courseCreation", ctx)
 }
 
 func (h *PageHandler) CourseEdit(c *gin.Context) {
@@ -261,12 +262,10 @@ func (h *PageHandler) CourseEdit(c *gin.Context) {
 		return
 	}
 
-	c.HTML(200, "courseEdit", gin.H{
-		"Title":           "Edit Course: " + course.Title,
-		"IsAuthenticated": c.MustGet("isAuthenticated").(bool),
-		"User":            c.MustGet("user"),
-		"Course":          course,
-	})
+	ctx := h.baseContext(c)
+	ctx["Course"] = course
+
+	c.HTML(200, "courseEdit", ctx)
 }
 
 func (h *PageHandler) Part(c *gin.Context) {
@@ -348,18 +347,17 @@ func (h *PageHandler) Part(c *gin.Context) {
 		recentCompletions, _ = h.partService.GetRecentCompletions(c.Request.Context(), partID, 5)
 	}
 
-	c.HTML(http.StatusOK, "part", gin.H{
-		"Title":             part.Title,
-		"IsAuthenticated":   c.GetBool("isAuthenticated"),
-		"User":              currentUser,
-		"Course":            course,
-		"Part":              part,
-		"IsCreator":         isCreator,
-		"CompletionRate":    completionRate,
-		"CompletedCount":    completedCount,
-		"TotalUsers":        totalUsers,
-		"RecentCompletions": recentCompletions,
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = part.Title
+	ctx["Course"] = course
+	ctx["Part"] = part
+	ctx["IsCreator"] = isCreator
+	ctx["CompletionRate"] = completionRate
+	ctx["CompletedCount"] = completedCount
+	ctx["TotalUsers"] = totalUsers
+	ctx["RecentCompletions"] = recentCompletions
+
+	c.HTML(http.StatusOK, "part", ctx)
 }
 
 func (h *PageHandler) PartEdit(c *gin.Context) {
@@ -399,12 +397,11 @@ func (h *PageHandler) PartEdit(c *gin.Context) {
 		}
 	}
 
-	c.HTML(http.StatusOK, "partEdit", gin.H{
-		"Title":           "Edit Part: " + part.Title,
-		"IsAuthenticated": c.GetBool("isAuthenticated"),
-		"User":            user,
-		"Course":          course,
-		"Part":            part,
-		"IsCreator":       isCreator,
-	})
+	ctx := h.baseContext(c)
+	ctx["Title"] = "Edit Part: " + part.Title
+	ctx["Course"] = course
+	ctx["Part"] = part
+	ctx["IsCreator"] = isCreator
+
+	c.HTML(http.StatusOK, "partEdit", ctx)
 }

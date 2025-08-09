@@ -32,6 +32,12 @@ func NewAuthMiddleware(db *gorm.DB, tm *jwt.TokenManager, courseService *service
 
 func (m *AuthMiddleware) JWTAuthorization() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		// Allow OPTIONS requests to pass through for CORS preflight
+		if c.Request.Method == "OPTIONS" {
+			c.Next()
+			return
+		}
+
 		accessToken, err := c.Cookie("access_token")
 		if err != nil {
 			c.AbortWithStatus(http.StatusUnauthorized)

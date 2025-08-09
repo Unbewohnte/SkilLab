@@ -120,6 +120,8 @@
     </div>
     
     <script>
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
         // Initialize part counter
         let partCounter = 1;
         
@@ -251,7 +253,7 @@
             try {
             const response = await fetch('/api/v1/courses', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
+                headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
                 credentials: 'include', // Crucial for sending cookies
                 body: JSON.stringify(courseData)
             });

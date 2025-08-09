@@ -161,3 +161,35 @@ func (tm *TokenManager) ClearAuthCookies(c *gin.Context) {
 	c.SetCookie("access_token", "", -1, "/", "", false, true)
 	c.SetCookie("refresh_token", "", -1, "/auth/refresh", "", false, true)
 }
+
+func (tm *TokenManager) GenerateCSRFToken(userID uuid.UUID) (string, error) {
+	claims := &Claims{
+		UserID: userID,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(10 * time.Minute)),
+		},
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return token.SignedString(tm.accessSecret)
+}
+
+func (tm *TokenManager) ValidateCSRFToken(tokenString string, userID uuid.UUID) error {
+	claims, err := tm.parseToken(tokenString, tm.accessSecret)
+	if err != nil {
+		return fmt.Errorf("invalid CSRF token: %w", err)
+	}
+
+	// For guest tokens (userID == uuid.Nil), we only validate the token structure
+	if userID != uuid.Nil && claims.UserID != userID {
+		return errors.New("CSRF token user mismatch")
+	}
+
+	return nil
+}
+
+// GetCSRFToken is a helper to get the token from context
+func (tm *TokenManager) GetCSRFToken() string {
+	// This will be set in middleware
+	return ""
+}

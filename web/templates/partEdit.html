@@ -56,6 +56,42 @@
             
             <!-- Conditionally show test cases for coding parts -->
             <div class="card mb-4" id="testCasesSection" {{ if ne .Part.Type "coding" }}style="display: none;"{{ end }}>
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h2 class="h5 mb-0">Test Files</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h5>Part Test Files</h5>
+                            <div class="file-list mb-2" id="partFilesList">
+                                {{ range .Part.Files }}
+                                <div class="file-item d-flex justify-content-between align-items-center mb-1">
+                                    <span>{{ .FileName }}</span>
+                                    <button class="btn btn-sm btn-danger delete-part-file" data-id="{{ .ID }}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                {{ else }}
+                                <div class="text-muted">No files added yet</div>
+                                {{ end }}
+                            </div>
+                            <div class="input-group mb-3">
+                                <input type="file" class="form-control" id="partFileUpload" multiple>
+                                <button class="btn btn-primary" id="addPartFilesBtn" type="button">
+                                    <span class="upload-text">Add Files</span>
+                                    <span class="spinner-border spinner-border-sm d-none"></span>
+                                </button>
+                            </div>
+                            <div class="form-text">
+                                These files will be available for all test cases in this part
+                            </div>
+                        </div>
+
+                        <!-- Add this error display -->
+                        <div id="fileUploadError" class="alert alert-danger d-none mt-2"></div>
+                    </div>
+                </div>
+                
                 <div class="d-flex justify-content-end mb-2">
                     <button type="button" class="btn btn-sm btn-primary" id="addTestCaseBtn">
                         <i class="bi bi-plus-circle me-1"></i> Add Test Case
@@ -127,23 +163,6 @@
                     <label class="form-label">Expected Output</label>
                     <textarea class="form-control test-case-output" rows="2"></textarea>
                 </div>
-                <div class="file-section mt-3">
-                    <h6>Files</h6>
-                    <div class="file-list mb-2">
-                        {{ range .Files }}
-                        <div class="file-item d-flex justify-content-between align-items-center mb-1">
-                            <span>{{ .FileName }}</span>
-                            <button class="btn btn-sm btn-danger delete-file" data-id="{{ .ID }}">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                        {{ end }}
-                    </div>
-                    <div class="input-group">
-                        <input type="file" class="form-control file-upload" multiple>
-                        <button class="btn btn-primary add-file">Add Files</button>
-                    </div>
-                </div>
                 <div class="form-check form-switch">
                     <input class="form-check-input test-case-visible" type="checkbox" checked>
                     <label class="form-check-label">Visible to students</label>
@@ -156,6 +175,7 @@
     
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         const courseId = "{{ .Course.ID }}";
         const partId = "{{ .Part.ID }}";
         const container = document.getElementById('testCasesContainer');
@@ -257,9 +277,6 @@
                 order: parseInt(document.getElementById('partOrder').value),
                 testCases: []
             };
-
-            // Track test cases with pending files
-            const testCasesWithFiles = [];
             
             // Only collect test cases for coding parts
             if (partData.type === 'coding') {
@@ -278,17 +295,6 @@
                         };
                         
                         partData.testCases.push(testCaseData);
-                        
-                        // Track pending files
-                        if (testCase.dataset.tempId) {
-                            const pendingFiles = pendingFilesMap.get(testCase.dataset.tempId) || [];
-                            if (pendingFiles.length > 0) {
-                                testCasesWithFiles.push({
-                                    index: index,
-                                    files: pendingFiles
-                                });
-                            }
-                        }
                     }
                 });
             }
@@ -312,7 +318,10 @@
                 // First: Save part and test cases (without files)
                 const response = await fetch(`/api/v1/parts/${partId}`, {
                     method: 'PUT',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
                     credentials: 'include',
                     body: JSON.stringify(partData)
                 });
@@ -320,25 +329,6 @@
                 if (!response.ok) {
                     const errorData = await response.json();
                     throw new Error(errorData.message || 'Failed to update part');
-                }
-
-                const updatedPart = await response.json();
-                
-                // Second: Upload files for test cases that need them
-                for (const {index, files} of testCasesWithFiles) {
-                    const testCase = updatedPart.testCases[index];
-                    if (testCase && testCase.id) {
-                        const formData = new FormData();
-                        for (const file of files) {
-                            formData.append('files', file);
-                        }
-                        
-                        await fetch(`/api/v1/test-cases/${testCase.id}/files`, {
-                            method: 'POST',
-                            body: formData,
-                            credentials: 'include'
-                        });
-                    }
                 }
                 
                 // Redirect after all operations complete
@@ -359,88 +349,98 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Handle file uploads for test cases
-        document.querySelectorAll('.add-file').forEach(btn => {
-            btn.addEventListener('click', async (e) => {
-                const testCaseItem = e.target.closest('.test-case-item');
-                const fileInput = testCaseItem.querySelector('.file-upload');
+        document.getElementById('addPartFilesBtn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('partFileUpload');
+            const btn = document.getElementById('addPartFilesBtn');
+            const errorDisplay = document.getElementById('fileUploadError');
+            
+            if (fileInput.files.length === 0) {
+                showFileError("Please select files first");
+                return;
+            }
+
+            // Prepare UI
+            errorDisplay.classList.add('d-none');
+            btn.disabled = true;
+            btn.querySelector('.upload-text').classList.add('d-none');
+            btn.querySelector('.spinner-border').classList.remove('d-none');
+
+            
+            const formData = new FormData();
+            for (const file of fileInput.files) {
+                formData.append('files', file);
+            }
+
+            try {
+                const response = await fetch(`/api/v1/parts/${partId}/files`, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include',
+                    headers: {
+                        'X-CSRF-Token': csrfToken,
+                    }
+                });
                 
-                // For existing test cases: upload immediately
-                if (testCaseItem.dataset.id) {
-                    const formData = new FormData();
-                    for (const file of fileInput.files) {
-                        formData.append('files', file);
-                    }
-                    
-                    try {
-                        const response = await fetch(`/api/v1/test-cases/${testCaseItem.dataset.id}/files`, {
-                            method: 'POST',
-                            body: formData,
-                            credentials: 'include'
-                        });
-                        
-                        if (!response.ok) {
-                            const error = await response.json();
-                            throw new Error(error.message);
-                        }
-                        
-                        // Update UI
-                        const result = await response.json();
-                        result.files.forEach(file => {
-                            const fileItem = document.createElement('div');
-                            fileItem.className = 'file-item d-flex justify-content-between align-items-center mb-1';
-                            fileItem.innerHTML = `
-                                <span>${file.fileName}</span>
-                                <button class="btn btn-sm btn-danger delete-file" data-id="${file.id}">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            `;
-                            testCaseItem.querySelector('.file-list').appendChild(fileItem);
-                        });
-                    } catch (error) {
-                        alert(`Failed to add files: ${error.message}`);
-                    }
-                } 
-                // For new test cases: store files for later upload
-                else if (testCaseItem.dataset.tempId) {
-                    const files = Array.from(fileInput.files);
-                    if (files.length > 0) {
-                        // Store files for later
-                        pendingFilesMap.set(testCaseItem.dataset.tempId, files);
-                        
-                        // Update UI to show pending files
-                        const fileList = testCaseItem.querySelector('.file-list');
-                        fileList.innerHTML = '';
-                        
-                        files.forEach(file => {
-                            const fileItem = document.createElement('div');
-                            fileItem.className = 'file-item d-flex justify-content-between align-items-center mb-1';
-                            fileItem.innerHTML = `
-                                <span>${file.name} (pending upload)</span>
-                            `;
-                            fileList.appendChild(fileItem);
-                        });
-                    }
-                } 
-                // Fallback for test cases without ID
-                else {
-                    alert("Please save the test case first before adding files");
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to upload files');
                 }
-            });
+                
+                // Update UI with new files
+                const result = await response.json();
+                if (result.files && result.files.length > 0) {
+                    const filesList = document.getElementById('partFilesList');
+                    
+                    // Remove "no files" message if present
+                    const noFilesMsg = filesList.querySelector('.text-muted');
+                    if (noFilesMsg) noFilesMsg.remove();
+                    
+                    result.files.forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'file-item d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded';
+                        fileItem.innerHTML = `
+                            <span class="text-truncate" style="max-width: 70%">${file.fileName}</span>
+                            <button class="btn btn-sm btn-danger delete-part-file" data-id="${file.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        `;
+                        filesList.appendChild(fileItem);
+                    });
+                }
+                
+                // Clear input
+                fileInput.value = '';
+            } catch (error) {
+                showFileError(error.message);
+            } finally {
+                // Reset UI
+                btn.disabled = false;
+                btn.querySelector('.upload-text').classList.remove('d-none');
+                btn.querySelector('.spinner-border').classList.add('d-none');
+            }
         });
 
-        // Handle file deletion
-        container.addEventListener('click', (e) => {
-            if (e.target.classList.contains('delete-file') || 
-                e.target.closest('.delete-file')) {
+        function showFileError(message) {
+            const errorDisplay = document.getElementById('fileUploadError');
+            errorDisplay.textContent = message;
+            errorDisplay.classList.remove('d-none');
+        }
+
+        // Handle part file deletion
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-part-file') || 
+                e.target.closest('.delete-part-file')) {
                 
-                const deleteBtn = e.target.closest('.delete-file');
+                const deleteBtn = e.target.closest('.delete-part-file');
                 const fileId = deleteBtn.dataset.id;
                 const fileItem = e.target.closest('.file-item');
                 
-                fetch(`/api/v1/test-case-files/${fileId}`, {
+                fetch(`/api/v1/part-files/${fileId}`, {
                     method: 'DELETE',
-                    credentials: 'include'
+                    credentials: 'include',
+                    headers: {
+                        'X-CSRF-Token': csrfToken,
+                    }
                 })
                 .then(response => {
                     if (response.ok) fileItem.remove();
@@ -450,23 +450,6 @@
                     console.error('Error deleting file:', error);
                     alert('Failed to delete file: ' + error.message);
                 });
-            }
-        });
-
-        // Update UI when files are selected
-        container.addEventListener('change', (e) => {
-            if (e.target.classList.contains('file-upload')) {
-                const fileInput = e.target;
-                const testCaseItem = fileInput.closest('.test-case-item');
-                const fileCount = fileInput.files.length;
-                
-                // Update button text
-                const addButton = testCaseItem.querySelector('.add-file');
-                if (fileCount > 0) {
-                    addButton.textContent = `Add ${fileCount} File(s)`;
-                } else {
-                    addButton.textContent = 'Add Files';
-                }
             }
         });
     });

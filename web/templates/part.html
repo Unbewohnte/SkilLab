@@ -249,6 +249,8 @@
             const partId = "{{ .Part.ID }}";
             const isCreator = {{ .IsCreator }} == true;
             const isAuthenticated = {{ .IsAuthenticated }} == true;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
             
             // Initialize code editor
             const codeEditor = document.getElementById('codeEditor');
@@ -273,7 +275,7 @@
                         try {
                             const response = await fetch(`/api/v1/parts/${partId}/submit`, {
                                 method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
+                                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
                                 credentials: 'include',
                                 body: JSON.stringify({
                                     code: code,
@@ -409,7 +411,8 @@
                         try {
                             const response = await fetch(`/api/v1/parts/${partId}`, {
                                 method: 'DELETE',
-                                credentials: 'include'
+                                credentials: 'include',
+                                headers: {'X-CSRF-Token': csrfToken}
                             });
                             
                             if (response.ok) {

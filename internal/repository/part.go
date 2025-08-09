@@ -14,6 +14,7 @@ type PartRepository interface {
 	UpdateCourseParts(ctx context.Context, courseID uuid.UUID, parts []domain.PartDTO) error
 	GetByID(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
 	GetWithTestCases(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
+	GetWithTestCasesAndFiles(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
 	Delete(ctx context.Context, partID uuid.UUID) error
 	GetCompletionStats(ctx context.Context, partID uuid.UUID) (*domain.CompletionStats, error)
 	GetRecentCompletions(ctx context.Context, partID uuid.UUID, limit int) ([]domain.Completion, error)
@@ -23,9 +24,9 @@ type PartRepository interface {
 	GetSubmissions(ctx context.Context, partID uuid.UUID, limit int) ([]domain.Submission, error)
 	GetUserSubmissions(ctx context.Context, userID, partID uuid.UUID, limit int) ([]domain.Submission, error)
 	DeleteAllTestCases(ctx context.Context, partID uuid.UUID) error
-	AddTestCaseFiles(ctx context.Context, testCaseFiles []domain.TestCaseFile) error
-	DeleteTestCaseFile(ctx context.Context, fileID uuid.UUID) error
-	GetWithTestCasesAndFiles(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
+	AddPartFiles(ctx context.Context, partID uuid.UUID, files []domain.PartFile) error
+	DeletePartFile(ctx context.Context, fileID uuid.UUID) error
+	GetWithFiles(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
 }
 
 type partRepository struct {
@@ -344,57 +345,49 @@ func (r *partRepository) updateTestCases(ctx context.Context, partID uuid.UUID, 
 
 		// Update or create test cases
 		for _, tc := range testCases {
-			if tc.ID != uuid.Nil {
-				if err := tx.Where("test_case_id = ?", tc.ID).
-					Delete(&domain.TestCaseFile{}).Error; err != nil {
-					return err
-				}
-			} else {
-				// Create new test case
-				newTestCase := domain.TestCase{
-					ID:             uuid.New(),
-					PartID:         partID,
-					Input:          tc.Input,
-					ExpectedOutput: tc.ExpectedOutput,
-					Visible:        tc.Visible,
-				}
-				log.Printf("AFTER: %+v", newTestCase)
-				if err := tx.Create(&newTestCase).Error; err != nil {
-					log.Printf("ERRRRR: %s", err)
-					return err
-				}
-				// Set the new ID for frontend reference
-				tc.ID = newTestCase.ID
+			// Create new test case
+			newTestCase := domain.TestCase{
+				ID:             uuid.New(),
+				PartID:         partID,
+				Input:          tc.Input,
+				ExpectedOutput: tc.ExpectedOutput,
+				Visible:        tc.Visible,
 			}
+			log.Printf("AFTER: %+v", newTestCase)
+			if err := tx.Create(&newTestCase).Error; err != nil {
+				log.Printf("ERRRRR: %s", err)
+				return err
+			}
+			// Set the new ID for frontend reference
+			tc.ID = newTestCase.ID
 		}
 		return nil
 	})
 }
 
-func (r *partRepository) AddTestCaseFiles(
+func (r *partRepository) AddPartFiles(
 	ctx context.Context,
-	testCaseFiles []domain.TestCaseFile,
+	partID uuid.UUID,
+	files []domain.PartFile,
 ) error {
-	if len(testCaseFiles) == 0 {
+	if len(files) == 0 {
 		return nil
 	}
 
-	// Generate IDs for new files
-	for i := range testCaseFiles {
-		if testCaseFiles[i].ID == uuid.Nil {
-			testCaseFiles[i].ID = uuid.New()
-		}
+	// Create new UUIDs for each file
+	for i := range files {
+		files[i].ID = uuid.New()
 	}
 
-	return r.db.WithContext(ctx).Create(&testCaseFiles).Error
+	return r.db.WithContext(ctx).Create(&files).Error
 }
 
-func (r *partRepository) DeleteTestCaseFile(
+func (r *partRepository) DeletePartFile(
 	ctx context.Context,
 	fileID uuid.UUID,
 ) error {
 	return r.db.WithContext(ctx).
-		Delete(&domain.TestCaseFile{}, "id = ?", fileID).Error
+		Delete(&domain.PartFile{}, "id = ?", fileID).Error
 }
 
 func (r *partRepository) GetWithTestCasesAndFiles(
@@ -404,7 +397,18 @@ func (r *partRepository) GetWithTestCasesAndFiles(
 	var part domain.Part
 	err := r.db.WithContext(ctx).
 		Preload("TestCases").
-		Preload("TestCases.Files").
+		Preload("Files").
+		First(&part, "id = ?", partID).Error
+	if err != nil {
+		return nil, err
+	}
+	return &part, nil
+}
+
+func (r *partRepository) GetWithFiles(ctx context.Context, partID uuid.UUID) (*domain.Part, error) {
+	var part domain.Part
+	err := r.db.WithContext(ctx).
+		Preload("Files").
 		First(&part, "id = ?", partID).Error
 	if err != nil {
 		return nil, err

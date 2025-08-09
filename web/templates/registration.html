@@ -61,12 +61,14 @@ async function register() {
     const errorMessage = document.getElementById('error_message');
     errorMessage.textContent = '';
     
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
     // Get form elements
     const email = document.getElementById('input-email').value.trim();
     const password = document.getElementById('input-password').value;
     const passwordConfirm = document.getElementById('input-password-confirmation').value;
     const submitBtn = document.getElementById('submitBtn');
-    
+
     // Basic validation
     if (!email || !password || !passwordConfirm) {
         errorMessage.textContent = 'All fields are required';
@@ -97,6 +99,7 @@ async function register() {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
             body: JSON.stringify(postData)
         });

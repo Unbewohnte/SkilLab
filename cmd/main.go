@@ -73,7 +73,7 @@ func main() {
 		&domain.TestResult{},
 		&domain.Tag{},
 		&domain.CourseFile{},
-		&domain.TestCaseFile{},
+		&domain.PartFile{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {

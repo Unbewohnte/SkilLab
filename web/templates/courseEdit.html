@@ -313,6 +313,8 @@
 <script>
 const courseId = "{{ .Course.ID }}";
 let partCounter = {{ len .Course.Parts }} + 1;
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
 
 
 // Handle part type changes
@@ -519,7 +521,7 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
     try {
         const response = await fetch(`/api/v1/courses/${courseId}`, {
             method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
             credentials: 'include',
             body: JSON.stringify(courseData)
         });
@@ -620,7 +622,7 @@ async function handleEditFileSubmit(e) {
     try {
         const response = await fetch(`/api/v1/courses/${courseId}/files/${fileId}`, {
             method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
             credentials: 'include',
             body: JSON.stringify(updates)
         });
@@ -683,7 +685,7 @@ document.getElementById('editFileForm').addEventListener('submit', async (e) => 
     try {
         const response = await fetch(`/api/v1/courses/${courseId}/files/${fileId}`, {
             method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
             credentials: 'include',
             body: JSON.stringify(updates)
         });
@@ -752,7 +754,10 @@ async function deleteFile(fileId) {
     try {
         const response = await fetch(`/api/v1/courses/${courseId}/files/${fileId}`, {
             method: 'DELETE',
-            credentials: 'include'
+            credentials: 'include',
+            headers: {
+                'X-CSRF-Token': csrfToken
+            }
         });
         
         if (!response.ok) {
@@ -788,7 +793,8 @@ document.addEventListener('submit', async (e) => {
             const response = await fetch(`/api/v1/courses/${courseId}/files`, {
                 method: 'POST',
                 body: formData,
-                credentials: 'include'
+                credentials: 'include',
+                headers: {'X-CSRF-Token': csrfToken}
             });
 
             if (!response.ok) throw new Error('Upload failed');

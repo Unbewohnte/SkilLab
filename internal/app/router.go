@@ -13,6 +13,7 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -58,8 +59,8 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 	// CORS configuration
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"http://localhost:8080"}, // Update with your frontend origin
-		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE"},
-		AllowHeaders:     []string{"Origin", "Content-Type"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "X-CSRF-Token"},
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		MaxAge:           12 * time.Hour,
@@ -104,20 +105,32 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		services.CourseService,
 		services.PartService,
 	)
+	csrfMiddleware := middleware.CSRFMiddleware(tokenManager)
 
 	// Common context handler for auth state
 	authContext := func(c *gin.Context) {
 		isAuthenticated := false
 		var user *domain.User = nil
+		var csrfToken string = ""
 
 		// Try to get user from token
 		user = authMiddleware.GetUserFromToken(c)
 		if user != nil {
 			isAuthenticated = true
+			// Generate CSRF token for authenticated users
+			if token, err := tokenManager.GenerateCSRFToken(user.ID); err == nil {
+				csrfToken = token
+			}
+		} else {
+			// Generate guest CSRF token for anonymous users
+			if token, err := tokenManager.GenerateCSRFToken(uuid.Nil); err == nil {
+				csrfToken = token
+			}
 		}
 
 		c.Set("isAuthenticated", isAuthenticated)
-		c.Set("user", user) // Set as *domain.User or nil
+		c.Set("user", user)
+		c.Set("CSRFToken", csrfToken) // Always set CSRF token
 		c.Next()
 	}
 
@@ -131,7 +144,7 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 
 	// Protected API routes
 	authAPI := router.Group("/api/v1")
-	authAPI.Use(authMiddleware.JWTAuthorization())
+	authAPI.Use(authMiddleware.JWTAuthorization(), csrfMiddleware)
 	{
 		authAPI.GET("/current-user", handlers.authHandler.GetCurrentUser)
 
@@ -151,13 +164,13 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authAPI.PUT("/courses/:courseId/files/:fileId", handlers.courseHandler.UpdateFile)
 		authAPI.DELETE("/courses/:courseId/files/:fileId", handlers.courseHandler.DeleteFile)
 
-		authAPI.POST("/test-cases/:testCaseId/files",
+		authAPI.POST("/parts/:partId/files",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
-			handlers.courseHandler.AddTestCaseFiles)
+			handlers.courseHandler.AddPartFiles)
 
-		authAPI.DELETE("/test-case-files/:fileId",
+		authAPI.DELETE("/part-files/:fileId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
-			handlers.courseHandler.DeleteTestCaseFile)
+			handlers.courseHandler.DeletePartFile)
 
 		authAPI.PUT("/parts/:partId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),

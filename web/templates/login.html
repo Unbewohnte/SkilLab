@@ -45,7 +45,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     const form = e.target;
     const submitBtn = form.querySelector('button[type="submit"]');
     const errorMessage = document.getElementById('error_message');
-    
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
     submitBtn.disabled = true;
     errorMessage.textContent = '';
     
@@ -58,7 +59,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
                 password: formData.get('password')
             }),
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
             credentials: 'include'
         });

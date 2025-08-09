@@ -296,6 +296,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const isOwnProfile = {{ .IsOwnProfile }};
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
             
             if (isOwnProfile) {
                 // Edit Profile
@@ -307,7 +308,8 @@
                         const response = await fetch('/api/v1/users/me', {
                             method: 'PUT',
                             headers: {
-                                'Content-Type': 'application/json'
+                                'Content-Type': 'application/json',
+                                'X-CSRF-Token': csrfToken
                             },
                             body: JSON.stringify({
                                 email: email,
@@ -341,7 +343,8 @@
                         const response = await fetch('/api/v1/users/me/password', {
                             method: 'PUT',
                             headers: {
-                                'Content-Type': 'application/json'
+                                'Content-Type': 'application/json',
+                                'X-CSRF-Token': csrfToken
                             },
                             body: JSON.stringify({
                                 currentPassword: currentPassword,
@@ -371,7 +374,8 @@
                         const response = await fetch('/api/v1/users/me/email', {
                             method: 'PUT',
                             headers: {
-                                'Content-Type': 'application/json'
+                                'Content-Type': 'application/json',
+                                'X-CSRF-Token': csrfToken
                             },
                             body: JSON.stringify({
                                 newEmail: newEmail,
@@ -401,7 +405,8 @@
                         const response = await fetch('/api/v1/users/me', {
                             method: 'DELETE',
                             headers: {
-                                'Content-Type': 'application/json'
+                                'Content-Type': 'application/json',
+                                'X-CSRF-Token': csrfToken
                             },
                             body: JSON.stringify({
                                 password: password

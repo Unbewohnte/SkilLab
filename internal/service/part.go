@@ -66,20 +66,18 @@ func (s *PartService) SubmitSolution(
 	userID, partID uuid.UUID,
 	code, lang string,
 ) (*domain.GradeResult, error) {
-	part, err := s.repo.GetWithTestCases(ctx, partID)
+	part, err := s.repo.GetWithTestCasesAndFiles(ctx, partID)
 	if err != nil {
 		return nil, err
 	}
 
-	// Convert test case files to ExecutionFile format
+	// Process part files only
 	var files []sandbox.ExecutionFile
-	for _, tc := range part.TestCases {
-		for _, f := range tc.Files {
-			files = append(files, sandbox.ExecutionFile{
-				Name:    f.FileName,
-				Content: f.Content,
-			})
-		}
+	for _, f := range part.Files {
+		files = append(files, sandbox.ExecutionFile{
+			Name:    f.FileName,
+			Content: f.Content,
+		})
 	}
 
 	// Grade the solution
@@ -185,23 +183,31 @@ func (s *PartService) GetPartsCompletionStatus(
 	return statusMap, nil
 }
 
-func (s *PartService) AddTestCaseFiles(
-	ctx context.Context,
-	testCaseFiles []domain.TestCaseFile,
-) error {
-	return s.repo.AddTestCaseFiles(ctx, testCaseFiles)
-}
-
-func (s *PartService) DeleteTestCaseFile(
-	ctx context.Context,
-	fileID uuid.UUID,
-) error {
-	return s.repo.DeleteTestCaseFile(ctx, fileID)
-}
-
 func (s *PartService) GetWithTestCasesAndFiles(
 	ctx context.Context,
 	partID uuid.UUID,
 ) (*domain.Part, error) {
 	return s.repo.GetWithTestCasesAndFiles(ctx, partID)
+}
+
+func (s *PartService) AddPartFiles(
+	ctx context.Context,
+	partID uuid.UUID,
+	files []domain.PartFile,
+) error {
+	return s.repo.AddPartFiles(ctx, partID, files)
+}
+
+func (s *PartService) DeletePartFile(
+	ctx context.Context,
+	fileID uuid.UUID,
+) error {
+	return s.repo.DeletePartFile(ctx, fileID)
+}
+
+func (s *PartService) GetPartWithFiles(
+	ctx context.Context,
+	partID uuid.UUID,
+) (*domain.Part, error) {
+	return s.repo.GetWithFiles(ctx, partID)
 }
