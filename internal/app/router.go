@@ -193,6 +193,8 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authAPI.PUT("/users/me/email", handlers.authHandler.UpdateEmail)
 		authAPI.PUT("/users/me/password", handlers.authHandler.ChangePassword)
 		authAPI.DELETE("/users/me", handlers.authHandler.DeleteAccount)
+
+		authAPI.GET("/parts/:partId/files/:fileId/download", handlers.courseHandler.DownloadPartFile)
 	}
 
 	// Public page routes

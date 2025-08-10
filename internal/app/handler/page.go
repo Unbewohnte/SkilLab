@@ -302,7 +302,7 @@ func (h *PageHandler) Part(c *gin.Context) {
 	// Get part with test cases and completion status
 	var part *domain.Part
 	if currentUser != nil {
-		part, _ = h.partService.GetPartWithTestCasesAndStatus(
+		part, _ = h.partService.GetFull(
 			c.Request.Context(),
 			partID,
 			currentUser.ID,
@@ -323,7 +323,7 @@ func (h *PageHandler) Part(c *gin.Context) {
 			}
 		}
 	} else {
-		part, _ = h.partService.GetPartWithTestCases(c.Request.Context(), partID)
+		part, _ = h.partService.GetFull(c.Request.Context(), partID, uuid.Nil)
 	}
 
 	part.Content, err = utils.RenderMarkdown(part.Content)
@@ -381,7 +381,7 @@ func (h *PageHandler) PartEdit(c *gin.Context) {
 	}
 
 	// Get part with test cases
-	part, err := h.partService.GetPartWithTestCases(c.Request.Context(), partID)
+	part, err := h.partService.GetFull(c.Request.Context(), partID, c.MustGet("user").(*domain.User).ID)
 	if err != nil {
 		h.NotFound(c)
 		return

@@ -211,3 +211,34 @@ func (s *PartService) GetPartWithFiles(
 ) (*domain.Part, error) {
 	return s.repo.GetWithFiles(ctx, partID)
 }
+
+func (s *PartService) GetFull(
+	ctx context.Context,
+	partID uuid.UUID,
+	userID uuid.UUID,
+) (*domain.Part, error) {
+	part, err := s.repo.GetWithTestCasesAndFiles(ctx, partID)
+	if err != nil {
+		return nil, err
+	}
+
+	if userID != uuid.Nil {
+		completion, err := s.completionRepo.GetByUserAndPart(ctx, userID, partID)
+		if err == nil && completion != nil {
+			part.IsCompleted = true
+		}
+	}
+
+	return part, nil
+}
+
+func (s *PartService) DownloadPartFile(
+	ctx context.Context,
+	fileID uuid.UUID,
+) ([]byte, *domain.PartFile, error) {
+	file, err := s.repo.GetPartFile(ctx, fileID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return file.Content, file, nil
+}

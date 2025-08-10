@@ -214,6 +214,31 @@
                 </div>
             </div>
             {{ end }}
+
+
+            {{ if eq .Part.Type "coding" }}
+            <!-- Part Files Card -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h2 class="h5 mb-0">Part Files</h2>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {{ range .Part.Files }}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ .FileName }}</span>
+                            <a href="/api/v1/parts/{{ $.Part.ID }}/files/{{ .ID }}/download" 
+                            class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-download"></i> Download
+                            </a>
+                        </li>
+                        {{ else }}
+                        <li class="list-group-item text-muted">No files available</li>
+                        {{ end }}
+                    </ul>
+                </div>
+            </div>
+            {{ end }}
             
             {{ if .IsCreator }}
             <!-- Recent Completions Card -->

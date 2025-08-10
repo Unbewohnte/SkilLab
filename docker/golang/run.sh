@@ -1,6 +1,18 @@
 #!/bin/bash
 set -e
 
+# TRUNCATION FIX
+MAX_LENGTH=10000
+truncate_string() {
+    local str="$1"
+    local len=${#str}
+    if [ $len -gt $MAX_LENGTH ]; then
+        printf "%s... (truncated)" "${str:0:$MAX_LENGTH}"
+    else
+        printf "%s" "$str"
+    fi
+}
+
 # Generate unique module name
 MODULE="user_code_$(date +%s)"
 
@@ -9,7 +21,6 @@ go mod init $MODULE
 
 # Build the code
 go build -o user_code code.go
-
 
 # Write test case files
 for file in "${FILES[@]}"; do
@@ -36,27 +47,31 @@ while read -r test; do
     # Get program output
     result=$(cat "$output_file")
     
-    # Parse timing data (using awk only)
+    # Parse timing data
     read time_sec mem_kb < "$time_file"
     time_ms=$(awk -v t="$time_sec" 'BEGIN {printf "%.0f", t * 1000}')
-    mem_kb=$(awk -v m="$mem_kb" 'BEGIN {printf "%d", m}')
+    
+    # TRUNCATE HUGE STRINGS HERE
+    input_safe=$(truncate_string "$input")
+    expected_safe=$(truncate_string "$expected")
+    actual_safe=$(truncate_string "$result")
     
     # Cleanup temporary files
     rm -f "$time_file" "$output_file"
     
-    # Determine test result
+    # Determine test result (using FULL strings for comparison)
     if [ "$result" = "$expected" ]; then
         passed=true
     else
         passed=false
     fi
 
-    # Create JSON result without using bc
+    # Create JSON result with TRUNCATED strings
     test_result=$(jq -n \
         --arg id "$id" \
-        --arg input "$input" \
-        --arg expected "$expected" \
-        --arg actual "$result" \
+        --arg input "$input_safe" \
+        --arg expected "$expected_safe" \
+        --arg actual "$actual_safe" \
         --argjson passed "$passed" \
         --argjson time_ms "$time_ms" \
         --argjson mem_kb "$mem_kb" \

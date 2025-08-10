@@ -27,6 +27,7 @@ type PartRepository interface {
 	AddPartFiles(ctx context.Context, partID uuid.UUID, files []domain.PartFile) error
 	DeletePartFile(ctx context.Context, fileID uuid.UUID) error
 	GetWithFiles(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
+	GetPartFile(ctx context.Context, fileID uuid.UUID) (*domain.PartFile, error)
 }
 
 type partRepository struct {
@@ -414,4 +415,17 @@ func (r *partRepository) GetWithFiles(ctx context.Context, partID uuid.UUID) (*d
 		return nil, err
 	}
 	return &part, nil
+}
+
+func (r *partRepository) GetPartFile(
+	ctx context.Context,
+	fileID uuid.UUID,
+) (*domain.PartFile, error) {
+	var file domain.PartFile
+	err := r.db.WithContext(ctx).
+		First(&file, "id = ?", fileID).Error
+	if err != nil {
+		return nil, err
+	}
+	return &file, nil
 }

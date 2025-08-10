@@ -51,17 +51,23 @@ func (e *DockerExecutor) RunTests(
 	}
 	defer os.RemoveAll(tempDir)
 
-	// Prepare files
-	if err := prepareExecutionFiles(tempDir, code, lang, tests); err != nil {
-		return nil, err
-	}
-
-	// Write additional files
+	// Write part files FIRST
 	for _, file := range files {
 		filePath := filepath.Join(tempDir, file.Name)
+
+		// Create directory if needed
+		if err := os.MkdirAll(filepath.Dir(filePath), 0755); err != nil {
+			return nil, fmt.Errorf("failed to create directory for %s: %w", file.Name, err)
+		}
+
 		if err := os.WriteFile(filePath, file.Content, 0644); err != nil {
 			return nil, fmt.Errorf("failed to write file %s: %w", file.Name, err)
 		}
+	}
+
+	// Prepare execution files AFTER part files
+	if err := prepareExecutionFiles(tempDir, code, lang, tests); err != nil {
+		return nil, err
 	}
 
 	// Create container

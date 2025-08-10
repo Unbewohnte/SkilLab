@@ -418,3 +418,20 @@ func (h *CourseHandler) DeletePartFile(c *gin.Context) {
 	}
 	c.Status(http.StatusNoContent)
 }
+
+func (h *CourseHandler) DownloadPartFile(c *gin.Context) {
+	fileID, err := uuid.Parse(c.Param("fileId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid file ID"})
+		return
+	}
+
+	data, file, err := h.partService.DownloadPartFile(c.Request.Context(), fileID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "File not found"})
+		return
+	}
+
+	c.Header("Content-Disposition", "attachment; filename="+file.FileName)
+	c.Data(http.StatusOK, "application/octet-stream", data)
+}

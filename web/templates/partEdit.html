@@ -62,17 +62,23 @@
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
-                            <h5>Part Test Files</h5>
+                            <h5 class="card-title">Part Test Files</h5>
                             <div class="file-list mb-2" id="partFilesList">
                                 {{ range .Part.Files }}
-                                <div class="file-item d-flex justify-content-between align-items-center mb-1">
-                                    <span>{{ .FileName }}</span>
-                                    <button class="btn btn-sm btn-danger delete-part-file" data-id="{{ .ID }}">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                <div class="file-item d-flex justify-content-between align-items-center p-2 bg-light rounded mb-2">
+                                    <span class="text-truncate" style="max-width: 70%">{{ .FileName }}</span>
+                                    <div>
+                                        <a href="/api/v1/parts/{{ $.Part.ID }}/files/{{ .ID }}/download" 
+                                        class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-danger delete-part-file" data-id="{{ .ID }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
                                 </div>
                                 {{ else }}
-                                <div class="text-muted">No files added yet</div>
+                                <div class="text-muted p-2">No files added yet</div>
                                 {{ end }}
                             </div>
                             <div class="input-group mb-3">
