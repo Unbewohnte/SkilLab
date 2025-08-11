@@ -72,7 +72,7 @@
                                         class="btn btn-sm btn-outline-primary me-1">
                                             <i class="bi bi-download"></i>
                                         </a>
-                                        <button class="btn btn-sm btn-danger delete-part-file" data-id="{{ .ID }}">
+                                        <button type="button" class="btn btn-sm btn-danger delete-part-file" data-id="{{ .ID }}">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </div>
@@ -214,10 +214,6 @@
                 e.target.closest('.delete-test-case')) {
                 const item = e.target.closest('.test-case-item');
                 if (item) {
-                    // Clean up pending files
-                    if (item.dataset.tempId) {
-                        pendingFilesMap.delete(item.dataset.tempId);
-                    }
                     item.remove();
                 }
             }
@@ -256,17 +252,6 @@
                 addTestCaseBtn.style.display = isCoding ? 'block' : 'none';
             }
         }
-        
-        // Delete test case
-        container.addEventListener('click', (e) => {
-            if (e.target.closest('.delete-test-case')) {
-                const item = e.target.closest('.test-case-item');
-                if (item.dataset.tempId) {
-                    pendingFilesMap.delete(item.dataset.tempId);
-                }
-                item.remove();
-            }
-        });
 
         // Form submission
         document.getElementById('partForm').addEventListener('submit', async (e) => {
@@ -406,7 +391,7 @@
                         fileItem.className = 'file-item d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded';
                         fileItem.innerHTML = `
                             <span class="text-truncate" style="max-width: 70%">${file.fileName}</span>
-                            <button class="btn btn-sm btn-danger delete-part-file" data-id="${file.id}">
+                            <button type="button" class="btn btn-sm btn-danger delete-part-file" data-id="${file.id}">
                                 <i class="bi bi-trash"></i>
                             </button>
                         `;
@@ -441,7 +426,7 @@
                 const fileId = deleteBtn.dataset.id;
                 const fileItem = e.target.closest('.file-item');
                 
-                fetch(`/api/v1/part-files/${fileId}`, {
+                fetch(`/api/v1/parts/${partId}/files/${fileId}`, {
                     method: 'DELETE',
                     credentials: 'include',
                     headers: {

@@ -111,43 +111,6 @@ func getFlattenedPermissions(user *domain.User) []string {
 	return permissions
 }
 
-// func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.HandlerFunc {
-// 	return func(c *gin.Context) {
-// 		user, exists := c.Get("user")
-// 		if !exists {
-// 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-// 			return
-// 		}
-
-// 		// First check if user has the required permission
-// 		if hasPermission(user.(*domain.User), permission) {
-// 			c.Next()
-// 			return
-// 		}
-
-// 		// If not, check if user is the course owner
-// 		courseID, err := uuid.Parse(c.Param("courseId"))
-// 		if err != nil {
-// 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid course ID"})
-// 			return
-// 		}
-
-// 		// We need courseService here - let's fix that first
-// 		isOwner, err := m.CourseService.IsCourseCreator(c.Request.Context(), courseID, user.(*domain.User).ID)
-// 		if err != nil {
-// 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify ownership"})
-// 			return
-// 		}
-
-// 		if isOwner {
-// 			c.Next()
-// 			return
-// 		}
-
-// 		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Insufficient permissions"})
-// 	}
-// }
-
 func (m *AuthMiddleware) RequiresPermOrOwnerCourse(permission string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user, exists := c.Get("user")

@@ -168,10 +168,6 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.courseHandler.AddPartFiles)
 
-		authAPI.DELETE("/part-files/:fileId",
-			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
-			handlers.courseHandler.DeletePartFile)
-
 		authAPI.PUT("/parts/:partId",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.courseHandler.UpdatePart)
@@ -195,6 +191,11 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		authAPI.DELETE("/users/me", handlers.authHandler.DeleteAccount)
 
 		authAPI.GET("/parts/:partId/files/:fileId/download", handlers.courseHandler.DownloadPartFile)
+
+		authAPI.DELETE("/parts/:partId/files/:fileId",
+			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
+			handlers.courseHandler.DeletePartFile,
+		)
 	}
 
 	// Public page routes

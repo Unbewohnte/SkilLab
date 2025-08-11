@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type CourseHandler struct {
@@ -409,13 +411,31 @@ func (h *CourseHandler) AddPartFiles(c *gin.Context) {
 }
 
 func (h *CourseHandler) DeletePartFile(c *gin.Context) {
-	fileID, _ := uuid.Parse(c.Param("fileId"))
-	if err := h.partService.DeletePartFile(c.Request.Context(), fileID); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
-			Message: "Failed to delete file",
+	fileID, err := uuid.Parse(c.Param("fileId"))
+	if err != nil {
+		log.Printf("DeletePartFile: Failed to parse UUID: %s", err)
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{
+			Message: "Invalid file ID format",
 		})
 		return
 	}
+
+	if err := h.partService.DeletePartFile(c.Request.Context(), fileID); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("DeletePartFile: Not deleting nonexistent file.")
+			c.JSON(http.StatusNotFound, domain.ErrorResponse{
+				Message: "File not found",
+			})
+		} else {
+			log.Printf("DeletePartFile: Failed to delete file %s", fileID)
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{
+				Message: "Failed to delete file",
+			})
+		}
+		return
+	}
+
+	log.Printf("DeletePartFile: Successfully deleted %s", fileID)
 	c.Status(http.StatusNoContent)
 }
 
