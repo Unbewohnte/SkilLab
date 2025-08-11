@@ -1,260 +1,355 @@
 {{ define "courseCreation" }}
-
 {{ template "header" . }}
-
 <body class="w-100 h-100">
     {{ template "navbar" . }}
-
-    <main class="container mt-5">
+    <main class="container my-5">
         <div class="row justify-content-center">
-            <div class="col-md-10">
-                <h1 class="mb-4">Create New Course</h1>
+            <div class="col-xl-8 col-lg-10">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-journal-plus text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                    <div>
+                        <h1 class="display-5 fw-bold mb-0">Create New Course</h1>
+                        <p class="text-muted mb-0">Build your course from scratch - add content, parts, and test cases</p>
+                    </div>
+                </div>
                 
                 <form id="courseForm" onsubmit="event.preventDefault(); createCourse();">
                     <!-- Course Information -->
-                    <div class="card mb-4">
-                        <div class="card-header bg-primary text-white">
-                            <h2 class="h5 mb-0">Course Information</h2>
-                        </div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label for="courseName" class="form-label">Course Name</label>
-                                <input type="text" class="form-control" id="courseName" name="name" required minlength="3">
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="courseSummary" class="form-label">Course Summary</label>
-                                <textarea class="form-control" id="courseSummary" name="summary" rows="3" required minlength="10"></textarea>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="thumbnailUrl" class="form-label">Thumbnail URL</label>
-                                <input type="url" class="form-control" id="thumbnailUrl" name="thumbnail" placeholder="https://example.com/thumbnail.jpg">
-                                <div class="form-text">Optional - provide a direct image URL</div>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="isPublic" name="public">
-                                    <label class="form-check-label" for="isPublic">Make this course public</label>
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                                    <i class="bi bi-info-circle text-primary" style="font-size: 1.5rem;"></i>
                                 </div>
+                                <h2 class="h3 fw-bold mb-0">Course Information</h2>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="courseName" class="form-label fw-medium mb-2">Course Name</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-end-0">
+                                                <i class="bi bi-journal-text text-primary"></i>
+                                            </span>
+                                            <input type="text" class="form-control border-start-0" id="courseName" name="name" required minlength="3">
+                                        </div>
+                                        <div class="form-text">Minimum 3 characters</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="thumbnailUrl" class="form-label fw-medium mb-2">Thumbnail URL</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-end-0">
+                                                <i class="bi bi-image text-primary"></i>
+                                            </span>
+                                            <input type="url" class="form-control border-start-0" id="thumbnailUrl" name="thumbnail" placeholder="https://example.com/thumbnail.jpg">
+                                        </div>
+                                        <div class="form-text">Optional - direct image URL</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="courseSummary" class="form-label fw-medium mb-2">Course Summary</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="bi bi-card-text text-primary"></i>
+                                    </span>
+                                    <textarea class="form-control border-start-0" id="courseSummary" name="summary" rows="3" required minlength="10"></textarea>
+                                </div>
+                                <div class="form-text">Minimum 10 characters - describe what learners will gain</div>
+                            </div>
+                            
+                            <div class="form-check form-switch mb-4">
+                                <input class="form-check-input" type="checkbox" id="isPublic" name="public">
+                                <label class="form-check-label fw-medium" for="isPublic">Make this course public</label>
                                 <div class="form-text">Public courses are visible to all users</div>
                             </div>
                         </div>
                     </div>
                     
                     <!-- Course Parts -->
-                    <div class="card mb-4">
-                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                            <h2 class="h5 mb-0">Course Content</h2>
-                            <button type="button" class="btn btn-sm btn-light" onclick="addNewPart()">
-                                <i class="bi bi-plus-circle"></i> Add Part
-                            </button>
-                        </div>
-                        <div class="card-body" id="partsContainer">
-                            <!-- Parts will be added here dynamically -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                                    <i class="bi bi-journal-text text-primary" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <h2 class="h3 fw-bold mb-0">Course Content</h2>
+                                <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" onclick="addNewPart()">
+                                    <i class="bi bi-plus-circle"></i> Add Part
+                                </button>
+                            </div>
+                            
+                            <div id="partsContainer" class="mt-4">
+                                <!-- Parts will be added here dynamically -->
+                            </div>
+                            
+                            <div class="text-center py-5 border rounded-3 bg-light mt-4 d-none" id="emptyPartsMessage">
+                                <i class="bi bi-journal-text display-1 text-primary mb-4"></i>
+                                <h3 class="h4 fw-bold mb-3">No parts added yet</h3>
+                                <p class="text-muted mb-4">Start building your course by adding content parts</p>
+                                <button type="button" class="btn btn-primary btn-lg px-5 py-3 d-flex align-items-center gap-2" onclick="addNewPart()">
+                                    <i class="bi bi-plus-lg"></i> Add First Part
+                                </button>
+                            </div>
                         </div>
                     </div>
                     
                     <!-- Actions -->
-                    <div class="d-flex justify-content-between">
-                        <button type="button" class="btn btn-outline-secondary" onclick="window.location.href='/'">
-                            Cancel
-                        </button>
-                        <button type="submit" class="btn btn-primary" id="submitBtn">
-                            Create Course
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-4">
+                        <a href="/" class="btn btn-outline-secondary px-4 py-2 w-100 w-md-auto">
+                            <i class="bi bi-arrow-left me-2"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 w-100 w-md-auto d-flex align-items-center justify-content-center gap-2" id="submitBtn">
+                            <i class="bi bi-check-circle"></i> Create Course
                         </button>
                     </div>
                     
                     <!-- Error Message -->
-                    <div id="errorMessage" class="alert alert-danger mt-3 d-none"></div>
+                    <div id="errorMessage" class="alert alert-danger mt-4 d-none"></div>
                 </form>
             </div>
         </div>
     </main>
-
+    
     {{ template "footer" . }}
     
     <!-- Part Template (Hidden) -->
     <div id="partTemplate" class="d-none">
-        <div class="card mb-3 part-item">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="h6 mb-0">Part <span class="part-number"></span></h3>
-                <button type="button" class="btn btn-sm btn-danger" onclick="removePart(this)">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <label class="form-label">Part Title</label>
-                    <input type="text" class="form-control part-title" required minlength="3">
+        <div class="card border-0 shadow-sm mb-4 part-item">
+            <div class="card-body p-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4">
+                    <div class="d-flex align-items-center">
+                        <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle me-3" 
+                              style="width: 32px; height: 32px; font-weight: 500;">
+                            <span class="part-number"></span>
+                        </span>
+                        <h3 class="h4 fw-bold mb-0">Part <span class="part-number"></span></h3>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-2 mt-2 mt-md-0" onclick="removePart(this)">
+                        <i class="bi bi-trash"></i> Remove Part
+                    </button>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Content</label>
-                    <textarea class="form-control part-content" rows="4" required minlength="10"></textarea>
+                
+                <div class="row g-4">
+                    <div class="col-md-8">
+                        <div class="mb-4">
+                            <label class="form-label fw-medium mb-2">Part Title</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-type-h1 text-primary"></i>
+                                </span>
+                                <input type="text" class="form-control border-start-0 part-title" required minlength="3">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label fw-medium mb-2">Order</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-123 text-primary"></i>
+                                </span>
+                                <input type="number" class="form-control border-start-0 part-order" min="1" value="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-medium mb-2">Content</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-card-text text-primary"></i>
+                        </span>
+                        <textarea class="form-control border-start-0 part-content" rows="6" required minlength="10"></textarea>
+                    </div>
                     <div class="form-text">Use Markdown for formatting</div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Order</label>
-                    <input type="number" class="form-control part-order" min="1" value="1">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Part Type</label>
-                    <select class="form-select part-type">
+                
+                <div class="mb-4">
+                    <label class="form-label fw-medium mb-2">Part Type</label>
+                    <select class="form-select part-type" style="max-width: 350px;">
                         <option value="content">Content (Auto-complete when viewed)</option>
                         <option value="coding">Coding Problem (Requires solution)</option>
                     </select>
                 </div>
-
+                
                 <!-- Add test cases container (initially hidden) -->
-                <div class="test-cases-container mb-3 d-none">
-                    <label class="form-label">Test Cases</label>
-                    <div class="test-cases-list mb-2"></div>
-                    <button type="button" class="btn btn-sm btn-outline-primary add-test-case">
-                        <i class="bi bi-plus-circle"></i> Add Test Case
-                    </button>
+                <div class="test-cases-container mb-4 d-none">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3" style="width: 32px; height: 32px;">
+                            <i class="bi bi-clipboard2-check text-info"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-0">Test Cases</h4>
+                        <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-flex align-items-center gap-2 add-test-case">
+                            <i class="bi bi-plus-circle"></i> Add Test Case
+                        </button>
+                    </div>
+                    
+                    <div class="test-cases-list">
+                        <!-- Test cases will be added here -->
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+</body>
+</html>
+
+<script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    // Initialize part counter
+    let partCounter = 1;
     
-    <script>
-        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-
-        // Initialize part counter
-        let partCounter = 1;
+    // Add new part to the course
+    function addNewPart() {
+        const template = document.getElementById('partTemplate');
+        const clone = template.cloneNode(true);
+        clone.classList.remove('d-none');
+        clone.removeAttribute('id'); // Remove ID completely
         
-        // Add new part to the course
-        function addNewPart() {
-            const template = document.getElementById('partTemplate');
-            const clone = template.cloneNode(true);
-            clone.classList.remove('d-none');
-            clone.removeAttribute('id'); // Remove ID completely
-            
-            // Update part number
-            const partNumber = clone.querySelector('.part-number');
+        // Update part number
+        const partNumbers = clone.querySelectorAll('.part-number');
+        partNumbers.forEach(partNumber => {
             partNumber.textContent = partCounter;
-            
-            // Set order value
-            const orderInput = clone.querySelector('.part-order');
-            orderInput.value = partCounter;
-            
-            // Add to container
-            document.getElementById('partsContainer').appendChild(clone);
-            partCounter++;
+        });
+        
+        // Set order value
+        const orderInput = clone.querySelector('.part-order');
+        orderInput.value = partCounter;
+        
+        // Add to container
+        const partsContainer = document.getElementById('partsContainer');
+        partsContainer.appendChild(clone);
+        
+        // Check if we should hide the empty message
+        if (partCounter > 0) {
+            document.getElementById('emptyPartsMessage').classList.add('d-none');
         }
         
-        // Remove a part
-        function removePart(button) {
-            const partItem = button.closest('.part-item');
-            partItem.remove();
-            updatePartNumbers();
-        }
-        
-        // Update part numbers after removal
-        function updatePartNumbers() {
-            const parts = document.getElementById('partsContainer').querySelectorAll('.part-item');
-            parts.forEach((part, index) => {
-                part.querySelector('.part-number').textContent = index + 1;
-                part.querySelector('.part-order').value = index + 1;
+        partCounter++;
+    }
+    
+    // Remove a part
+    function removePart(button) {
+        const partItem = button.closest('.part-item');
+        partItem.remove();
+        updatePartNumbers();
+    }
+    
+    // Update part numbers after removal
+    function updatePartNumbers() {
+        const parts = document.getElementById('partsContainer').querySelectorAll('.part-item');
+        parts.forEach((part, index) => {
+            const partNumbers = part.querySelectorAll('.part-number');
+            partNumbers.forEach(partNumber => {
+                partNumber.textContent = index + 1;
             });
-            partCounter = parts.length + 1;
+            part.querySelector('.part-order').value = index + 1;
+        });
+        partCounter = parts.length + 1;
+        
+        // Show empty message if no parts
+        if (parts.length === 0) {
+            document.getElementById('emptyPartsMessage').classList.remove('d-none');
+        }
+    }
+    
+    // Create the course
+    async function createCourse() {
+        const form = document.getElementById('courseForm');
+        if (!form.checkValidity()) {
+            // Trigger HTML5 validation UI
+            form.reportValidity();
+            return;
         }
         
-        // Create the course
-        async function createCourse() {
-            const form = document.getElementById('courseForm');
-            if (!form.checkValidity()) {
-                // Trigger HTML5 validation UI
-                form.reportValidity();
+        const submitBtn = document.getElementById('submitBtn');
+        const errorMsg = document.getElementById('errorMessage');
+        errorMsg.classList.add('d-none');
+        
+        // Get course data
+        const courseData = {
+            title: document.getElementById('courseName').value.trim(),
+            summary: document.getElementById('courseSummary').value.trim(),
+            thumbnail: document.getElementById('thumbnailUrl').value.trim(),
+            public: document.getElementById('isPublic').checked,
+            parts: []
+        };
+        
+        // Validate course data
+        if (!courseData.title || courseData.title.length < 3) {
+            showError("Course name must be at least 3 characters");
+            return;
+        }
+        
+        if (!courseData.summary || courseData.summary.length < 10) {
+            showError("Course summary must be at least 10 characters");
+            return;
+        }
+        
+        // Get parts data
+        const parts = document.getElementById('partsContainer').querySelectorAll('.part-item');
+        if (parts.length === 0) {
+            showError("Please add at least one part to the course");
+            return;
+        }
+        
+        let hasError = false;
+        parts.forEach(part => {
+            if (hasError) return; // Skip if we already have an error
+            
+            const title = part.querySelector('.part-title').value.trim();
+            const content = part.querySelector('.part-content').value.trim();
+            const order = parseInt(part.querySelector('.part-order').value);
+            
+            if (!title || title.length < 3) {
+                showError("Part title must be at least 3 characters");
+                hasError = true;
                 return;
             }
-
-            const submitBtn = document.getElementById('submitBtn');
-            const errorMsg = document.getElementById('errorMessage');
-            errorMsg.classList.add('d-none');
             
-            // Get course data
-            const courseData = {
-                title: document.getElementById('courseName').value.trim(),
-                summary: document.getElementById('courseSummary').value.trim(),
-                thumbnail: document.getElementById('thumbnailUrl').value.trim(),
-                public: document.getElementById('isPublic').checked,
-                parts: []
-            };
-            
-            // Validate course data
-            if (!courseData.title || courseData.title.length < 3) {
-                showError("Course name must be at least 3 characters");
+            if (!content || content.length < 10) {
+                showError("Part content must be at least 10 characters");
+                hasError = true;
                 return;
             }
             
-            if (!courseData.summary || courseData.summary.length < 10) {
-                showError("Course summary must be at least 10 characters");
-                return;
-            }
-            
-            // Get parts data
-            const parts = document.getElementById('partsContainer').querySelectorAll('.part-item');
-            if (parts.length === 0) {
-                showError("Please add at least one part to the course");
-                return;
-            }
-            
-            let hasError = false;
-            parts.forEach(part => {
-                if (hasError) return; // Skip if we already have an error
-                
-                const titleInput = part.querySelector('.part-title');
-                const contentInput = part.querySelector('.part-content');
-                
-                // Add null checks
-                if (!titleInput || !contentInput) return;
-
-                const title = part.querySelector('.part-title').value.trim();
-                const content = part.querySelector('.part-content').value.trim();
-                const order = parseInt(part.querySelector('.part-order').value);
-                
-                if (!title || title.length < 3) {
-                    showError("Part title must be at least 3 characters");
-                    hasError = true;
-                    return;
-                }
-                
-                if (!content || content.length < 10) {
-                    showError("Part content must be at least 10 characters");
-                    hasError = true;
-                    return;
-                }
-                
-                courseData.parts.push({
-                    title: title,
-                    content: content,
-                    order: order,
-                    type: part.querySelector('.part-type').value,
-                    testCases: part.querySelector('.part-type').value === 'coding' ? 
-                        Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
-                            input: tc.querySelector('.test-case-input').value,
-                            expectedOutput: tc.querySelector('.test-case-output').value,
-                            visible: tc.querySelector('.test-case-visible').checked
-                        })) : []
-                });
+            courseData.parts.push({
+                title: title,
+                content: content,
+                order: order,
+                type: part.querySelector('.part-type').value,
+                testCases: part.querySelector('.part-type').value === 'coding' ? 
+                    Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
+                        input: tc.querySelector('.test-case-input').value,
+                        expectedOutput: tc.querySelector('.test-case-output').value,
+                        visible: tc.querySelector('.test-case-visible').checked
+                    })) : []
             });
-            
-            if (hasError) {
-                return;
-            }
-            
-          // Disable submit button
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Creating...';
-          
-            try {
+        });
+        
+        if (hasError) {
+            return;
+        }
+        
+        // Disable submit button
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Creating...';
+        
+        try {
             const response = await fetch('/api/v1/courses', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
-                credentials: 'include', // Crucial for sending cookies
+                credentials: 'include',
                 body: JSON.stringify(courseData)
             });
             
@@ -277,74 +372,26 @@
             
             const course = await response.json();
             window.location.href = `/courses/${course.ID}`;
-            
         } catch (error) {
             showError(error.message || 'An error occurred while creating the course');
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = 'Create Course';
+            submitBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Create Course';
         }
-      }
-        
-        // Helper function to show error message
-        function showError(message) {
-            const errorMsg = document.getElementById('errorMessage');
-            errorMsg.textContent = message;
-            errorMsg.classList.remove('d-none');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        
-        // Helper function to get cookie value
-        function getCookie(name) {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
-        }
-        
-        // Add initial part when page loads
-        document.addEventListener('DOMContentLoaded', () => {
-            addNewPart();
-        });
-    </script>
+    }
     
-    <style>
-        .part-item {
-            background-color: #f8f9fa;
-            border: 1px solid #dee2e6;
-        }
-        .card-header {
-            background-color: #e9ecef;
-        }
-        .form-label {
-            font-weight: 500;
-        }
-        .part-number {
-            font-weight: bold;
-            color: #0d6efd;
-        }
-        .card {
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        .test-case-item {
-            background-color: #f8f9fa;
-            border-left: 3px solid #0d6efd;
-        }
-        .part-type-description {
-            font-size: 0.85rem;
-            color: #6c757d;
-            margin-top: 0.25rem;
-        }
-        .test-cases-list {
-            max-height: 300px;
-            overflow-y: auto;
-        }
-        .test-case-item + .test-case-item {
-            margin-top: 0.5rem;
-        }
-    </style>
-</body>
-</html>
+    // Helper function to show error message
+    function showError(message) {
+        const errorMsg = document.getElementById('errorMessage');
+        errorMsg.textContent = message;
+        errorMsg.classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Add initial part when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        addNewPart();
+    });
+</script>
 
 {{ end }}

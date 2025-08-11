@@ -1,8 +1,104 @@
 {{ define "footer" }}
 
-<footer>
-    This is a footer
+<footer class="mt-auto">
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-md-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-white p-2 rounded-3 me-2" style="width: 40px; height: 40px;">
+                        <img width="32" height="32" src="/static/images/android-chrome-192x192.png" alt="Dela" class="object-fit-contain">
+                    </div>
+                    <span class="fs-5 fw-bold text-white">SkilLab</span>
+                </div>
+                <p class="text-white-50 mb-4">Empowering learners through accessible, high-quality education.</p>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-white-50 hover:text-white transition">
+                        <i class="bi bi-twitter" style="font-size: 1.2rem;"></i>
+                    </a>
+                    <a href="#" class="text-white-50 hover:text-white transition">
+                        <i class="bi bi-linkedin" style="font-size: 1.2rem;"></i>
+                    </a>
+                    <a href="#" class="text-white-50 hover:text-white transition">
+                        <i class="bi bi-github" style="font-size: 1.2rem;"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-2 col-6">
+                <h5 class="text-white mb-4 fw-bold">Platform</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="/" class="text-white-50 text-decoration-none hover:text-white">Home</a></li>
+                    <li class="mb-2"><a href="/courses" class="text-white-50 text-decoration-none hover:text-white">Courses</a></li>
+                    <li class="mb-2"><a href="/about" class="text-white-50 text-decoration-none hover:text-white">About</a></li>
+                    <li class="mb-2"><a href="/blog" class="text-white-50 text-decoration-none hover:text-white">Blog</a></li>
+                </ul>
+            </div>
+            
+            <div class="col-md-2 col-6">
+                <h5 class="text-white mb-4 fw-bold">Legal</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="/privacy" class="text-white-50 text-decoration-none hover:text-white">Privacy Policy</a></li>
+                    <li class="mb-2"><a href="/terms" class="text-white-50 text-decoration-none hover:text-white">Terms of Service</a></li>
+                    <li class="mb-2"><a href="/cookies" class="text-white-50 text-decoration-none hover:text-white">Cookies</a></li>
+                </ul>
+            </div>
+            
+            <div class="col-md-4">
+                <h5 class="text-white mb-4 fw-bold">Subscribe to our newsletter</h5>
+                <p class="text-white-50 mb-3">Get the latest courses and learning tips delivered to your inbox.</p>
+                <form class="d-flex">
+                    <input type="email" class="form-control rounded-start-pill" placeholder="Your email address" required>
+                    <button type="submit" class="btn btn-light rounded-end-pill px-4">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <hr class="my-4 border-white-10">
+        
+        <div class="py-4 d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <p class="mb-0 text-white-50">SkilLab Learning Platform</p>
+            <div class="d-flex gap-3 mt-3 mt-md-0">
+                <a href="#" class="text-white-50 hover:text-white">Accessibility</a>
+                <a href="#" class="text-white-50 hover:text-white">Security</a>
+                <a href="#" class="text-white-50 hover:text-white">Status</a>
+            </div>
+        </div>
+    </div>
 </footer>
 
+<script>
+    // Enhanced theme toggle with smooth transition
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        
+        // Update theme icon
+        const icon = document.getElementById('theme-svg');
+        if (icon) {
+            icon.src = newTheme === 'dark' 
+                ? '/static/images/moon-stars.svg' 
+                : '/static/images/brightness-high.svg';
+        }
+    }
+
+    // Initialize theme
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        
+        // Update icon on load
+        const icon = document.getElementById('theme-svg');
+        if (icon) {
+            icon.src = savedTheme === 'dark'
+                ? '/static/images/moon-stars.svg'
+                : '/static/images/brightness-high.svg';
+        }
+    });
+</script>
 
 {{ end }}

@@ -76,6 +76,20 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		"sub": func(a, b int) int {
 			return a - b
 		},
+		"min": func(a, b int) int {
+			if a < b {
+				return a
+			} else {
+				return b
+			}
+		},
+		"max": func(a, b int) int {
+			if a > b {
+				return a
+			} else {
+				return b
+			}
+		},
 		"seq": func(start, end int) []int {
 			size := end - start + 1
 			result := make([]int, size)

@@ -1,80 +1,93 @@
 {{ define "navbar" }}
-<header class="p-3 text-bg-primary">
+<header class="py-3 bg-primary text-white position-sticky top-0 z-2" style="box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
     <div class="container">
-      <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
-        <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 text-white text-decoration-none">
-          <a href="/" class="d-inline-flex link-body-emphasis text-decoration-none">
-            <img width="64" height="64" src="/static/images/android-chrome-192x192.png" alt="Dela">
-          </a>
-        </a>
+        <div class="d-flex flex-wrap align-items-center justify-content-between">
+            <a href="/" class="d-flex align-items-center text-white text-decoration-none">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-white p-2 rounded-3" style="width: 48px; height: 48px;">
+                        <img width="40" height="40" src="/static/images/android-chrome-192x192.png" alt="SkilLab" class="object-fit-contain">
+                    </div>
+                    <span class="fs-4 fw-bold" style="letter-spacing: -0.5px;">SkilLab</span>
+                </div>
+            </a>
 
-        <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
-          <li><a href="/" class="nav-link px-2 text-white">Main</a></li>
-          <li><a href="/about" class="nav-link px-2 text-white">About</a></li>
-          {{ if .IsAuthenticated }}
-          <li><a href="/course/create" class="nav-link px-2 text-white">Create course</a></li>
-          {{ end }}
-        </ul>
+            <ul class="nav col-12 col-lg-auto my-2 my-lg-0 justify-content-center">
+                <li class="nav-item"><a href="/" class="nav-link px-3 py-2">Main</a></li>
+                <li class="nav-item"><a href="/about" class="nav-link px-3 py-2">About</a></li>
+                {{ if .IsAuthenticated }}
+                <li class="nav-item"><a href="/course/create" class="nav-link px-3 py-2">Create course</a></li>
+                {{ end }}
+            </ul>
 
-        <div class="text-end p-3">
-          <button id="theme-switch-btn" class="btn btn-secondary" onclick="toggleTheme();">
-            <img id="theme-svg" src="/static/images/brightness-high.svg" alt="Change theme">
-          </button>
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center">
+                    <button id="theme-switch-btn" class="btn" onclick="toggleTheme();">
+                        <img id="theme-svg" src="/static/images/brightness-high.svg" alt="Change theme" width="22" height="22">
+                    </button>
+                </div>
+                
+                <div id="bar-auth">
+                    {{if .IsAuthenticated}}
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="/users/{{.User.ID}}" class="text-white text-decoration-none fw-medium d-flex align-items-center gap-2">
+                            <span>{{.User.Email}}</span>
+                        </a>
+                        <form id="logoutForm" action="/api/v1/logout" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2">
+                                <span id="logoutText">Logout</span>
+                                <span id="logoutSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            </button>
+                        </form>
+                    </div>
+                    {{else}}
+                    <div class="d-flex gap-2">
+                        <a href="/login" class="btn btn-outline-light btn-sm px-3">Login</a>
+                        <a href="/registration" class="btn btn-light btn-sm px-3 fw-medium">Sign up</a>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
         </div>
-          <div class="text-end" id="bar-auth">
-            {{if .IsAuthenticated}}
-              <a href="/users/{{.User.ID}}" class="text-white me-3">{{.User.Email}}</a>
-              <form id="logoutForm" action="/api/v1/logout" method="POST" class="d-inline">
-                <button type="submit" class="btn btn-outline-light">
-                  <span id="logoutText">Logout</span>
-                  <span id="logoutSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
-                </button>
-              </form>
-              <script>
-                document.getElementById('logoutForm').addEventListener('submit', async (e) => {
-                  e.preventDefault();
-                  const form = e.target;
-                  const button = form.querySelector('button[type="submit"]');
-                  const text = document.getElementById('logoutText');
-                  const spinner = document.getElementById('logoutSpinner');
-                  const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-
-                  // Show loading state
-                  text.textContent = 'Logging out...';
-                  spinner.classList.remove('d-none');
-                  button.disabled = true;
-                  
-                  try {
-                    const response = await fetch(form.action, {
-                      method: 'POST',
-                      credentials: 'include',
-                      headers: {'X-CSRF-Token': csrfToken}
-                    });
-                    
-                    if (response.ok) {
-                      const data = await response.json();
-                      window.location.href = data.redirect || '/';
-                    } else {
-                      alert('Logout failed. Please try again.');
-                    }
-                  } catch (error) {
-                    console.error('Logout error:', error);
-                    alert('Network error during logout');
-                  } finally {
-                    // Reset button state
-                    text.textContent = 'Logout';
-                    spinner.classList.add('d-none');
-                    button.disabled = false;
-                  }
-                });
-              </script>
-            {{else}}
-              <a href="/login" class="btn btn-outline-light me-2">Login</a>
-              <a href="/registration" class="btn btn-warning">Sign-up</a>
-            {{end}}
-          </div>
-        </div>
-      </div>
     </div>
-  </header>
+</header>
 {{ end }}
+
+
+<script>
+  document.getElementById('logoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const button = form.querySelector('button[type="submit"]');
+    const text = document.getElementById('logoutText');
+    const spinner = document.getElementById('logoutSpinner');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+    // Show loading state
+    text.textContent = 'Logging out...';
+    spinner.classList.remove('d-none');
+    button.disabled = true;
+    
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {'X-CSRF-Token': csrfToken}
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        window.location.href = data.redirect || '/';
+      } else {
+        alert('Logout failed. Please try again.');
+      }
+    } catch (error) {
+      console.error('Logout error:', error);
+      alert('Network error during logout');
+    } finally {
+      // Reset button state
+      text.textContent = 'Logout';
+      spinner.classList.add('d-none');
+      button.disabled = false;
+    }
+  });
+</script>

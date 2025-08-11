@@ -5,61 +5,64 @@
 <body class="w-100 h-100">
     {{ template "navbar" . }}
     
-    <main class="container mt-5">
-        <!-- Create Course Button (for authenticated users) -->
+    <main class="container my-5">
         {{ if .IsAuthenticated }}
-        <div class="d-flex justify-content-end mb-4">
-            <a href="/course/create" class="btn btn-primary">Create New Course</a>
+        <div class="d-flex justify-content-end mb-5">
+            <a href="/course/create" class="btn btn-primary btn-lg d-flex align-items-center gap-2 shadow-sm">
+                <i class="bi bi-plus-lg"></i> Create New Course
+            </a>
         </div>
         {{ end }}
         
-        <!-- Public Courses Section -->
-        <div class="row mb-2">
+        <section class="mb-6">
             {{ if .PublicCourses.Courses }}
-            <h2 class="mb-4">Public Courses</h2>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+            <div class="mb-5 text-center">
+                <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.5px;">Discover Courses</h1>
+                <p class="lead text-muted max-w-2xl mx-auto">Explore our collection of high-quality courses created by industry experts. Start learning today!</p>
+            </div>
+            
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
                 {{ range .PublicCourses.Courses }}
                 <div class="col">
-                    <a href="/courses/{{ .ID }}" style="text-decoration: none;">
-                        <div class="card shadow-sm">
+                    <a href="/courses/{{ .ID }}" class="text-decoration-none text-reset course-card">
+                        <div class="card h-100 border-0">
                             {{ if .Thumbnail }}
-                            <img src="{{ .Thumbnail }}" alt="Course Thumbnail" class="bd-placeholder-img card-img-top" width="100%" height="225">
+                            <img src="{{ .Thumbnail }}" alt="Course Thumbnail" class="card-img-top" style="aspect-ratio: 16/9;">
                             {{ else }}
-                            <svg class="bd-placeholder-img card-img-top" width="100%" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: Thumbnail" preserveAspectRatio="xMidYMid slice" focusable="false">
-                                <title>Placeholder</title>
-                                <rect width="100%" height="100%" fill="#55595c"></rect>
-                                <text x="50%" y="50%" fill="#eceeef" dy=".3em">No Thumbnail</text>
-                            </svg>
+                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="aspect-ratio: 16/9;">
+                                <span class="text-muted">No Thumbnail</span>
+                            </div>
                             {{ end }}
                             <div class="card-body">
-                                <p class="card-text"><b>{{ .Title }}</b></p>
+                                <h3 class="card-title h5 mb-3">{{ .Title }}</h3>
                                 
-                                <!-- Progress bar -->
                                 {{ if gt .TotalParts 0 }}
-                                <div class="progress mb-2">
-                                    <div class="progress-bar bg-primary" 
-                                        role="progressbar" 
-                                        style="width: {{ .Progress }}%;" 
-                                        aria-valuenow="{{ .Progress }}" 
-                                        aria-valuemin="0" 
-                                        aria-valuemax="100">
-                                        {{ .CompletedParts }}/{{ .TotalParts }}
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small class="text-muted">Progress</small>
+                                        <small>{{ .CompletedParts }}/{{ .TotalParts }}</small>
+                                    </div>
+                                    <div class="progress" role="progressbar" aria-label="Course progress" aria-valuenow="{{ .Progress }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" style="width: {{ .Progress }}%;"></div>
                                     </div>
                                 </div>
                                 {{ end }}
 
-                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                <div class="d-flex flex-wrap gap-2 mb-3">
                                     {{ range .Tags }}
-                                    <span class="badge bg-secondary">{{ .Name }}</span>
+                                    <span class="badge bg-light text-primary border">{{ .Name }}</span>
                                     {{ end }}
                                 </div>
                                 
-                                <p class="card-text">{{ .Summary }}</p>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary">View</button>
-                                    </div>
-                                    <small class="text-body-secondary">{{ .Parts | len }} parts</small>
+                                <p class="card-text text-muted mb-4" style="min-height: 60px;">{{ .Summary }}</p>
+                                
+                                <div class="d-flex justify-content-between align-items-center pt-2">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                        <i class="bi bi-journal-text me-1"></i> {{ .Parts | len }} lessons
+                                    </span>
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4">
+                                        Continue
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -67,64 +70,110 @@
                 </div>
                 {{ end }}
             </div>
+            
+            {{ if gt .PublicCourses.TotalPages 1 }}
+            <nav aria-label="Course pagination" class="my-5">
+                <ul class="pagination justify-content-center">
+                    {{ if gt .PublicCourses.Page 1 }}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ sub .PublicCourses.Page 1 }}" aria-label="Previous">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {{ else }}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">
+                            <i class="bi bi-chevron-left"></i>
+                        </span>
+                    </li>
+                    {{ end }}
+                    
+                    {{ $currentPage := .PublicCourses.Page }}
+                    {{ $totalPages := .PublicCourses.TotalPages }}
+                    {{ $startPage := sub $currentPage 2 }}
+                    {{ $endPage := add $currentPage 2 }}
+                    
+                    {{ if lt $startPage 1 }}
+                        {{ $startPage = 1 }}
+                        {{ $endPage = min (add $startPage 4) $totalPages }}
+                    {{ end }}
+                    
+                    {{ if gt $endPage $totalPages }}
+                        {{ $endPage = $totalPages }}
+                        {{ $startPage = max 1 (sub $endPage 4) }}
+                    {{ end }}
+                    
+                    {{ if gt $startPage 1 }}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">1</a>
+                    </li>
+                    {{ if gt $startPage 2 }}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {{ end }}
+                    {{ end }}
+                    
+                    {{ range $i := seq $startPage $endPage }}
+                    <li class="page-item {{ if eq $i $currentPage }}active{{ end }}">
+                        <a class="page-link" href="?page={{ $i }}">{{ $i }}</a>
+                    </li>
+                    {{ end }}
+                    
+                    {{ if lt $endPage $totalPages }}
+                        {{ if lt $endPage (sub $totalPages 1) }}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {{ end }}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ $totalPages }}">{{ $totalPages }}</a>
+                        </li>
+                    {{ end }}
+                    
+                    {{ if lt .PublicCourses.Page .PublicCourses.TotalPages }}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ add .PublicCourses.Page 1 }}" aria-label="Next">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {{ else }}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                    </li>
+                    {{ end }}
+                </ul>
+            </nav>
+            {{ end }}
+
             {{ else }}
-            <div class="col-md-12 text-center">
-                <div class="alert alert-info">
-                    <h4>No public courses available yet</h4>
-                    <p>Check back later or create your own course!</p>
+            <!-- Empty state moved here as ELSE block -->
+            <div class="text-center py-5">
+                <div class="bg-light rounded-4 p-5 max-w-2xl mx-auto">
+                    <i class="bi bi-rocket-takeoff display-1 text-primary mb-4"></i>
+                    <h2 class="mb-3">No courses available yet</h2>
+                    <p class="lead text-muted mb-4">Be the first to create a course and share your knowledge with the community!</p>
                     {{ if .IsAuthenticated }}
-                    <a href="/course/create" class="btn btn-primary mt-2">Create Course</a>
+                    <a href="/course/create" class="btn btn-primary btn-lg px-5 py-3 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-plus-lg"></i> Create Your First Course
+                    </a>
+                    {{ else }}
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center mt-4">
+                        <a href="/registration" class="btn btn-primary btn-lg px-4 py-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-person-plus"></i> Create Account
+                        </a>
+                        <a href="/login" class="btn btn-outline-primary btn-lg px-4 py-3">
+                            Already have an account? Login
+                        </a>
+                    </div>
                     {{ end }}
                 </div>
             </div>
             {{ end }}
-        </div>
-
-        <!-- Pagination (only if more than one page) -->
-        {{ if gt .PublicCourses.TotalPages 1 }}
-        <nav aria-label="Course pagination">
-            <ul class="pagination justify-content-center mt-4">
-                <!-- Previous Page Link -->
-                {{ if gt .PublicCourses.Page 1 }}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ sub .PublicCourses.Page 1 }}" aria-label="Previous">
-                        <span aria-hidden="true">&laquo;</span>
-                    </a>
-                </li>
-                {{ else }}
-                <li class="page-item disabled">
-                    <span class="page-link" aria-hidden="true">&laquo;</span>
-                </li>
-                {{ end }}
-                
-                <!-- Page Numbers -->
-                {{ range $i := seq 1 .PublicCourses.TotalPages }}
-                <li class="page-item {{ if eq $i $.PublicCourses.Page }}active{{ end }}">
-                    <a class="page-link" href="?page={{ $i }}">{{ $i }}</a>
-                </li>
-                {{ end }}
-                
-                <!-- Next Page Link -->
-                {{ if lt .PublicCourses.Page .PublicCourses.TotalPages }}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ add .PublicCourses.Page 1 }}" aria-label="Next">
-                        <span aria-hidden="true">&raquo;</span>
-                    </a>
-                </li>
-                {{ else }}
-                <li class="page-item disabled">
-                    <span class="page-link" aria-hidden="true">&raquo;</span>
-                </li>
-                {{ end }}
-            </ul>
-        </nav>
-        {{ end }}
+        </section>
     </main>
 
     {{ template "footer" . }}
 </body>
 </html>
-
 
 <style>
     .pagination {

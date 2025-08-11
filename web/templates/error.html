@@ -5,16 +5,41 @@
 <body class="w-100 h-100">
     {{ template "navbar" . }}
 
-    <main class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
-      <div class="p-2 flex-fill text-wrap text-center">
-        <h1 class="text-danger display-2">{{ .Error.Message }}!</h1>
-        <img src="/static/images/emoji-frown.svg" alt="Sad face" width="128px" >
-        <p>Code: {{ .Error.Code }}</p>
-      </div>
+    <main class="container my-5">
+        <div class="row justify-content-center align-items-center min-vh-75">
+            <div class="col-md-8 col-lg-6 text-center">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 rounded-circle mb-4" style="width: 120px; height: 120px;">
+                        <i class="bi bi-exclamation-octagon text-danger" style="font-size: 5rem;"></i>
+                    </div>
+                    
+                    <h1 class="display-1 fw-bold text-danger mb-3">{{ .Error.Code }}</h1>
+                    <h2 class="h3 fw-bold mb-3">{{ .Error.Message }}</h2>
+                    <p class="lead text-muted mb-4">Oops! Something went wrong. Let's get you back on track.</p>
+                    
+                    <div class="d-flex flex-wrap justify-content-center gap-3 mt-5">
+                        <a href="javascript:window.history.back()" class="btn btn-lg btn-outline-primary px-4 py-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-left"></i> Go Back
+                        </a>
+                        <a href="/" class="btn btn-lg btn-primary px-4 py-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-house"></i> Home Page
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mt-5 p-4 bg-light rounded-4">
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                        <h4 class="mb-0">Need Help?</h4>
+                    </div>
+                    <p class="text-muted mb-0">If you continue to experience issues, please contact our support team.</p>
+                    <a href="mailto:support@dela.com" class="text-primary fw-medium">support@dela.com</a>
+                </div>
+            </div>
+        </div>
     </main>
 
     {{ template "footer" . }}
 </body>
 </html>
-
 {{ end }}

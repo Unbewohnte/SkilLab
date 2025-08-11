@@ -1,184 +1,282 @@
 {{ define "partEdit" }}
-
 {{ template "header" . }}
-
-<body class="bg-light">
+<body class="w-100 h-100">
     {{ template "navbar" . }}
-    
-    <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>Edit Part: {{ .Part.Title }}</h1>
-            <a href="/courses/{{ .Course.ID }}/parts/{{ .Part.ID }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to Part
-            </a>
-        </div>
-        
-        <form id="partForm">
-            <input type="hidden" id="partId" value="{{ .Part.ID }}">
-            
-            <div class="card mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h2 class="h5 mb-0">Part Information</h2>
-                </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label for="partType" class="form-label">Part Type</label>
-                        <select class="form-select" id="partType" required>
-                            <option value="content" {{ if eq .Part.Type "content" }}selected{{ end }}>Content</option>
-                            <option value="coding" {{ if eq .Part.Type "coding" }}selected{{ end }}>Coding Problem</option>
-                        </select>
-                        <div class="form-text">
-                            Content: Text-based lesson<br>
-                            Coding Problem: Requires code submission with test cases
-                        </div>
+    <main class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-8 col-lg-10">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-pencil-square text-primary" style="font-size: 2rem;"></i>
                     </div>
-
-                    <div class="mb-3">                    
-                        <label for="partTitle" class="form-label">Title</label>
-                        <input type="text" class="form-control" id="partTitle" 
-                               value="{{ .Part.Title }}" required minlength="3">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="partContent" class="form-label">Content</label>
-                        <textarea class="form-control" id="partContent" 
-                                  rows="10" required minlength="10">{{ .Part.Content }}</textarea>
-                        <div class="form-text">Markdown supported</div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="partOrder" class="form-label">Order</label>
-                        <input type="number" class="form-control" id="partOrder" 
-                               min="1" value="{{ .Part.Order }}">
+                    <div>
+                        <nav aria-label="breadcrumb" class="mb-2">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                                <li class="breadcrumb-item"><a href="/courses/{{ .Course.ID }}">{{ .Course.Title }}</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Edit Part</li>
+                            </ol>
+                        </nav>
+                        <h1 class="display-5 fw-bold mb-0">Edit Part: {{ .Part.Title }}</h1>
+                        <p class="text-muted mb-0">Update your part content and configuration</p>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Conditionally show test cases for coding parts -->
-            <div class="card mb-4" id="testCasesSection" {{ if ne .Part.Type "coding" }}style="display: none;"{{ end }}>
-                <div class="card mb-4">
-                    <div class="card-header bg-info text-white">
-                        <h2 class="h5 mb-0">Test Files</h2>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <h5 class="card-title">Part Test Files</h5>
-                            <div class="file-list mb-2" id="partFilesList">
-                                {{ range .Part.Files }}
-                                <div class="file-item d-flex justify-content-between align-items-center p-2 bg-light rounded mb-2">
-                                    <span class="text-truncate" style="max-width: 70%">{{ .FileName }}</span>
-                                    <div>
-                                        <a href="/api/v1/parts/{{ $.Part.ID }}/files/{{ .ID }}/download" 
-                                        class="btn btn-sm btn-outline-primary me-1">
-                                            <i class="bi bi-download"></i>
-                                        </a>
-                                        <button type="button" class="btn btn-sm btn-danger delete-part-file" data-id="{{ .ID }}">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
+                
+                <form id="partForm">
+                    <input type="hidden" id="partId" value="{{ .Part.ID }}">
+                    
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                                    <i class="bi bi-info-circle text-primary" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <h2 class="h3 fw-bold mb-0">Part Information</h2>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="partType" class="form-label fw-medium mb-2">Part Type</label>
+                                        <select class="form-select" id="partType" required>
+                                            <option value="content" {{ if eq .Part.Type "content" }}selected{{ end }}>Content</option>
+                                            <option value="coding" {{ if eq .Part.Type "coding" }}selected{{ end }}>Coding Problem</option>
+                                        </select>
+                                        <div class="mt-3">
+                                            <div class="card border-0 bg-light">
+                                                <div class="card-body p-3">
+                                                    <div class="d-flex align-items-start mb-2">
+                                                        <i class="bi bi-info-circle-fill text-primary me-2 mt-1"></i>
+                                                        <div>
+                                                            <h6 class="fw-bold mb-1">Content</h6>
+                                                            <p class="text-muted mb-0">Text-based lesson that students complete by viewing</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex align-items-start mt-3">
+                                                        <i class="bi bi-code-slash text-primary me-2 mt-1"></i>
+                                                        <div>
+                                                            <h6 class="fw-bold mb-1">Coding Problem</h6>
+                                                            <p class="text-muted mb-0">Requires code submission with test cases to complete</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="partOrder" class="form-label fw-medium mb-2">Order</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-end-0">
+                                                <i class="bi bi-123 text-primary"></i>
+                                            </span>
+                                            <input type="number" class="form-control border-start-0" id="partOrder" 
+                                                   min="1" value="{{ .Part.Order }}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label for="partTitle" class="form-label fw-medium mb-2">Title</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-end-0">
+                                                <i class="bi bi-type-h1 text-primary"></i>
+                                            </span>
+                                            <input type="text" class="form-control border-start-0" id="partTitle" 
+                                                   value="{{ .Part.Title }}" required minlength="3">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="partContent" class="form-label fw-medium mb-2">Content</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="bi bi-card-text text-primary"></i>
+                                    </span>
+                                    <textarea class="form-control border-start-0" id="partContent" 
+                                              rows="10" required minlength="10">{{ .Part.Content }}</textarea>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 fs-6">
+                                        <i class="bi bi-markdown me-1"></i> Markdown supported
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Conditionally show test cases for coding parts -->
+                    <div class="card border-0 shadow-sm mb-4" id="testCasesSection" {{ if ne .Part.Type "coding" }}style="display: none;"{{ end }}>
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                                    <i class="bi bi-clipboard2-check text-info" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <h2 class="h3 fw-bold mb-0">Test Files</h2>
+                                <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addPartFilesBtn">
+                                    <i class="bi bi-plus-circle"></i> Add Files
+                                </button>
+                            </div>
+                            
+                            <div class="mb-4" id="partFilesSection">
+                                {{ if .Part.Files }}
+                                <div class="file-list mb-2" id="partFilesList">
+                                    {{ range .Part.Files }}
+                                    <div class="card border-0 bg-light mb-3 file-item" data-id="{{ .ID }}">
+                                        <div class="card-body p-3 d-flex align-items-center">
+                                            <div class="bg-light rounded-3 p-2 me-3" style="width: 40px; height: 40px;">
+                                                <i class="bi bi-file-earmark-text text-primary"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="fw-bold mb-0">{{ .FileName }}</h6>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <a href="/api/v1/parts/{{ $.Part.ID }}/files/{{ .ID }}/download" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-download"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-danger delete-part-file" data-id="{{ .ID }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {{ end }}
+                                </div>
                                 {{ else }}
-                                <div class="text-muted p-2">No files added yet</div>
+                                <div class="text-center py-5 border rounded-3 bg-light mb-4">
+                                    <i class="bi bi-file-earmark text-muted" style="font-size: 3rem;"></i>
+                                    <p class="text-muted mt-3">No files added yet</p>
+                                    <button type="button" class="btn btn-primary mt-2" id="addPartFilesBtn">
+                                        <i class="bi bi-plus-lg me-1"></i> Add Files
+                                    </button>
+                                </div>
                                 {{ end }}
                             </div>
-                            <div class="input-group mb-3">
+                            
+                            <div class="input-group mb-4 d-none" id="fileUploadContainer">
                                 <input type="file" class="form-control" id="partFileUpload" multiple>
-                                <button class="btn btn-primary" id="addPartFilesBtn" type="button">
-                                    <span class="upload-text">Add Files</span>
+                                <button class="btn btn-primary" id="uploadPartFilesBtn" type="button">
+                                    <span class="upload-text">Upload Files</span>
                                     <span class="spinner-border spinner-border-sm d-none"></span>
                                 </button>
                             </div>
-                            <div class="form-text">
-                                These files will be available for all test cases in this part
+                            
+                            <div id="fileUploadError" class="alert alert-danger d-none mt-3"></div>
+                            
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                                    <i class="bi bi-clipboard2-check text-info" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <h2 class="h3 fw-bold mb-0">Test Cases</h2>
+                                <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addTestCaseBtn">
+                                    <i class="bi bi-plus-circle"></i> Add Test Case
+                                </button>
+                            </div>
+                            
+                            <div id="testCasesContainer">
+                                {{ if .Part.TestCases }}
+                                {{ range .Part.TestCases }}
+                                <div class="card border-0 bg-light mb-3 test-case-item" data-id="{{ .ID }}">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input test-case-visible" type="checkbox" 
+                                                    {{ if .Visible }}checked{{ end }}>
+                                                <label class="form-check-label fw-medium">Visible to students</label>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-outline-danger delete-test-case">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <div class="mb-2">
+                                                    <label class="form-label fw-medium mb-2">Input</label>
+                                                    <textarea class="form-control test-case-input font-monospace" rows="4">{{ .Input }}</textarea>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-2">
+                                                    <label class="form-label fw-medium mb-2">Expected Output</label>
+                                                    <textarea class="form-control test-case-output font-monospace" rows="4">{{ .ExpectedOutput }}</textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{ end }}
+                                {{ else }}
+                                <div class="text-center py-5 border rounded-3 bg-light" id="emptyTestCasesMessage">
+                                    <i class="bi bi-clipboard2-check display-1 text-info mb-4"></i>
+                                    <h3 class="h4 fw-bold mb-3">No test cases added yet</h3>
+                                    <p class="text-muted mb-4">Add test cases to validate student solutions</p>
+                                    <button type="button" class="btn btn-primary btn-lg px-5 py-3 d-flex align-items-center gap-2" id="addTestCaseBtn">
+                                        <i class="bi bi-plus-lg"></i> Add First Test Case
+                                    </button>
+                                </div>
+                                {{ end }}
                             </div>
                         </div>
-
-                        <!-- Add this error display -->
-                        <div id="fileUploadError" class="alert alert-danger d-none mt-2"></div>
                     </div>
-                </div>
-                
-                <div class="d-flex justify-content-end mb-2">
-                    <button type="button" class="btn btn-sm btn-primary" id="addTestCaseBtn">
-                        <i class="bi bi-plus-circle me-1"></i> Add Test Case
+                    
+                    <!-- Actions -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-4">
+                        <a href="/courses/{{ .Course.ID }}/parts/{{ .Part.ID }}" class="btn btn-outline-secondary px-4 py-2 w-100 w-md-auto">
+                            <i class="bi bi-arrow-left me-2"></i> Back to Part
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 w-100 w-md-auto d-flex align-items-center justify-content-center gap-2" id="submitBtn">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                    <!-- Error Message -->
+                    <div id="errorMessage" class="alert alert-danger mt-4 d-none"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Test Case Template (Hidden) -->
+    <template id="testCaseTemplate">
+        <div class="card border-0 bg-light mb-3 test-case-item">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input test-case-visible" type="checkbox" checked>
+                        <label class="form-check-label fw-medium">Visible to students</label>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger delete-test-case">
+                        <i class="bi bi-trash"></i>
                     </button>
                 </div>
                 
-                <div class="card-body" id="testCasesContainer">
-                    {{ range .Part.TestCases }}
-                    <div class="card mb-3 test-case-item" data-id="{{ .ID }}">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h3 class="h6 mb-0">Test Case</h3>
-                            <button type="button" class="btn btn-sm btn-danger delete-test-case">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label class="form-label">Input</label>
-                                <textarea class="form-control test-case-input" rows="2">{{ .Input }}</textarea>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Expected Output</label>
-                                <textarea class="form-control test-case-output" rows="2">{{ .ExpectedOutput }}</textarea>
-                            </div>
-                            <div class="form-check form-switch">
-                                <input class="form-check-input test-case-visible" type="checkbox" 
-                                    {{ if .Visible }}checked{{ end }}>
-                                <label class="form-check-label">Visible to students</label>
-                            </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <label class="form-label fw-medium mb-2">Input</label>
+                            <textarea class="form-control test-case-input font-monospace" rows="4"></textarea>
                         </div>
                     </div>
-                    {{ end }}
-                </div>
-            </div>
-
-            
-            <!-- Actions -->
-            <div class="d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
-                    Cancel
-                </button>
-                <button type="submit" class="btn btn-primary" id="submitBtn">
-                    Save Changes
-                </button>
-            </div>
-            
-            <!-- Error Message -->
-            <div id="errorMessage" class="alert alert-danger mt-3 d-none"></div>
-        </form>
-    </div>
-
-    <!-- Test Case Template (Hidden) -->
-    <template id="testCaseTemplate">
-        <div class="test-case-item mb-3" data-id="{{ .ID }}">
-            <input type="hidden" class="pending-files" value="[]">
-
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="h6 mb-0">Test Case</h3>
-                <button type="button" class="btn btn-sm btn-danger delete-test-case">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <label class="form-label">Input</label>
-                    <textarea class="form-control test-case-input" rows="2"></textarea>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Expected Output</label>
-                    <textarea class="form-control test-case-output" rows="2"></textarea>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input test-case-visible" type="checkbox" checked>
-                    <label class="form-check-label">Visible to students</label>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <label class="form-label fw-medium mb-2">Expected Output</label>
+                            <textarea class="form-control test-case-output font-monospace" rows="4"></textarea>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </template>
-
-    {{ template "footer" . }}
     
+    {{ template "footer" . }}
+</body>
+</html>
+
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -340,9 +438,26 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        document.getElementById('addPartFilesBtn').addEventListener('click', async () => {
+        // Toggle file upload container when "Add Files" is clicked
+        const addFilesBtn = document.getElementById('addPartFilesBtn');
+        if (addFilesBtn) {
+            addFilesBtn.addEventListener('click', () => {
+                const fileUploadContainer = document.getElementById('fileUploadContainer');
+                fileUploadContainer.classList.remove('d-none');
+                document.getElementById('partFileUpload').focus();
+                
+                // Hide the "no files" message if it exists
+                const noFilesMsg = document.querySelector('#partFilesSection > .text-center');
+                if (noFilesMsg) {
+                    noFilesMsg.classList.add('d-none');
+                }
+            });
+        }
+        
+         // Handle file upload when "Upload Files" is clicked
+        document.getElementById('uploadPartFilesBtn').addEventListener('click', async () => {
             const fileInput = document.getElementById('partFileUpload');
-            const btn = document.getElementById('addPartFilesBtn');
+            const btn = document.getElementById('uploadPartFilesBtn');
             const errorDisplay = document.getElementById('fileUploadError');
             
             if (fileInput.files.length === 0) {
@@ -356,7 +471,6 @@
             btn.querySelector('.upload-text').classList.add('d-none');
             btn.querySelector('.spinner-border').classList.remove('d-none');
 
-            
             const formData = new FormData();
             for (const file of fileInput.files) {
                 formData.append('files', file);
@@ -382,25 +496,51 @@
                 if (result.files && result.files.length > 0) {
                     const filesList = document.getElementById('partFilesList');
                     
-                    // Remove "no files" message if present
-                    const noFilesMsg = filesList.querySelector('.text-muted');
-                    if (noFilesMsg) noFilesMsg.remove();
+                    // If this is the first file being added, remove the "no files" message
+                    const noFilesMsg = document.querySelector('#partFilesSection > .text-center');
+                    if (noFilesMsg) {
+                        noFilesMsg.classList.add('d-none');
+                    }
                     
+                    // Create container if it doesn't exist
+                    if (!filesList) {
+                        const container = document.createElement('div');
+                        container.id = 'partFilesList';
+                        container.className = 'file-list mb-2';
+                        document.getElementById('partFilesSection').appendChild(container);
+                    }
+                    
+                    // Add new files to the list
                     result.files.forEach(file => {
                         const fileItem = document.createElement('div');
-                        fileItem.className = 'file-item d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded';
+                        fileItem.className = 'card border-0 bg-light mb-3 file-item';
+                        fileItem.dataset.id = file.id;
                         fileItem.innerHTML = `
-                            <span class="text-truncate" style="max-width: 70%">${file.fileName}</span>
-                            <button type="button" class="btn btn-sm btn-danger delete-part-file" data-id="${file.id}">
-                                <i class="bi bi-trash"></i>
-                            </button>
+                            <div class="card-body p-3 d-flex align-items-center">
+                                <div class="bg-light rounded-3 p-2 me-3" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-file-earmark-text text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold mb-0">${file.fileName}</h6>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="/api/v1/parts/${partId}/files/${file.id}/download" 
+                                    class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger delete-part-file" data-id="${file.id}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
                         `;
-                        filesList.appendChild(fileItem);
+                        document.getElementById('partFilesList').appendChild(fileItem);
                     });
                 }
                 
-                // Clear input
+                // Clear input and hide the upload container
                 fileInput.value = '';
+                document.getElementById('fileUploadContainer').classList.add('d-none');
             } catch (error) {
                 showFileError(error.message);
             } finally {
@@ -466,7 +606,6 @@
             border-left: 4px solid #198754;
         }
     </style>
-</body>
-</html>
+
 
 {{ end }}

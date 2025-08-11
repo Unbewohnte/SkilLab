@@ -1,0 +1,278 @@
+:root {
+    --primary: #4361ee;
+    --primary-dark: #3a56d4;
+    --secondary: #f72585;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --card-bg: #ffffff;
+    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+[data-theme="dark"] {
+    --primary: #4cc9f0;
+    --primary-dark: #43bce0;
+    --secondary: #f8961e;
+    --light: #121212;
+    --dark: #e0e0e0;
+    --card-bg: #1e1e1e;
+    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--light);
+    color: var(--dark);
+    transition: var(--transition);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+main {
+    flex: 1 0 auto;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.container {
+    max-width: 1400px;
+    flex: 1 0 auto;
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+}
+
+.btn {
+    border-radius: 10px;
+    padding: 0.5rem 1.25rem;
+    font-weight: 500;
+    transition: var(--transition);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px -3px rgba(67, 97, 238, 0.4);
+}
+
+.btn-outline-light {
+    border-width: 2px;
+    padding: 0.4rem 1rem;
+}
+
+.form-control, .form-select {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    transition: var(--transition);
+    box-shadow: none;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.25);
+}
+
+.input-group-text {
+    background: transparent;
+    border: none;
+    padding: 0 1rem;
+}
+
+.card {
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    border: none;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.card-img-top {
+    height: 180px;
+    object-fit: cover;
+    border-top-left-radius: 16px !important;
+    border-top-right-radius: 16px !important;
+}
+
+.course-card, .part-card {
+    height: auto !important; 
+}
+
+.min-vh-75, .min-vh-100 {
+    min-height: auto !important;
+}
+
+.progress {
+    height: 6px;
+    border-radius: 3px;
+    background-color: #edf2f7;
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+    transition: width 0.6s ease;
+}
+
+.badge {
+    background-color: rgba(67, 97, 238, 0.1);
+    color: var(--primary);
+    font-weight: 500;
+    padding: 0.45em 0.85em;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    transition: var(--transition);
+}
+
+.badge:hover {
+    background-color: var(--primary);
+    color: white;
+}
+
+[data-theme="dark"] .badge:hover {
+    background-color: var(--primary-dark);
+}
+
+.pagination {
+    gap: 0.5rem;
+}
+
+.page-link {
+    border-radius: 10px !important;
+    padding: 0.5rem 1.1rem;
+    margin: 0;
+    color: var(--primary);
+    border: none;
+    font-weight: 500;
+    transition: var(--transition);
+    background: transparent;
+}
+
+.page-item.active .page-link {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(67, 97, 238, 0.4);
+}
+
+.page-link:hover {
+    background-color: rgba(var(--primary-rgb), 0.1) !important;
+    color: var(--primary-dark);
+}
+
+.shadow-sm {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+}
+
+#theme-switch-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+#theme-switch-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: rotate(15deg);
+}
+
+[data-theme="dark"] #theme-switch-btn {
+    background: rgba(30, 30, 30, 0.3);
+}
+
+[data-theme="dark"] #theme-switch-btn:hover {
+    background: rgba(30, 30, 30, 0.45);
+}
+
+.nav-link {
+    position: relative;
+    padding: 0.5rem 1rem !important;
+    font-weight: 500;
+}
+
+.nav-link:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: white;
+    transition: var(--transition);
+    transform: translateX(-50%);
+}
+
+.nav-link:hover:after {
+    width: 70%;
+}
+
+footer {
+    flex-shrink: 0;
+    padding: 2rem 0;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+}
+
+.course-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.course-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: var(--transition);
+}
+
+.course-card:hover::before {
+    transform: scaleX(1);
+}
+
+.spinner-border {
+    width: 1rem;
+    height: 1rem;
+}
