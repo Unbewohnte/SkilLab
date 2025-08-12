@@ -19,7 +19,7 @@
                         </nav>
                         
                         <h1 class="display-4 fw-bold mb-2">{{ .Course.Title }}</h1>
-                        <p class="text-muted mb-0">Created by <a href="/users/{{ .CreatorID }}" class="text-decoration-none fw-medium">{{ .CreatorEmail }}</a></p>
+                        <p class="text-muted mb-0">Created by <a href="/users/{{ .Course.CreatorID }}" class="text-decoration-none fw-medium">{{ .CreatorEmail }}</a></p>
                     </div>
                     
                     {{ if .IsCreator }}
