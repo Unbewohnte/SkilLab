@@ -208,16 +208,7 @@ func (r *partRepository) GetRecentCompletions(ctx context.Context, partID uuid.U
 		return nil, err
 	}
 
-	// Map to DTO
-	var result []domain.Completion
-	for _, c := range completions {
-		result = append(result, domain.Completion{
-			UserID:      c.User.ID, // Or first name if available
-			CompletedAt: c.CompletedAt,
-		})
-	}
-
-	return result, nil
+	return completions, nil
 }
 
 func (r *partRepository) RecordCompletion(ctx context.Context, userID, partID uuid.UUID) error {

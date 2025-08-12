@@ -344,7 +344,11 @@ func (h *PageHandler) Part(c *gin.Context) {
 			totalUsers = stats.TotalUsers
 		}
 
-		recentCompletions, _ = h.partService.GetRecentCompletions(c.Request.Context(), partID, 5)
+		recentCompletions, _ = h.partService.GetRecentCompletions(
+			c.Request.Context(),
+			partID,
+			5,
+		)
 	}
 
 	ctx := h.baseContext(c)

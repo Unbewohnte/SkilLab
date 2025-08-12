@@ -48,7 +48,7 @@ type Completion struct {
 	UserID      uuid.UUID `gorm:"type:uuid;not null"`
 	PartID      uuid.UUID `gorm:"type:uuid;not null"`
 	CompletedAt time.Time `gorm:"not null"`
-	User        User      `gorm:"foreignKey:UserID"` // For preloading
+	User        User      `gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE"` // For preloading
 }
 
 type CompletionStats struct {
