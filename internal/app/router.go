@@ -23,6 +23,7 @@ type Handlers struct {
 	courseHandler     *handler.CourseHandler
 	codeHandler       *handler.CodeHandler
 	submissionHandler *handler.SubmissionHandler
+	enrollmentHandler *handler.EnrollmentHandler
 }
 
 func NewHandlers(
@@ -31,6 +32,7 @@ func NewHandlers(
 	course *handler.CourseHandler,
 	code *handler.CodeHandler,
 	submission *handler.SubmissionHandler,
+	enrollment *handler.EnrollmentHandler,
 ) Handlers {
 	return Handlers{
 		authHandler:       auth,
@@ -38,6 +40,7 @@ func NewHandlers(
 		courseHandler:     course,
 		codeHandler:       code,
 		submissionHandler: submission,
+		enrollmentHandler: enrollment,
 	}
 }
 
@@ -210,6 +213,13 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
 			handlers.courseHandler.DeletePartFile,
 		)
+
+		authAPI.POST("/courses/:courseId/enroll", handlers.enrollmentHandler.Enroll)
+		authAPI.DELETE("/courses/:courseId/unenroll", handlers.enrollmentHandler.Unenroll)
+		authAPI.GET("/courses/:courseId/enrollment", handlers.enrollmentHandler.CheckEnrollment)
+		authAPI.GET("/courses/:courseId/enrollments/count", handlers.enrollmentHandler.GetEnrollmentCount)
+		authAPI.GET("/courses/:courseId/enrollments/users", handlers.enrollmentHandler.GetEnrolledUsers)
+		authAPI.GET("/courses/:courseId/enrollments/stats", handlers.enrollmentHandler.GetEnrollmentStats)
 	}
 
 	// Public page routes

@@ -21,4 +21,5 @@ type UserStatistics struct {
 	CoursesCreated   int64 `json:"coursesCreated"`
 	PartsCompleted   int64 `json:"partsCompleted"`
 	SubmissionsCount int64 `json:"submissionsCount"`
+	EnrollmentsCount int64 `json:"enrollmentsCount"`
 }

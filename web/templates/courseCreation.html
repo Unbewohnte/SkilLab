@@ -380,14 +380,6 @@
         }
     }
     
-    // Helper function to show error message
-    function showError(message) {
-        const errorMsg = document.getElementById('errorMessage');
-        errorMsg.textContent = message;
-        errorMsg.classList.remove('d-none');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    
     // Add initial part when page loads
     document.addEventListener('DOMContentLoaded', () => {
         addNewPart();

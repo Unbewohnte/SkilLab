@@ -68,12 +68,12 @@ func main() {
 		&domain.Part{},
 		&domain.TestCase{},
 		&domain.Completion{},
-		&domain.UserCourse{},
 		&domain.Submission{},
 		&domain.TestResult{},
 		&domain.Tag{},
 		&domain.CourseFile{},
 		&domain.PartFile{},
+		&domain.Enrollment{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {
@@ -114,17 +114,21 @@ func main() {
 	)
 	completionService := service.NewCompletionService(completionRepo)
 	courseHandler := handler.NewCourseHandler(courseService, userRepo, partService)
+	codeService := service.NewCodeService(dockerExec, partRepo, submissionRepo)
+	codeHandler := handler.NewCodeHandler(codeService)
+	submissionHandler := handler.NewSubmissionHandler(submissionService, partService)
+	userCourseRepo := repository.NewUserCourseRepository(gormDB)
+	enrollmentService := service.NewEnrollmentService(userCourseRepo, courseRepo)
+	enrollmentHandler := handler.NewEnrollmentHandler(enrollmentService)
+
 	pageHandler := handler.NewPageHandler(
 		courseService,
 		userRepo,
 		userService,
 		partService,
 		completionService,
+		enrollmentService,
 	)
-
-	codeService := service.NewCodeService(dockerExec, partRepo, submissionRepo)
-	codeHandler := handler.NewCodeHandler(codeService)
-	submissionHandler := handler.NewSubmissionHandler(submissionService, partService)
 
 	// Migrate roles
 	ctx := context.Background()
@@ -163,6 +167,7 @@ func main() {
 			courseHandler,
 			codeHandler,
 			submissionHandler,
+			enrollmentHandler,
 		),
 		app.NewServices(courseService, partService),
 	)

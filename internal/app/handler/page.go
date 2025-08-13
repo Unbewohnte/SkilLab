@@ -5,6 +5,7 @@ import (
 	"Unbewohnte/SkilLab/internal/pkg/utils"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"context"
 	"log"
 	"net/http"
 	"strconv"
@@ -19,6 +20,7 @@ type PageHandler struct {
 	userService       *service.UserService
 	partService       *service.PartService
 	completionService *service.CompletionService
+	enrollmentService *service.EnrollmentService
 }
 
 func NewPageHandler(
@@ -26,13 +28,16 @@ func NewPageHandler(
 	userRepo repository.UserRepository,
 	userService *service.UserService,
 	partService *service.PartService,
-	completionService *service.CompletionService) *PageHandler {
+	completionService *service.CompletionService,
+	enrollmentService *service.EnrollmentService,
+) *PageHandler {
 	return &PageHandler{
 		courseService:     courseService,
 		userRepo:          userRepo,
 		userService:       userService,
 		partService:       partService,
 		completionService: completionService,
+		enrollmentService: enrollmentService,
 	}
 }
 
@@ -143,12 +148,31 @@ func (h *PageHandler) Course(c *gin.Context) {
 		nextPartOrder = course.Parts[len(course.Parts)-1].Order + 1
 	}
 
+	// Enrollment stats
+	stats, err := h.enrollmentService.GetEnrollmentStats(c.Request.Context(), courseID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get enrollment stats"})
+		return
+	}
+
 	ctx := h.baseContext(c)
 	ctx["Title"] = course.Title
 	ctx["Course"] = course
 	ctx["CreatorEmail"] = creatorEmail
 	ctx["IsCreator"] = isCreator
 	ctx["NextPartOrder"] = nextPartOrder
+	ctx["EnrollmentStats"] = stats
+
+	isEnrolled := false
+	user, _ := c.Get("user")
+	if user.(*domain.User) != nil {
+		isEnrolled, _ = h.enrollmentService.IsEnrolled(
+			context.Background(),
+			user.(*domain.User).ID,
+			courseID,
+		)
+	}
+	ctx["IsEnrolled"] = isEnrolled
 
 	c.HTML(http.StatusOK, "course", ctx)
 }

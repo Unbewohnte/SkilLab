@@ -430,13 +430,6 @@
                 submitBtn.innerHTML = 'Save Changes';
             }
         });
-        
-        function showError(message) {
-            const errorMsg = document.getElementById('errorMessage');
-            errorMsg.textContent = message;
-            errorMsg.classList.remove('d-none');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
 
         // Toggle file upload container when "Add Files" is clicked
         const addFilesBtn = document.getElementById('addPartFilesBtn');

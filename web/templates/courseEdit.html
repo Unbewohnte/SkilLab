@@ -708,13 +708,6 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
     }
 });
 
-function showError(message) {
-    const errorMsg = document.getElementById('errorMessage');
-    errorMsg.textContent = message;
-    errorMsg.classList.remove('d-none');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
 function handlePartTypeChange(selectElement) {
     const container = selectElement.closest('.part-item');
     const testCasesContainer = container.querySelector('.test-cases-container');

@@ -209,3 +209,12 @@ func (r *userRepository) CountSubmissions(ctx context.Context, userID uuid.UUID)
 		Count(&count).Error
 	return count, err
 }
+
+func (r *userRepository) CountEnrollments(ctx context.Context, userID uuid.UUID) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.Enrollment{}).
+		Where("user_id = ? AND status = ?", userID, domain.EnrollmentActive).
+		Count(&count).Error
+	return count, err
+}

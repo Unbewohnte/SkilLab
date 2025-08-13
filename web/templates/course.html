@@ -72,6 +72,21 @@
             </div>
         </div>
 
+        <!-- Enrollment buttons -->
+        {{ if .IsAuthenticated }}
+        <div class="d-flex justify-content-end mb-4">
+            {{ if .IsEnrolled }}
+            <button class="btn btn-danger" id="unenrollBtn">
+                <i class="bi bi-x-circle"></i> Unenroll
+            </button>
+            {{ else if not .IsCreator }}
+            <button class="btn btn-success" id="enrollBtn">
+                <i class="bi bi-check-circle"></i> Enroll
+            </button>
+            {{ end }}
+        </div>
+        {{ end }}
+
         <div class="row g-4">
             <div class="col-lg-8">
                 <!-- Thumbnail -->
@@ -230,7 +245,7 @@
                                             <i class="bi bi-people text-primary me-2" style="font-size: 1.5rem;"></i>
                                             <h3 class="h6 fw-bold mb-0">Enrolled</h3>
                                         </div>
-                                        <p class="display-5 fw-bold mb-0 text-primary">count</p>
+                                        <p class="display-5 fw-bold mb-0 text-primary">{{.EnrollmentStats.TotalEnrollments}}</p>
                                     </div>
                                 </div>
                             </div>
@@ -259,6 +274,56 @@
                         </div>
                     </div>
                 </div>
+
+                {{ if .IsCreator }}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                                <i class="bi bi-people-fill text-primary" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <h2 class="h4 fw-bold mb-0">Enrollment Statistics</h2>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="bi bi-people text-primary me-2" style="font-size: 1.5rem;"></i>
+                                            <h3 class="h6 fw-bold mb-0">Total Enrolled</h3>
+                                        </div>
+                                        <p class="display-5 fw-bold mb-0 text-primary" id="totalEnrollments">{{.EnrollmentStats.TotalEnrollments}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="bi bi-graph-up text-primary me-2" style="font-size: 1.5rem;"></i>
+                                            <h3 class="h6 fw-bold mb-0">Recent (30d)</h3>
+                                        </div>
+                                        <p class="display-5 fw-bold mb-0 text-primary" id="recentEnrollments">{{.EnrollmentStats.RecentEnrollments}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="bi bi-arrow-down-left text-primary me-2" style="font-size: 1.5rem;"></i>
+                                            <h3 class="h6 fw-bold mb-0">Dropped</h3>
+                                        </div>
+                                        <p class="display-5 fw-bold mb-0 text-primary" id="droppedEnrollments">{{.EnrollmentStats.DroppedEnrollments}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {{end}}
+
             </div>
         </div>
     </main>
@@ -307,17 +372,52 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-    
-    // Helper function to show errors
-    function showError(message) {
-        const errorElement = document.getElementById('errorMessage');
-        errorElement.textContent = message;
-        errorElement.classList.remove('d-none');
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-    }
+
+    // Enroll button
+    document.getElementById('enrollBtn')?.addEventListener('click', async () => {
+        try {
+            const response = await fetch(`/api/v1/courses/${courseId}/enroll`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                }
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const errorData = await response.json();
+                showError(errorData.message || 'Failed to enroll');
+            }
+        } catch (error) {
+            showError('Network error while enrolling');
+        }
+    });
+
+    // Unenroll button
+    document.getElementById('unenrollBtn')?.addEventListener('click', async () => {
+        if (confirm('Are you sure you want to unenroll from this course?')) {
+            try {
+                const response = await fetch(`/api/v1/courses/${courseId}/unenroll`, {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: {
+                        'X-CSRF-Token': csrfToken
+                    }
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    const errorData = await response.json();
+                    showError(errorData.message || 'Failed to unenroll');
+                }
+            } catch (error) {
+                showError('Network error while unenrolling');
+            }
+        }
+    });
 });
 </script>
 
