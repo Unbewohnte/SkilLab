@@ -266,58 +266,10 @@
                                         
                                         <div class="mb-4">
                                             <label class="form-label fw-medium mb-2">Part Type</label>
-                                            <select class="form-select part-type" style="max-width: 350px;" onchange="handlePartTypeChange(this)">
+                                            <select class="form-select part-type" style="max-width: 350px;">
                                                 <option value="content" {{ if eq .Type "content" }}selected{{ end }}>Content</option>
                                                 <option value="coding" {{ if eq .Type "coding" }}selected{{ end }}>Coding Problem</option>
                                             </select>
-                                        </div>
-                                        
-                                        <!-- Test Cases Section (dynamically shown based on type) -->
-                                        <div class="test-cases-container" style="{{ if ne .Type "coding" }}display: none;{{ end }}">
-                                            <div class="d-flex align-items-center mb-3">
-                                                <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3" style="width: 32px; height: 32px;">
-                                                    <i class="bi bi-clipboard2-check text-info"></i>
-                                                </div>
-                                                <h4 class="h5 fw-bold mb-0">Test Cases</h4>
-                                                <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-flex align-items-center gap-2 add-test-case">
-                                                    <i class="bi bi-plus-circle"></i> Add Test Case
-                                                </button>
-                                            </div>
-                                            
-                                            <div class="test-cases-list">
-                                                {{ range .TestCases }}
-                                                <div class="card border-0 bg-light mb-3 test-case-item">
-                                                    <div class="card-body p-3">
-                                                        <div class="d-flex justify-content-between align-items-center mb-3">
-                                                            <div class="form-check form-switch">
-                                                                <input class="form-check-input test-case-visible" type="checkbox" 
-                                                                    {{ if .Visible }}checked{{ end }}>
-                                                                <label class="form-check-label fw-medium">Visible to students</label>
-                                                            </div>
-                                                            <button type="button" class="btn btn-sm btn-outline-danger" 
-                                                                    onclick="removeTestCase(this)">
-                                                                <i class="bi bi-trash"></i>
-                                                            </button>
-                                                        </div>
-                                                        
-                                                        <div class="row g-3">
-                                                            <div class="col-md-6">
-                                                                <div class="mb-2">
-                                                                    <label class="form-label fw-medium mb-2">Input</label>
-                                                                    <textarea class="form-control test-case-input" rows="2">{{ .Input }}</textarea>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6">
-                                                                <div class="mb-2">
-                                                                    <label class="form-label fw-medium mb-2">Expected Output</label>
-                                                                    <textarea class="form-control test-case-output" rows="2">{{ .ExpectedOutput }}</textarea>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                {{ end }}
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -476,71 +428,6 @@ const courseId = "{{ .Course.ID }}";
 let partCounter = {{ len .Course.Parts }} + 1;
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
-
-
-// Handle part type changes
-function handlePartTypeChange(selectElement) {
-    const container = selectElement.closest('.part-item');
-    const testCasesContainer = container.querySelector('.test-cases-container');
-    
-    if (selectElement.value === 'coding') {
-        testCasesContainer.style.display = 'block';
-    } else {
-        testCasesContainer.style.display = 'none';
-    }
-}
-
-// Add new test case
-function addTestCase(button) {
-    const container = button.closest('.test-cases-container');
-    const list = container.querySelector('.test-cases-list');
-    
-    const testCaseHtml = `
-    <div class="card mb-2 test-case-item">
-        <div class="card-body">
-            <div class="d-flex justify-content-between mb-2">
-                <div class="form-check form-switch">
-                    <input class="form-check-input test-case-visible" type="checkbox" checked>
-                    <label class="form-check-label">Visible to students</label>
-                </div>
-                <button type="button" class="btn btn-sm btn-danger" 
-                        onclick="removeTestCase(this)">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </div>
-            <div class="mb-2">
-                <label class="form-label">Input</label>
-                <textarea class="form-control test-case-input" rows="2"></textarea>
-            </div>
-            <div class="mb-2">
-                <label class="form-label">Expected Output</label>
-                <textarea class="form-control test-case-output" rows="2"></textarea>
-            </div>
-        </div>
-    </div>`;
-    
-    list.insertAdjacentHTML('beforeend', testCaseHtml);
-}
-
-// Remove test case
-function removeTestCase(button) {
-    button.closest('.test-case-item').remove();
-}
-
-// Add event listeners for type changes
-document.addEventListener('change', (e) => {
-    if (e.target.classList.contains('part-type')) {
-        handlePartTypeChange(e.target);
-    }
-});
-
-// Add event listeners for test case buttons
-document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('add-test-case')) {
-        addTestCase(e.target);
-    }
-});
-
 // Add new part
 function addNewPart() {
     const template = `
@@ -567,7 +454,7 @@ function addNewPart() {
             </div>
             <div class="mb-3">
                 <label class="form-label">Part Type</label>
-                <select class="form-select part-type" onchange="handlePartTypeChange(this)">
+                <select class="form-select part-type"">
                     <option value="content" {{ if eq .Type "content" }}selected{{ end }}>Content</option>
                     <option value="coding" {{ if eq .Type "coding" }}selected{{ end }}>Coding Problem</option>
                 </select>
@@ -669,7 +556,6 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
             content: content,
             order: order,
             type: type,
-            testCases: testCases
         });
     });
     
@@ -707,17 +593,6 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
         submitBtn.innerHTML = 'Save Changes';
     }
 });
-
-function handlePartTypeChange(selectElement) {
-    const container = selectElement.closest('.part-item');
-    const testCasesContainer = container.querySelector('.test-cases-container');
-    
-    if (selectElement.value === 'coding') {
-        testCasesContainer.classList.remove('d-none');
-    } else {
-        testCasesContainer.classList.add('d-none');
-    }
-}
 
 function addTestCase(button) {
     const container = button.closest('.test-cases-container');
@@ -974,21 +849,10 @@ document.addEventListener('submit', async (e) => {
         box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
     }
 
-    .test-case-item {
-        background-color: #f8f9fa;
-        border-left: 3px solid #0d6efd;
-    }
     .part-type-description {
         font-size: 0.85rem;
         color: #6c757d;
         margin-top: 0.25rem;
-    }
-    .test-cases-list {
-        max-height: 300px;
-        overflow-y: auto;
-    }
-    .test-case-item + .test-case-item {
-        margin-top: 0.5rem;
     }
 
     /* Button spacing and alignment */

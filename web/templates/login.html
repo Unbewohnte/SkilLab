@@ -63,8 +63,6 @@
                                 <a href="#" class="text-primary fw-medium text-decoration-none">Forgot password?</a>
                             </div>
                             
-                            <p class="mb-3"><span id="error_message" class="text-danger fw-medium"></span></p> 
-                            
                             <button type="submit" class="btn btn-primary w-100 btn-lg d-flex align-items-center justify-content-center gap-2 py-3 mb-3">
                                 Sign in
                             </button>
@@ -84,17 +82,14 @@
 </body>
 </html>
 
-
 <script>
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
     const submitBtn = form.querySelector('button[type="submit"]');
-    const errorMessage = document.getElementById('error_message');
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
     submitBtn.disabled = true;
-    errorMessage.textContent = '';
     
     try {
         const formData = new FormData(form);
@@ -115,10 +110,10 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             window.location.href = '/';
         } else {
             const data = await response.json();
-            errorMessage.textContent = data.message || 'Login failed';
+            showError(data.message || 'Login failed', 'Authentication Error');
         }
     } catch (error) {
-        errorMessage.textContent = 'Network error. Please try again.';
+        showError('Network error. Please try again.', 'Connection Error');
     } finally {
         submitBtn.disabled = false;
     }

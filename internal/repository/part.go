@@ -95,17 +95,6 @@ func (r *partRepository) UpdateCourseParts(ctx context.Context, courseID uuid.UU
 				if err := tx.Model(&domain.Part{}).Where("id = ?", p.ID).Updates(updates).Error; err != nil {
 					return err
 				}
-
-				// Handle test cases
-				if p.Type == domain.PartTypeCoding {
-					if err := r.updateTestCases(ctx, p.ID, p.TestCases); err != nil {
-						return err
-					}
-				} else {
-					if err := r.DeleteAllTestCases(ctx, p.ID); err != nil {
-						return err
-					}
-				}
 			} else {
 				// Create new part
 				newPart := domain.Part{
@@ -117,22 +106,6 @@ func (r *partRepository) UpdateCourseParts(ctx context.Context, courseID uuid.UU
 				}
 				if err := tx.Create(&newPart).Error; err != nil {
 					return err
-				}
-
-				// Handle test cases for new coding parts
-				if p.Type == domain.PartTypeCoding {
-					for _, tc := range p.TestCases {
-						newTestCase := domain.TestCase{
-							ID:             uuid.New(),
-							PartID:         newPart.ID,
-							Input:          tc.Input,
-							ExpectedOutput: tc.ExpectedOutput,
-							Visible:        tc.Visible,
-						}
-						if err := tx.Create(&newTestCase).Error; err != nil {
-							return err
-						}
-					}
 				}
 			}
 		}

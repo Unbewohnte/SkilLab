@@ -82,8 +82,6 @@
                                 </div>
                             </div>
                             
-                            <p class="mb-3"><span id="error_message" class="text-danger fw-medium"></span></p> 
-                            
                             <button type="submit" id="submitBtn" class="btn btn-primary w-100 btn-lg d-flex align-items-center justify-content-center gap-2 py-3 mb-3">
                                 <span id="submitText">Create Account</span>
                                 <span id="submitSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
@@ -105,9 +103,6 @@
 
 <script>
 async function register() {
-    const errorMessage = document.getElementById('error_message');
-    errorMessage.textContent = '';
-    
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
     // Get form elements
@@ -118,21 +113,22 @@ async function register() {
 
     // Basic validation
     if (!email || !password || !passwordConfirm) {
-        errorMessage.textContent = 'All fields are required';
+        showError('All fields are required', 'Validation Error');
         return;
     }
     if (password !== passwordConfirm) {
-        errorMessage.textContent = 'Passwords do not match';
+        showError('Passwords do not match', 'Validation Error');
         return;
     }
     if (password.length < 8) {
-        errorMessage.textContent = 'Password must be at least 8 characters';
+        showError('Password must be at least 8 characters', 'Validation Error');
         return;
     }
     
     // Disable button during request
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Registering...';
+    document.getElementById('submitText').textContent = 'Registering...';
+    document.getElementById('submitSpinner').classList.remove('d-none');
     
     try {
         // Create payload
@@ -156,13 +152,14 @@ async function register() {
             // Redirect to login page
             window.location.href = '/login';
         } else {
-            errorMessage.textContent = data.message || 'Registration failed';
+            showError(data.message || 'Registration failed', 'Registration Error');
         }
     } catch (error) {
-        errorMessage.textContent = 'Network error. Please try again.';
+        showError('Network error. Please try again.', 'Connection Error');
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Register';
+        document.getElementById('submitText').textContent = 'Create Account';
+        document.getElementById('submitSpinner').classList.add('d-none');
     }
 }
 </script>
