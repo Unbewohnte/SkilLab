@@ -118,11 +118,10 @@ func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, re
 	parts := make([]domain.PartDTO, len(req.Parts))
 	for i, p := range req.Parts {
 		parts[i] = domain.PartDTO{
-			ID:      p.ID,
-			Title:   p.Title,
-			Content: p.Content,
-			Order:   p.Order,
-			Type:    p.Type,
+			ID:    p.ID,
+			Title: p.Title,
+			Order: p.Order,
+			Type:  p.Type,
 		}
 	}
 

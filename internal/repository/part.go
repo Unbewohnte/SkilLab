@@ -84,10 +84,9 @@ func (r *partRepository) UpdateCourseParts(ctx context.Context, courseID uuid.UU
 		// Update or create parts
 		for _, p := range parts {
 			updates := map[string]interface{}{
-				"title":   p.Title,
-				"content": p.Content,
-				"order":   p.Order,
-				"type":    p.Type,
+				"title": p.Title,
+				"order": p.Order,
+				"type":  p.Type,
 			}
 
 			if p.ID != uuid.Nil {
@@ -100,7 +99,6 @@ func (r *partRepository) UpdateCourseParts(ctx context.Context, courseID uuid.UU
 				newPart := domain.Part{
 					CourseID: courseID,
 					Title:    p.Title,
-					Content:  p.Content,
 					Order:    p.Order,
 					Type:     p.Type,
 				}

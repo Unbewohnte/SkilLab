@@ -212,7 +212,7 @@
                                     <div class="card-body p-4">
                                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4">
                                             <div class="d-flex align-items-center">
-                                                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle me-3" 
+                                                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle me-3 part-number" 
                                                       style="width: 32px; height: 32px; font-weight: 500;">
                                                     {{ .Order }}
                                                 </span>
@@ -251,19 +251,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                        
-                                        <div class="mb-4">
-                                            <label class="form-label fw-medium mb-2">Content</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text bg-light border-end-0">
-                                                    <i class="bi bi-card-text text-primary"></i>
-                                                </span>
-                                                <textarea class="form-control border-start-0 part-content" 
-                                                          rows="6" required minlength="10">{{ .Content }}</textarea>
-                                            </div>
-                                        </div>
-                                        
+                                        </div>    
                                         <div class="mb-4">
                                             <label class="form-label fw-medium mb-2">Part Type</label>
                                             <select class="form-select part-type" style="max-width: 350px;">
@@ -445,10 +433,6 @@ function addNewPart() {
                 <input type="text" class="form-control part-title" required minlength="3">
             </div>
             <div class="mb-3">
-                <label class="form-label">Content</label>
-                <textarea class="form-control part-content" rows="4" required minlength="10"></textarea>
-            </div>
-            <div class="mb-3">
                 <label class="form-label">Order</label>
                 <input type="number" class="form-control part-order" min="1" value="${partCounter}">
             </div>
@@ -522,7 +506,6 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
     parts.forEach(part => {
         const id = part.querySelector('.part-id').value;
         const title = part.querySelector('.part-title').value.trim();
-        const content = part.querySelector('.part-content').value.trim();
         const order = parseInt(part.querySelector('.part-order').value);
         const type = part.querySelector('.part-type').value;
         
@@ -532,28 +515,9 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
             return;
         }
         
-        if (!content || content.length < 10) {
-            showError("Part content must be at least 10 characters");
-            hasError = true;
-            return;
-        }
-
-        // Collect test cases
-        const testCases = [];
-        if (type === 'coding') {
-            part.querySelectorAll('.test-case-item').forEach(tc => {
-                testCases.push({
-                    input: tc.querySelector('.test-case-input').value,
-                    expectedOutput: tc.querySelector('.test-case-output').value,
-                    visible: tc.querySelector('.test-case-visible').checked
-                });
-            });
-        }
-        
         courseData.parts.push({
             id: id || null, // Send null for new parts
             title: title,
-            content: content,
             order: order,
             type: type,
         });
@@ -593,41 +557,6 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
         submitBtn.innerHTML = 'Save Changes';
     }
 });
-
-function addTestCase(button) {
-    const container = button.closest('.test-cases-container');
-    const list = container.querySelector('.test-cases-list');
-    
-    const testCaseId = 'tc-' + Math.random().toString(36).substr(2, 9);
-    const testCaseHtml = `
-    <div class="card mb-2 test-case-item" id="${testCaseId}">
-        <div class="card-body">
-            <div class="d-flex justify-content-between mb-2">
-                <div class="form-check form-switch">
-                    <input class="form-check-input test-case-visible" type="checkbox" checked>
-                    <label class="form-check-label">Visible to students</label>
-                </div>
-                <button type="button" class="btn btn-sm btn-danger" onclick="removeTestCase('${testCaseId}')">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </div>
-            <div class="mb-2">
-                <label class="form-label">Input</label>
-                <textarea class="form-control test-case-input" rows="2"></textarea>
-            </div>
-            <div class="mb-2">
-                <label class="form-label">Expected Output</label>
-                <textarea class="form-control test-case-output" rows="2"></textarea>
-            </div>
-        </div>
-    </div>`;
-    
-    list.insertAdjacentHTML('beforeend', testCaseHtml);
-}
-
-function removeTestCase(id) {
-    document.getElementById(id)?.remove();
-}
 
 // Only attach if element exists
 const editFileForm = document.getElementById('editFileForm');
