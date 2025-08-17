@@ -385,6 +385,17 @@ func (h *PageHandler) Part(c *gin.Context) {
 	ctx["TotalUsers"] = totalUsers
 	ctx["RecentCompletions"] = recentCompletions
 
+	isEnrolled := false
+	user, _ := c.Get("user")
+	if user.(*domain.User) != nil {
+		isEnrolled, _ = h.enrollmentService.IsEnrolled(
+			context.Background(),
+			user.(*domain.User).ID,
+			courseID,
+		)
+	}
+	ctx["IsEnrolled"] = isEnrolled
+
 	c.HTML(http.StatusOK, "part", ctx)
 }
 

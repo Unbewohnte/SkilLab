@@ -13,20 +13,28 @@ import (
 )
 
 type AuthMiddleware struct {
-	db            *gorm.DB
-	tm            *jwt.TokenManager
-	userRepo      repository.UserRepository
-	courseService *service.CourseService
-	partService   *service.PartService
+	db                *gorm.DB
+	tm                *jwt.TokenManager
+	userRepo          repository.UserRepository
+	courseService     *service.CourseService
+	partService       *service.PartService
+	enrollmentService *service.EnrollmentService
 }
 
-func NewAuthMiddleware(db *gorm.DB, tm *jwt.TokenManager, courseService *service.CourseService, partService *service.PartService) *AuthMiddleware {
+func NewAuthMiddleware(
+	db *gorm.DB,
+	tm *jwt.TokenManager,
+	courseService *service.CourseService,
+	partService *service.PartService,
+	enrollmentService *service.EnrollmentService,
+) *AuthMiddleware {
 	return &AuthMiddleware{
-		db:            db,
-		tm:            tm,
-		userRepo:      repository.NewUserRepository(db),
-		courseService: courseService,
-		partService:   partService,
+		db:                db,
+		tm:                tm,
+		userRepo:          repository.NewUserRepository(db),
+		courseService:     courseService,
+		partService:       partService,
+		enrollmentService: enrollmentService,
 	}
 }
 
@@ -169,4 +177,49 @@ func (m *AuthMiddleware) GetUserFromToken(c *gin.Context) *domain.User {
 	}
 
 	return user
+}
+
+// RequiresCourseEnrollment checks if user is enrolled in the course or is the creator
+func (m *AuthMiddleware) RequiresCourseEnrollment() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// Get course ID from path
+		courseIDStr := c.Param("courseId")
+		courseID, err := uuid.Parse(courseIDStr)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+			return
+		}
+
+		// Get user from context
+		user, exists := c.Get("user")
+		if !exists {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
+			return
+		}
+		currentUser := user.(*domain.User)
+
+		// Check if user is course creator
+		isCreator, err := m.courseService.IsCourseCreator(c, courseID, currentUser.ID)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify course ownership"})
+			return
+		}
+		if isCreator {
+			c.Next()
+			return
+		}
+
+		// Check if user is enrolled
+		isEnrolled, err := m.enrollmentService.IsEnrolled(c, currentUser.ID, courseID)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify enrollment"})
+			return
+		}
+		if !isEnrolled {
+			c.AbortWithStatusJSON(http.StatusForbidden, domain.ErrorResponse{Message: "You are not enrolled in this course"})
+			return
+		}
+
+		c.Next()
+	}
 }

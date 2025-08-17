@@ -169,7 +169,7 @@ func main() {
 			submissionHandler,
 			enrollmentHandler,
 		),
-		app.NewServices(courseService, partService),
+		app.NewServices(courseService, partService, enrollmentService),
 	)
 
 	// Start server

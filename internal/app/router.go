@@ -45,18 +45,30 @@ func NewHandlers(
 }
 
 type Services struct {
-	CourseService *service.CourseService
-	PartService   *service.PartService
+	CourseService     *service.CourseService
+	PartService       *service.PartService
+	EnrollmentService *service.EnrollmentService
 }
 
-func NewServices(courseService *service.CourseService, partService *service.PartService) Services {
+func NewServices(
+	courseService *service.CourseService,
+	partService *service.PartService,
+	enrollmentService *service.EnrollmentService,
+) Services {
 	return Services{
-		CourseService: courseService,
-		PartService:   partService,
+		CourseService:     courseService,
+		PartService:       partService,
+		EnrollmentService: enrollmentService,
 	}
 }
 
-func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handlers Handlers, services Services) *gin.Engine {
+func NewRouter(
+	wdir string,
+	db *gorm.DB,
+	tokenManager *jwt.TokenManager,
+	handlers Handlers,
+	services Services,
+) *gin.Engine {
 	router := gin.Default()
 
 	// CORS configuration
@@ -121,6 +133,7 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		tokenManager,
 		services.CourseService,
 		services.PartService,
+		services.EnrollmentService,
 	)
 	csrfMiddleware := middleware.CSRFMiddleware(tokenManager)
 
@@ -231,8 +244,8 @@ func NewRouter(wdir string, db *gorm.DB, tokenManager *jwt.TokenManager, handler
 		public.GET("/registration", handlers.pageHandler.Registration)
 		public.GET("/about", handlers.pageHandler.About)
 		public.GET("/courses/:courseId", handlers.pageHandler.Course)
-		public.GET("/courses/:courseId/parts/:partId", handlers.pageHandler.Part)
 		public.GET("/courses/:courseId/files/:fileId", handlers.courseHandler.DownloadFile)
+		public.GET("/courses/:courseId/parts/:partId", handlers.pageHandler.Part) // Enrollment protection is handled in the template
 	}
 
 	// Protected page routes (authenticated users with site.view)
