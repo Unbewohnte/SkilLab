@@ -157,10 +157,14 @@ func getLanguageImage(lang string) string {
 	switch lang {
 	case "python":
 		return "skillab-python:latest"
-	case "javascript":
-		return "skillab-node:latest"
+	case "nodejs":
+		return "skillab-nodejs:latest"
 	case "go":
 		return "skillab-golang:latest"
+	case "cpp":
+		return "skillab-cpp:latest"
+	case "java":
+		return "skillab-java:latest"
 	default:
 		return "skillab-generic:latest"
 	}
@@ -196,10 +200,14 @@ func getFileExtension(lang string) string {
 	switch lang {
 	case "python":
 		return "py"
-	case "javascript":
-		return "js"
 	case "go":
 		return "go"
+	case "nodejs":
+		return "js"
+	case "cpp":
+		return "cpp"
+	case "java":
+		return "java"
 	default:
 		return "txt"
 	}
