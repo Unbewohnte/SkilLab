@@ -22,17 +22,12 @@ func (d *Duration) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	return nil
 }
 
-type Storage struct {
-	Path string `yaml:"path"`
-}
-
 type Config struct {
 	Server   `yaml:"server" json:"server"`
 	Database `yaml:"database" json:"database"`
 	Sandbox  `yaml:"sandbox" json:"sandbox"`
 	Auth     `yaml:"auth" json:"auth"`
 	Roles    `yaml:"roles" json:"roles"`
-	Storage  `yaml:"storage"`
 }
 
 type Server struct {

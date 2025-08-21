@@ -33,14 +33,6 @@ func main() {
 		panic(err)
 	}
 
-	// Create storage directory
-	storagePath := filepath.Join(exeDir, cfg.Storage.Path)
-	if _, err := os.Stat(storagePath); os.IsNotExist(err) {
-		if err := os.MkdirAll(storagePath, 0755); err != nil {
-			panic(fmt.Sprintf("Failed to create storage directory: %v", err))
-		}
-	}
-
 	// Initialize database
 	connStr := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
 		cfg.Database.Host,
@@ -96,7 +88,7 @@ func main() {
 	courseRepo := repository.NewCourseRepository(gormDB)
 	partRepo := repository.NewPartRepository(gormDB)
 	completionRepo := repository.NewCompletionRepository(gormDB)
-	courseService := service.NewCourseService(courseRepo, partRepo, completionRepo, storagePath)
+	courseService := service.NewCourseService(courseRepo, partRepo, completionRepo)
 	submissionRepo := repository.NewSubmissionRepository(gormDB)
 	submissionService := service.NewSubmissionService(submissionRepo)
 	dockerExec, err := sandbox.NewDockerExecutor()

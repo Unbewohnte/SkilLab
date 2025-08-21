@@ -17,8 +17,9 @@ type CourseFile struct {
 	ID         uuid.UUID      `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	CourseID   uuid.UUID      `gorm:"type:uuid;not null"`
 	Name       string         `gorm:"size:255;not null"`
-	Path       string         `gorm:"not null"` // Storage path
-	Size       int64          `gorm:"not null"` // File size in bytes
+	Data       []byte         `gorm:"type:bytea;not null"` // File content stored directly in DB
+	Size       int64          `gorm:"not null"`            // File size in bytes
+	MimeType   string         `gorm:"size:100"`            // Store MIME type for proper content handling
 	Visibility FileVisibility `gorm:"type:varchar(20);not null;default:'private'"`
 	CreatedAt  time.Time      `gorm:"not null"`
 }

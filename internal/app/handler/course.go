@@ -279,7 +279,7 @@ func (h *CourseHandler) AddFile(c *gin.Context) {
 		return
 	}
 
-	log.Printf("AddFile: Successfully added file, ID: %s, Path: %s", addedFile.ID.String(), addedFile.Path) // Log success
+	log.Printf("AddFile: Successfully added file, ID: %s; Name: %s", addedFile.ID.String(), addedFile.Name) // Log success
 	c.JSON(http.StatusCreated, addedFile)
 }
 
@@ -336,9 +336,13 @@ func (h *CourseHandler) DownloadFile(c *gin.Context) {
 	}
 
 	log.Printf("DownloadFile: Serving file (fileID: %s, name: %s)", file.ID.String(), file.Name)
-	// Set headers
+
+	// Set appropriate headers
 	c.Header("Content-Disposition", "attachment; filename="+file.Name)
-	c.Data(http.StatusOK, "application/octet-stream", data)
+	c.Header("Content-Type", file.MimeType)
+	c.Header("Content-Length", fmt.Sprintf("%d", file.Size))
+
+	c.Data(http.StatusOK, file.MimeType, data)
 }
 
 func (h *CourseHandler) AddPartFiles(c *gin.Context) {
