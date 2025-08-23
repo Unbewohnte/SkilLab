@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -19,6 +20,7 @@ type PartService struct {
 	courseRepo     repository.CourseRepository
 	grader         GraderService
 	completionRepo repository.CompletionRepository
+	mediaRepo      repository.PartMediaRepository
 }
 
 func NewPartService(
@@ -27,6 +29,7 @@ func NewPartService(
 	courseRepo repository.CourseRepository,
 	grader GraderService,
 	completionRepo repository.CompletionRepository,
+	mediaRepo repository.PartMediaRepository,
 ) *PartService {
 	return &PartService{
 		repo:           repo,
@@ -34,6 +37,7 @@ func NewPartService(
 		courseRepo:     courseRepo,
 		grader:         grader,
 		completionRepo: completionRepo,
+		mediaRepo:      mediaRepo,
 	}
 }
 
@@ -229,6 +233,13 @@ func (s *PartService) GetFull(
 		}
 	}
 
+	media, err := s.mediaRepo.GetByPartID(ctx, partID)
+	if err != nil {
+		return part, nil
+	}
+
+	part.Media = media
+
 	return part, nil
 }
 
@@ -241,4 +252,47 @@ func (s *PartService) DownloadPartFile(
 		return nil, nil, err
 	}
 	return file.Content, file, nil
+}
+
+func (s *PartService) AddMedia(ctx context.Context, partID uuid.UUID, fileName string, data []byte, mimeType string) (*domain.PartMedia, error) {
+	// Determine media type from mimeType
+	var mediaType domain.MediaType
+	switch {
+	case strings.HasPrefix(mimeType, "image/"):
+		mediaType = domain.MediaTypeImage
+	case strings.HasPrefix(mimeType, "video/"):
+		mediaType = domain.MediaTypeVideo
+	case strings.HasPrefix(mimeType, "audio/"):
+		mediaType = domain.MediaTypeAudio
+	default:
+		return nil, errors.New("unsupported media type")
+	}
+
+	media := &domain.PartMedia{
+		ID:        uuid.New(),
+		PartID:    partID,
+		FileName:  fileName,
+		Data:      data,
+		MimeType:  mimeType,
+		MediaType: mediaType,
+		CreatedAt: time.Now(),
+	}
+
+	if err := s.mediaRepo.Create(ctx, media); err != nil {
+		return nil, err
+	}
+
+	return media, nil
+}
+
+func (s *PartService) GetMedia(ctx context.Context, mediaID uuid.UUID) (*domain.PartMedia, error) {
+	return s.mediaRepo.GetByID(ctx, mediaID)
+}
+
+func (s *PartService) GetPartMedia(ctx context.Context, partID uuid.UUID) ([]domain.PartMedia, error) {
+	return s.mediaRepo.GetByPartID(ctx, partID)
+}
+
+func (s *PartService) DeleteMedia(ctx context.Context, mediaID uuid.UUID) error {
+	return s.mediaRepo.Delete(ctx, mediaID)
 }

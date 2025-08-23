@@ -24,6 +24,7 @@ type Handlers struct {
 	codeHandler       *handler.CodeHandler
 	submissionHandler *handler.SubmissionHandler
 	enrollmentHandler *handler.EnrollmentHandler
+	partHandler       *handler.PartHandler
 }
 
 func NewHandlers(
@@ -33,6 +34,7 @@ func NewHandlers(
 	code *handler.CodeHandler,
 	submission *handler.SubmissionHandler,
 	enrollment *handler.EnrollmentHandler,
+	partHandler *handler.PartHandler,
 ) Handlers {
 	return Handlers{
 		authHandler:       auth,
@@ -41,6 +43,7 @@ func NewHandlers(
 		codeHandler:       code,
 		submissionHandler: submission,
 		enrollmentHandler: enrollment,
+		partHandler:       partHandler,
 	}
 }
 
@@ -226,6 +229,10 @@ func NewRouter(
 			authMiddleware.RequiresPermOrOwnerCourse("courses.delete"),
 			handlers.courseHandler.DeletePartFile,
 		)
+
+		authAPI.POST("/parts/:partId/media", handlers.partHandler.AddMedia)
+		authAPI.GET("/media/:mediaId", handlers.partHandler.GetMedia)
+		authAPI.DELETE("/media/:mediaId", handlers.partHandler.DeleteMedia)
 
 		authAPI.POST("/courses/:courseId/enroll", handlers.enrollmentHandler.Enroll)
 		authAPI.DELETE("/courses/:courseId/unenroll", handlers.enrollmentHandler.Unenroll)

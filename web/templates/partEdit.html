@@ -107,7 +107,85 @@
                             </div>
                         </div>
                     </div>
-                    
+
+                    <!-- Media -->
+                    <div class="alert alert-info mt-3">
+                        <h6 class="fw-bold"><i class="bi bi-info-circle me-2"></i>Media Syntax</h6>
+                        <p class="mb-1">To embed media in your content, use:</p>
+                        <code>[media:{media-id}]</code>
+                        <p class="mb-0 mt-2">Where <code>{media-id}</code> is the ID of an uploaded media file.</p>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                                    <i class="bi bi-images text-primary" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <h2 class="h3 fw-bold mb-0">Media Files</h2>
+                                <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addMediaBtn">
+                                    <i class="bi bi-plus-circle"></i> Add Media
+                                </button>
+                            </div>
+                            
+                            <div id="mediaUploadContainer" class="mb-4 d-none">
+                                <div class="input-group">
+                                    <input type="file" class="form-control" id="mediaUpload" accept="image/*,video/*,audio/*">
+                                    <button class="btn btn-success" id="uploadMediaBtn" type="button">
+                                        <i class="bi bi-upload"></i> Upload
+                                    </button>
+                                </div>
+                                <div class="form-text">Supported formats: Images (JPG, PNG, GIF), Videos (MP4, WebM), Audio (MP3, WAV)</div>
+                            </div>
+                            
+                            {{ if .Part.Media }}
+                            <div class="row g-3" id="mediaList">
+                                {{ range .Part.Media }}
+                                <div class="col-md-3">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body p-3">
+                                            {{ if eq .MediaType "image" }}
+                                            <img src="/api/v1/media/{{ .ID }}" alt="{{ .FileName }}" class="img-fluid rounded mb-2" style="height: 100px; object-fit: cover;">
+                                            {{ else if eq .MediaType "video" }}
+                                            <div class="bg-dark rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                                                <i class="bi bi-play-btn-fill text-white" style="font-size: 2rem;"></i>
+                                            </div>
+                                            {{ else if eq .MediaType "audio" }}
+                                            <div class="bg-secondary rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                                                <i class="bi bi-music-note-beamed text-white" style="font-size: 2rem;"></i>
+                                            </div>
+                                            {{ end }}
+                                            
+                                            <h6 class="fw-bold mb-1 text-truncate">{{ .FileName }}</h6>
+                                            <div class="d-flex justify-content-between">
+                                                <small class="text-muted">{{ .CreatedAt.Format "Jan 2" }}</small>
+                                                <button type="button" class="btn btn-sm btn-outline-danger delete-media" data-id="{{ .ID }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+
+                                                <!-- Embed Button -->
+                                                <div class="mt-2">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary btn-embed" 
+                                                            title="Copy embed tag to clipboard"
+                                                             data-media-id="{{ .ID }}">
+                                                        📎 Embed
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{ end }}
+                            </div>
+                            {{ else }}
+                            <div class="text-center py-5 border rounded-3 bg-light">
+                                <i class="bi bi-images text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-3">No media files added yet</p>
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+
                     <!-- Conditionally show test cases for coding parts -->
                     <div class="card border-0 shadow-sm mb-4" id="testCasesSection" {{ if ne .Part.Type "coding" }}style="display: none;"{{ end }}>
                         <div class="card-body p-4">
@@ -573,7 +651,133 @@
                 });
             }
         });
+
+        // Media upload functionality
+        document.getElementById('addMediaBtn').addEventListener('click', () => {
+            document.getElementById('mediaUploadContainer').classList.toggle('d-none');
+        });
+
+        document.getElementById('uploadMediaBtn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('mediaUpload');
+            if (fileInput.files.length === 0) {
+                alert('Please select a media file');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('media', fileInput.files[0]);
+
+            try {
+                const response = await fetch(`/api/v1/parts/${partId}/media`, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include',
+                    headers: {
+                        'X-CSRF-Token': csrfToken,
+                    }
+                });
+
+                if (response.ok) {
+                    const media = await response.json();
+                    addMediaToUI(media);
+                    fileInput.value = '';
+                    document.getElementById('mediaUploadContainer').classList.add('d-none');
+                } else {
+                    throw new Error('Failed to upload media');
+                }
+            } catch (error) {
+                alert('Error uploading media: ' + error.message);
+            }
+        });
+
+        function addMediaToUI(media) {
+            const mediaList = document.getElementById('mediaList') || document.createElement('div');
+            mediaList.id = 'mediaList';
+            mediaList.className = 'row g-3';
+            
+            const mediaHtml = `
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body p-3">
+                            ${media.MediaType === 'image' ? 
+                                `<img src="/media/${media.ID}" alt="${media.FileName}" class="img-fluid rounded mb-2" style="height: 100px; object-fit: cover;">` :
+                            media.MediaType === 'video' ?
+                                `<div class="bg-dark rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                                    <i class="bi bi-play-btn-fill text-white" style="font-size: 2rem;"></i>
+                                </div>` :
+                                `<div class="bg-secondary rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                                    <i class="bi bi-music-note-beamed text-white" style="font-size: 2rem;"></i>
+                                </div>`
+                            }
+                            
+                            <h6 class="fw-bold mb-1 text-truncate">${media.FileName}</h6>
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">${new Date().toLocaleDateString()}</small>
+                                <button type="button" class="btn btn-sm btn-outline-danger delete-media" data-id="${media.ID}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            mediaList.innerHTML += mediaHtml;
+            
+            if (!document.getElementById('mediaList')) {
+                document.querySelector('#mediaUploadContainer').after(mediaList);
+            }
+        }
+
+        // Media deletion
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-media') || e.target.closest('.delete-media')) {
+                const button = e.target.closest('.delete-media');
+                const mediaId = button.dataset.id;
+                
+                if (confirm('Are you sure you want to delete this media file?')) {
+                    fetch(`/api/v1/media/${mediaId}`, {
+                        method: 'DELETE',
+                        credentials: 'include',
+                        headers: {
+                            'X-CSRF-Token': csrfToken,
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            button.closest('.col-md-3').remove();
+                        } else {
+                            alert('Failed to delete media');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting media:', error);
+                        alert('Error deleting media');
+                    });
+                }
+            }
+        });
+
+
+        // Copy media tag button logic
+        document.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('btn-embed') || e.target.closest('.btn-embed')) {
+                const btn = e.target.closest('.btn-embed');
+                const mediaId = btn.getAttribute('data-media-id');
+                const tag = `[media:${mediaId}]`;
+
+                try {
+                    await navigator.clipboard.writeText(tag);
+                    alert(`✅ Copied: ${tag}`);
+                } catch (err) {
+                    console.error('Copy failed:', err);
+                    alert('Copy failed. Please try again.');
+                }
+            }
+        });
     });
+
+
 </script>
     
     <style>

@@ -81,6 +81,47 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Media -->
+                {{ if and .Part.Media .IsCreator}}
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                                    <i class="bi bi-images text-primary" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <h2 class="h3 fw-bold mb-0">Media</h2>
+                            </div>
+                            
+                            <div class="row g-3">
+                                {{ range .Part.Media }}
+                                <div class="col-md-4">
+                                    <div class="card border-0 bg-light h-100">
+                                        <div class="card-body p-3">
+                                            {{ if eq .MediaType "image" }}
+                                            <img src="/api/v1/media/{{ .ID }}" alt="{{ .FileName }}" class="img-fluid rounded mb-2" style="max-height: 200px; object-fit: cover;">
+                                            {{ else if eq .MediaType "video" }}
+                                            <video controls class="w-100 rounded mb-2" style="max-height: 200px;">
+                                                <source src="/api/v1/media/{{ .ID }}" type="{{ .MimeType }}">
+                                                Your browser does not support the video tag.
+                                            </video>
+                                            {{ else if eq .MediaType "audio" }}
+                                            <audio controls class="w-100 mb-2">
+                                                <source src="/api/v1/media/{{ .ID }}" type="{{ .MimeType }}">
+                                                Your browser does not support the audio element.
+                                            </audio>
+                                            {{ end }}
+                                            
+                                            <h6 class="fw-bold mb-1 text-truncate">{{ .FileName }}</h6>
+                                            <small class="text-muted">{{ .CreatedAt.Format "Jan 2, 2006" }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{ end }}
+                            </div>
+                        </div>
+                    </div>
+                {{ end }}
                 
                 {{ if and .IsAuthenticated (eq .Part.Type "coding") }}
                 <!-- Code Submission -->

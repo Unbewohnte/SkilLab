@@ -350,11 +350,23 @@ func (h *PageHandler) Part(c *gin.Context) {
 		part, _ = h.partService.GetFull(c.Request.Context(), partID, uuid.Nil)
 	}
 
-	part.Content, err = utils.RenderMarkdown(part.Content)
-	if err != nil {
-		// Handle error or keep original content
-		part.Content = "Error rendering markdown: " + err.Error()
+	// Create media map for markdown rendering
+	mediaMap := make(map[string]utils.MediaInfo)
+	for _, media := range part.Media {
+		mediaMap[media.ID.String()] = utils.MediaInfo{
+			ID:       media.ID.String(),
+			Type:     string(media.MediaType),
+			MimeType: media.MimeType,
+			FileName: media.FileName,
+		}
 	}
+
+	content, err := utils.RenderMarkdownWithMedia(part.Content, mediaMap, "/api/v1/media")
+	if err != nil {
+		// Fallback to basic rendering
+		content, _ = utils.RenderMarkdown(part.Content)
+	}
+	part.Content = content
 
 	// Get completion stats (for creators)
 	var completionRate float64
