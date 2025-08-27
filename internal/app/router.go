@@ -25,6 +25,7 @@ type Handlers struct {
 	submissionHandler *handler.SubmissionHandler
 	enrollmentHandler *handler.EnrollmentHandler
 	partHandler       *handler.PartHandler
+	adminHandler      *handler.AdminHandler
 }
 
 func NewHandlers(
@@ -35,6 +36,7 @@ func NewHandlers(
 	submission *handler.SubmissionHandler,
 	enrollment *handler.EnrollmentHandler,
 	partHandler *handler.PartHandler,
+	adminHandler *handler.AdminHandler,
 ) Handlers {
 	return Handlers{
 		authHandler:       auth,
@@ -44,6 +46,7 @@ func NewHandlers(
 		submissionHandler: submission,
 		enrollmentHandler: enrollment,
 		partHandler:       partHandler,
+		adminHandler:      adminHandler,
 	}
 }
 
@@ -279,6 +282,19 @@ func NewRouter(
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
 			handlers.pageHandler.PartEdit,
 		)
+	}
+
+	adminGroup := router.Group("/admin")
+	adminGroup.Use(
+		authContext,
+		authMiddleware.JWTAuthorization(),
+		authMiddleware.RequiresPerm("*"), // Which only admins have
+	)
+	{
+		adminGroup.GET("/", handlers.pageHandler.AdminPanel)
+		adminGroup.GET("/stats", handlers.adminHandler.GetStats)
+		adminGroup.GET("/activities", handlers.adminHandler.GetRecentActivities)
+		adminGroup.POST("/log", handlers.adminHandler.LogAction)
 	}
 
 	return router

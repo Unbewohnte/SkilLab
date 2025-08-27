@@ -21,6 +21,7 @@ type PageHandler struct {
 	partService       *service.PartService
 	completionService *service.CompletionService
 	enrollmentService *service.EnrollmentService
+	adminService      *service.AdminService
 }
 
 func NewPageHandler(
@@ -30,6 +31,7 @@ func NewPageHandler(
 	partService *service.PartService,
 	completionService *service.CompletionService,
 	enrollmentService *service.EnrollmentService,
+	adminService *service.AdminService,
 ) *PageHandler {
 	return &PageHandler{
 		courseService:     courseService,
@@ -38,6 +40,7 @@ func NewPageHandler(
 		partService:       partService,
 		completionService: completionService,
 		enrollmentService: enrollmentService,
+		adminService:      adminService,
 	}
 }
 
@@ -455,4 +458,27 @@ func (h *PageHandler) PartEdit(c *gin.Context) {
 	ctx["IsCreator"] = isCreator
 
 	c.HTML(http.StatusOK, "partEdit", ctx)
+}
+
+func (h *PageHandler) AdminPanel(c *gin.Context) {
+	stats, err := h.adminService.GetStats(c.Request.Context())
+	if err != nil {
+		log.Printf("Failed to get stats for admin page: %s", err)
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get admin statistics"})
+		return
+	}
+
+	activities, err := h.adminService.GetRecentActivities(c.Request.Context(), 10)
+	if err != nil {
+		log.Printf("Failed to get recent activities for admin page: %s", err)
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get recent activities"})
+		return
+	}
+
+	ctx := h.baseContext(c)
+	ctx["Activities"] = activities
+	ctx["Stats"] = stats
+	ctx["Title"] = "Admin panel"
+
+	c.HTML(http.StatusOK, "admin", ctx)
 }

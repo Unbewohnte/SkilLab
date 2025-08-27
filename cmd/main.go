@@ -67,6 +67,7 @@ func main() {
 		&domain.PartFile{},
 		&domain.Enrollment{},
 		&domain.PartMedia{},
+		&domain.AdminAction{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {
@@ -116,6 +117,11 @@ func main() {
 	enrollmentService := service.NewEnrollmentService(userCourseRepo, courseRepo)
 	enrollmentHandler := handler.NewEnrollmentHandler(enrollmentService)
 
+	adminRepo := repository.NewAdminRepository(gormDB)
+	adminService := service.NewAdminService(adminRepo, userRepo)
+	adminHandler := handler.NewAdminHandler(adminService)
+	partHandler := handler.NewPartHandler(partService)
+
 	pageHandler := handler.NewPageHandler(
 		courseService,
 		userRepo,
@@ -123,9 +129,8 @@ func main() {
 		partService,
 		completionService,
 		enrollmentService,
+		adminService,
 	)
-
-	partHandler := handler.NewPartHandler(partService)
 
 	// Migrate roles
 	ctx := context.Background()
@@ -166,6 +171,7 @@ func main() {
 			submissionHandler,
 			enrollmentHandler,
 			partHandler,
+			adminHandler,
 		),
 		app.NewServices(courseService, partService, enrollmentService),
 	)

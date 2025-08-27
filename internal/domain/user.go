@@ -12,6 +12,7 @@ type User struct {
 	PasswordHash string    `gorm:"not null"`
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
+	LastLogin    time.Time
 	IsActive     bool   `gorm:"default:true;not null"`
 	IsPremium    bool   `gorm:"default:false;not null"`
 	Roles        []Role `gorm:"many2many:user_roles;constraint:OnDelete:CASCADE;"`
