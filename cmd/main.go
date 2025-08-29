@@ -68,6 +68,7 @@ func main() {
 		&domain.Enrollment{},
 		&domain.PartMedia{},
 		&domain.AdminAction{},
+		&domain.Thumbnail{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {

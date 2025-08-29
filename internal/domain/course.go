@@ -24,6 +24,15 @@ type CourseFile struct {
 	CreatedAt  time.Time      `gorm:"not null"`
 }
 
+type Thumbnail struct {
+	ID        uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	CourseID  uuid.UUID `gorm:"type:uuid;not null;unique"` // One thumbnail per course
+	Data      []byte    `gorm:"type:bytea;not null"`       // Image data
+	MimeType  string    `gorm:"size:100;not null"`         // Image MIME type
+	Size      int64     `gorm:"not null"`                  // File size in bytes
+	CreatedAt time.Time `gorm:"not null"`
+}
+
 type AddFileRequest struct {
 	Name       string         `json:"name"`
 	Visibility FileVisibility `json:"visibility"`
@@ -38,7 +47,6 @@ type Course struct {
 	ID             uuid.UUID    `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	CreatorID      uuid.UUID    `gorm:"type:uuid;not null"` // Foreign key to User
 	Title          string       `gorm:"size:255;not null"`
-	Thumbnail      string       `gorm:"size:512"` // URL to thumbnail image
 	Summary        string       `gorm:"type:text;not null"`
 	Public         bool         `gorm:"default:false"`
 	CreatedAt      time.Time    `gorm:"not null"`
@@ -49,15 +57,15 @@ type Course struct {
 	TotalParts     int          `gorm:"-" json:"totalParts"`
 	Progress       float64      `gorm:"-" json:"progress"`
 	Files          []CourseFile `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"`
+	Thumbnail      Thumbnail    `gorm:"foreignKey:CourseID;constraint:OnDelete:CASCADE"` // Embedded thumbnail
 }
 
 type UpdateCourseRequest struct {
-	Title     string    `json:"title"`
-	Summary   string    `json:"summary"`
-	Thumbnail string    `json:"thumbnail"`
-	Public    bool      `json:"public"`
-	Parts     []PartDTO `json:"parts"`
-	Tags      []string  `json:"tags"`
+	Title   string    `json:"title"`
+	Summary string    `json:"summary"`
+	Public  bool      `json:"public"`
+	Parts   []PartDTO `json:"parts"`
+	Tags    []string  `json:"tags"`
 }
 
 type CoursePagination struct {

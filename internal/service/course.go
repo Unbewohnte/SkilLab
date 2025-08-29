@@ -4,11 +4,14 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
+	"errors"
+	"log"
 	"math"
 	"net/http"
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type CourseService struct {
@@ -29,10 +32,16 @@ func NewCourseService(
 	}
 }
 
+type ThumbnailData struct {
+	FileName string `json:"file_name"`
+	Data     []byte `json:"data"`
+	MimeType string `json:"mime_type"`
+}
+
 type CreateCourseRequest struct {
 	CreatorID uuid.UUID     `json:"creator_id"`
 	Title     string        `json:"title"`
-	Thumbnail string        `json:"thumbnail"`
+	Thumbnail ThumbnailData `json:"thumbnail"`
 	Summary   string        `json:"summary"`
 	Public    bool          `json:"public"`
 	Parts     []PartRequest `json:"parts"`
@@ -64,7 +73,6 @@ func (s *CourseService) CreateCourse(ctx context.Context, req CreateCourseReques
 	course := &domain.Course{
 		CreatorID: req.CreatorID,
 		Title:     req.Title,
-		Thumbnail: req.Thumbnail,
 		Summary:   req.Summary,
 		Public:    req.Public,
 		CreatedAt: now,
@@ -101,6 +109,25 @@ func (s *CourseService) CreateCourse(ctx context.Context, req CreateCourseReques
 		return nil, err
 	}
 
+	// Add thumbnail if provided
+	if len(req.Thumbnail.Data) > 0 {
+		thumbnail := &domain.Thumbnail{
+			ID:        uuid.New(),
+			Data:      req.Thumbnail.Data,
+			MimeType:  req.Thumbnail.MimeType,
+			Size:      int64(len(req.Thumbnail.Data)),
+			CreatedAt: now,
+		}
+
+		if err := s.courseRepo.AddThumbnail(ctx, course.ID, thumbnail); err != nil {
+			// If thumbnail creation fails, we still return the course but log the error
+			log.Printf("Failed to add thumbnail to course %s: %v", course.ID, err)
+		} else {
+			// Associate thumbnail with course
+			course.Thumbnail = *thumbnail
+		}
+	}
+
 	return course, nil
 }
 
@@ -125,11 +152,9 @@ func (s *CourseService) UpdateCourse(ctx context.Context, courseID uuid.UUID, re
 		return err
 	}
 
-	// Update course metadata
 	updates := map[string]interface{}{
 		"title":      req.Title,
 		"summary":    req.Summary,
-		"thumbnail":  req.Thumbnail,
 		"public":     req.Public,
 		"updated_at": time.Now(),
 	}
@@ -293,4 +318,49 @@ func (s *CourseService) DownloadFile(ctx context.Context, fileID uuid.UUID) ([]b
 	}
 
 	return file.Data, file, nil
+}
+
+func (s *CourseService) GetThumbnail(ctx context.Context, courseID uuid.UUID) (*domain.Thumbnail, error) {
+	return s.courseRepo.GetThumbnail(ctx, courseID)
+}
+
+func (s *CourseService) UpdateThumbnail(ctx context.Context, courseID uuid.UUID, thumbnail *domain.Thumbnail) error {
+	// Check if thumbnail already exists
+	existing, err := s.courseRepo.GetThumbnail(ctx, courseID)
+	if err != nil {
+		return err
+	}
+
+	if existing == nil {
+		// Create new thumbnail
+		return s.courseRepo.AddThumbnail(ctx, courseID, thumbnail)
+	}
+
+	// Update existing thumbnail
+	return s.courseRepo.UpdateThumbnail(ctx, courseID, thumbnail)
+}
+
+func (s *CourseService) UpdateCourseThumbnail(ctx context.Context, courseID uuid.UUID, thumbnailData ThumbnailData) error {
+	// Create or update thumbnail
+	thumbnail := &domain.Thumbnail{
+		ID:        uuid.New(),
+		Data:      thumbnailData.Data,
+		MimeType:  thumbnailData.MimeType,
+		Size:      int64(len(thumbnailData.Data)),
+		CreatedAt: time.Now(),
+	}
+
+	// Check if thumbnail already exists
+	existingThumbnail, err := s.courseRepo.GetThumbnail(ctx, courseID)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		return err
+	}
+
+	if existingThumbnail != nil {
+		// Update existing thumbnail
+		return s.courseRepo.UpdateThumbnail(ctx, courseID, thumbnail)
+	} else {
+		// Create new thumbnail
+		return s.courseRepo.AddThumbnail(ctx, courseID, thumbnail)
+	}
 }

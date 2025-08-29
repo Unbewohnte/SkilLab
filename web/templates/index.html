@@ -26,13 +26,18 @@
                 <div class="col">
                     <a href="/courses/{{ .ID }}" class="text-decoration-none text-reset course-card">
                         <div class="card h-100 border-0">
-                            {{ if .Thumbnail }}
-                            <img src="{{ .Thumbnail }}" alt="Course Thumbnail" class="card-img-top" style="aspect-ratio: 16/9;">
-                            {{ else }}
-                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="aspect-ratio: 16/9;">
-                                <span class="text-muted">No Thumbnail</span>
+                            <!-- Thumbnail -->
+                            <div class="mb-4 rounded-4 shadow-sm" style="min-height: 200px;">
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                                    {{ if .Thumbnail }}
+                                        <img src="/courses/{{ .ID }}/thumbnail" alt="Course thumbnail" class="img-fluid" style="max-height: 100%; max-width: 100%;">
+                                    {{ else }}
+                                        <div class="text-center text-muted" style="display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-image" style="font-size: 4rem; color: black;"></i>
+                                        </div>
+                                    {{ end }}
+                                </div>
                             </div>
-                            {{ end }}
                             <div class="card-body">
                                 <h3 class="card-title h5 mb-3">{{ .Title }}</h3>
                                 

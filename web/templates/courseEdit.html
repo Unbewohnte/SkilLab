@@ -50,15 +50,24 @@
                                 
                                 <div class="col-md-6">
                                     <div class="mb-4">
-                                        <label for="thumbnailUrl" class="form-label fw-medium mb-2">Thumbnail URL</label>
+                                        <label for="thumbnailFile" class="form-label fw-medium mb-2">Course Thumbnail</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light border-end-0">
                                                 <i class="bi bi-image text-primary"></i>
                                             </span>
-                                            <input type="url" class="form-control border-start-0" id="thumbnailUrl" 
-                                                   value="{{ .Course.Thumbnail }}" placeholder="https://example.com/thumbnail.jpg">
+                                            <input type="file" class="form-control border-start-0" id="thumbnailFile" name="thumbnail" accept="image/*">
                                         </div>
-                                        <div class="form-text">Optional - direct image URL</div>
+                                        <div class="form-text">Recommended: 16:9 aspect ratio, max 2MB</div>
+                                        <div id="thumbnailPreview" class="mt-2 d-none">
+                                            <img src="" class="img-thumbnail" id="thumbnail" style="max-height: 150px;">
+                                        </div>
+                                        
+                                        {{ if .Course.Thumbnail.Data }}
+                                        <div class="mt-2">
+                                            <p class="mb-1">Current thumbnail:</p>
+                                            <img src="/courses/{{ .Course.ID }}/thumbnail" class="img-thumbnail" style="max-height: 150px;">
+                                        </div>
+                                        {{ end }}
                                     </div>
                                 </div>
                             </div>
@@ -416,6 +425,85 @@ const courseId = "{{ .Course.ID }}";
 let partCounter = {{ len .Course.Parts }} + 1;
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
+async function updateCourseThumbnail(courseId) {
+    const fileInput = document.getElementById('thumbnailFile');
+    if (!fileInput.files.length) {
+        return; // No file selected
+    }
+
+    const formData = new FormData();
+    formData.append('thumbnail', fileInput.files[0]);
+
+    try {
+        const response = await fetch(`/api/v1/courses/${courseId}/thumbnail`, {
+            method: 'PUT',
+            body: formData,
+            credentials: 'include',
+            headers: {
+                'X-CSRF-Token': csrfToken
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to update thumbnail');
+        }
+    } catch (error) {
+        alert('Error updating thumbnail: ' + error.message);
+    }
+}
+
+// Handle thumbnail preview
+document.getElementById('thumbnail').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('thumbnailPreview');
+    const img = preview.querySelector('img');
+    
+    if (file && file.type.match('image.*')) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            preview.style.display = 'block';
+        }
+        
+        reader.readAsDataURL(file);
+    } else {
+        preview.style.display = 'none';
+    }
+});
+
+// Thumbnail preview functionality
+document.getElementById('thumbnailFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const preview = document.getElementById('thumbnailPreview');
+        const img = preview.querySelector('img');
+        
+        // Check file size (max 2MB)
+        if (file.size > 2 * 1024 * 1024) {
+            showError('Thumbnail must be less than 2MB');
+            e.target.value = ''; // Clear the file input
+            preview.classList.add('d-none');
+            return;
+        }
+        
+        // Check if it's an image
+        if (!file.type.startsWith('image/')) {
+            showError('Please select an image file');
+            e.target.value = ''; // Clear the file input
+            preview.classList.add('d-none');
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            preview.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
 // Add new part
 function addNewPart() {
     const template = `
@@ -438,7 +526,7 @@ function addNewPart() {
             </div>
             <div class="mb-3">
                 <label class="form-label">Part Type</label>
-                <select class="form-select part-type"">
+                <select class="form-select part-type">
                     <option value="content" {{ if eq .Type "content" }}selected{{ end }}>Content</option>
                     <option value="coding" {{ if eq .Type "coding" }}selected{{ end }}>Coding Problem</option>
                 </select>
@@ -475,7 +563,6 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
     const courseData = {
         title: document.getElementById('courseName').value.trim(),
         summary: document.getElementById('courseSummary').value.trim(),
-        thumbnail: document.getElementById('thumbnailUrl').value.trim(),
         public: document.getElementById('isPublic').checked,
         tags: document.getElementById('courseTags').value
             .split(',')
@@ -546,6 +633,26 @@ document.getElementById('courseEditForm').addEventListener('submit', async (e) =
         if (!response.ok) {
             const errorData = await response.json();
             throw new Error(errorData.message || 'Failed to update course');
+        }
+
+        // Check if thumbnail file was selected
+        const thumbnailFileInput = document.getElementById('thumbnailFile');
+        const thumbnailSelected = thumbnailFileInput && thumbnailFileInput.files && thumbnailFileInput.files.length > 0;
+        
+        // Only update thumbnail if a new file was selected
+        if (thumbnailSelected) {
+            try {
+                // Update the thumbnail
+                await updateCourseThumbnail(courseId);
+            } catch (thumbnailError) {
+                // Show warning but don't prevent redirect
+                console.warn('Thumbnail update failed:', thumbnailError);
+                showError('Course updated successfully, but thumbnail could not be updated');
+                setTimeout(() => {
+                    window.location.href = `/courses/${courseId}`;
+                }, 3000);
+                return;
+            }
         }
         
         window.location.href = `/courses/${courseId}`;

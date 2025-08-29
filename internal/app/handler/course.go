@@ -4,6 +4,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -34,14 +35,74 @@ func (h *CourseHandler) CreateCourse(c *gin.Context) {
 		return
 	}
 
-	var req service.CreateCourseRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+	// Parse multipart form
+	if err := c.Request.ParseMultipartForm(32 << 20); err != nil { // 32 MB max memory
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Failed to parse form data"})
 		return
 	}
 
-	// Set creator ID from authenticated user
-	req.CreatorID = user.(*domain.User).ID
+	// Get course data from form
+	title := c.PostForm("title")
+	summary := c.PostForm("summary")
+	public := c.PostForm("public") == "true"
+	tags := c.PostFormArray("tags")
+
+	// Parse parts data from JSON string
+	partsJSON := c.PostForm("parts")
+	var parts []service.PartRequest
+	if partsJSON != "" {
+		if err := json.Unmarshal([]byte(partsJSON), &parts); err != nil {
+			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid parts data format"})
+			return
+		}
+	}
+
+	// Parse thumbnail file
+	var thumbnailData []byte
+	var thumbnailMimeType string
+
+	file, header, err := c.Request.FormFile("thumbnail")
+	if err == nil {
+		defer file.Close()
+
+		// Read file data
+		thumbnailData, err = io.ReadAll(file)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to read thumbnail file"})
+			return
+		}
+
+		// Detect MIME type
+		thumbnailMimeType = http.DetectContentType(thumbnailData)
+
+		// Validate it's an image
+		if !isImageMimeType(thumbnailMimeType) {
+			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Thumbnail must be an image file"})
+			return
+		}
+	} else if err != http.ErrMissingFile {
+		// Some other error occurred
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Failed to process thumbnail"})
+		return
+	}
+
+	// Create course request
+	req := service.CreateCourseRequest{
+		CreatorID: user.(*domain.User).ID,
+		Title:     title,
+		Summary:   summary,
+		Public:    public,
+		Tags:      tags,
+		Parts:     parts,
+	}
+
+	if header != nil && thumbnailData != nil {
+		req.Thumbnail = service.ThumbnailData{
+			FileName: header.Filename,
+			Data:     thumbnailData,
+			MimeType: thumbnailMimeType,
+		}
+	}
 
 	course, err := h.courseService.CreateCourse(c.Request.Context(), req)
 	if err != nil {
@@ -50,6 +111,97 @@ func (h *CourseHandler) CreateCourse(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, course)
+}
+
+func (h *CourseHandler) GetThumbnail(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("courseId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		return
+	}
+
+	thumbnail, err := h.courseService.GetThumbnail(c.Request.Context(), courseID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get thumbnail"})
+		return
+	}
+
+	if thumbnail == nil {
+		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Thumbnail not found"})
+		return
+	}
+
+	c.Header("Content-Type", thumbnail.MimeType)
+	c.Header("Content-Disposition", fmt.Sprintf("inline; filename=\"thumbnail%s\"", filepath.Ext(thumbnail.MimeType)))
+	c.Data(http.StatusOK, thumbnail.MimeType, thumbnail.Data)
+}
+
+// Helper function to check if MIME type is an image
+func isImageMimeType(mimeType string) bool {
+	imageTypes := []string{
+		"image/jpeg", "image/png", "image/gif", "image/webp",
+		"image/svg+xml", "image/bmp", "image/tiff",
+	}
+
+	for _, imgType := range imageTypes {
+		if mimeType == imgType {
+			return true
+		}
+	}
+	return false
+}
+
+func (h *CourseHandler) UpdateThumbnail(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("courseId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		return
+	}
+
+	// Parse multipart form
+	if err := c.Request.ParseMultipartForm(10 << 20); err != nil { // 10 MB max
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Failed to parse form data"})
+		return
+	}
+
+	// Get thumbnail file
+	file, header, err := c.Request.FormFile("thumbnail")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Thumbnail file is required"})
+		return
+	}
+	defer file.Close()
+
+	// Read file data
+	data, err := io.ReadAll(file)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to read thumbnail file"})
+		return
+	}
+
+	// Detect MIME type
+	mimeType := http.DetectContentType(data)
+
+	// Validate it's an image
+	if !isImageMimeType(mimeType) {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Thumbnail must be an image file"})
+		return
+	}
+
+	// Create thumbnail data
+	thumbnailData := service.ThumbnailData{
+		FileName: header.Filename,
+		Data:     data,
+		MimeType: mimeType,
+	}
+
+	// Update thumbnail
+	if err := h.courseService.UpdateCourseThumbnail(c.Request.Context(), courseID, thumbnailData); err != nil {
+		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update thumbnail"})
+		return
+	}
+
+	c.Status(http.StatusOK)
 }
 
 func (h *CourseHandler) UpdateCourse(c *gin.Context) {

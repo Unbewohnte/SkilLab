@@ -199,6 +199,7 @@ func NewRouter(
 		authAPI.POST("/courses/:courseId/files", handlers.courseHandler.AddFile)
 		authAPI.PUT("/courses/:courseId/files/:fileId", handlers.courseHandler.UpdateFile)
 		authAPI.DELETE("/courses/:courseId/files/:fileId", handlers.courseHandler.DeleteFile)
+		authAPI.PUT("/courses/:courseId/thumbnail", handlers.courseHandler.UpdateThumbnail)
 
 		authAPI.POST("/parts/:partId/files",
 			authMiddleware.RequiresPermOrOwnerCourse("courses.edit"),
@@ -255,6 +256,7 @@ func NewRouter(
 		public.GET("/about", handlers.pageHandler.About)
 		public.GET("/courses/:courseId", handlers.pageHandler.Course)
 		public.GET("/courses/:courseId/files/:fileId", handlers.courseHandler.DownloadFile)
+		public.GET("/courses/:courseId/thumbnail", handlers.courseHandler.GetThumbnail)
 		public.GET("/courses/:courseId/parts/:partId", handlers.pageHandler.Part) // Enrollment protection is handled in the template
 	}
 

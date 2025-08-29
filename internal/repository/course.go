@@ -29,6 +29,10 @@ type CourseRepository interface {
 	DeleteFile(ctx context.Context, fileID uuid.UUID) error
 	GetFileByID(ctx context.Context, fileID uuid.UUID) (*domain.CourseFile, error)
 	GetCourseFiles(ctx context.Context, courseID uuid.UUID) ([]domain.CourseFile, error)
+	AddThumbnail(ctx context.Context, courseID uuid.UUID, thumbnail *domain.Thumbnail) error
+	GetThumbnail(ctx context.Context, courseID uuid.UUID) (*domain.Thumbnail, error)
+	UpdateThumbnail(ctx context.Context, courseID uuid.UUID, thumbnail *domain.Thumbnail) error
+	DeleteThumbnail(ctx context.Context, courseID uuid.UUID) error
 }
 
 type courseRepository struct {
@@ -56,6 +60,7 @@ func (r *courseRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.C
 		Preload("Parts").
 		Preload("Tags").
 		Preload("Files").
+		Preload("Thumbnail").
 		First(&course, "id = ?", id).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, errors.New("course not found")
@@ -203,4 +208,28 @@ func (r *courseRepository) GetCourseFiles(ctx context.Context, courseID uuid.UUI
 		Where("course_id = ?", courseID).
 		Find(&files).Error
 	return files, err
+}
+
+func (r *courseRepository) AddThumbnail(ctx context.Context, courseID uuid.UUID, thumbnail *domain.Thumbnail) error {
+	thumbnail.CourseID = courseID
+	return r.db.WithContext(ctx).Create(thumbnail).Error
+}
+
+func (r *courseRepository) GetThumbnail(ctx context.Context, courseID uuid.UUID) (*domain.Thumbnail, error) {
+	var thumbnail domain.Thumbnail
+	err := r.db.WithContext(ctx).First(&thumbnail, "course_id = ?", courseID).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	return &thumbnail, err
+}
+
+func (r *courseRepository) UpdateThumbnail(ctx context.Context, courseID uuid.UUID, thumbnail *domain.Thumbnail) error {
+	return r.db.WithContext(ctx).Model(&domain.Thumbnail{}).
+		Where("course_id = ?", courseID).
+		Updates(thumbnail).Error
+}
+
+func (r *courseRepository) DeleteThumbnail(ctx context.Context, courseID uuid.UUID) error {
+	return r.db.WithContext(ctx).Delete(&domain.Thumbnail{}, "course_id = ?", courseID).Error
 }

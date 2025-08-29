@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 
-                <form id="courseForm" onsubmit="event.preventDefault(); createCourse();">
+                <form id="courseForm" enctype="multipart/form-data" onsubmit="event.preventDefault(); createCourse();">
                     <!-- Course Information -->
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-body p-4">
@@ -29,12 +29,12 @@
                             <div class="row g-4">
                                 <div class="col-md-6">
                                     <div class="mb-4">
-                                        <label for="courseName" class="form-label fw-medium mb-2">Course Name</label>
+                                        <label for="title" class="form-label fw-medium mb-2">Course Name</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light border-end-0">
                                                 <i class="bi bi-journal-text text-primary"></i>
                                             </span>
-                                            <input type="text" class="form-control border-start-0" id="courseName" name="name" required minlength="3">
+                                            <input type="text" class="form-control border-start-0" id="title" name="title" required minlength="3">
                                         </div>
                                         <div class="form-text">Minimum 3 characters</div>
                                     </div>
@@ -42,14 +42,17 @@
                                 
                                 <div class="col-md-6">
                                     <div class="mb-4">
-                                        <label for="thumbnailUrl" class="form-label fw-medium mb-2">Thumbnail URL</label>
+                                        <label for="thumbnailFile" class="form-label fw-medium mb-2">Course Thumbnail</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light border-end-0">
                                                 <i class="bi bi-image text-primary"></i>
                                             </span>
-                                            <input type="url" class="form-control border-start-0" id="thumbnailUrl" name="thumbnail" placeholder="https://example.com/thumbnail.jpg">
+                                            <input type="file" class="form-control border-start-0" id="thumbnailFile" name="thumbnail" accept="image/*">
                                         </div>
-                                        <div class="form-text">Optional - direct image URL</div>
+                                        <div class="form-text">Recommended: 16:9 aspect ratio, max 2MB</div>
+                                        <div id="thumbnailPreview" class="mt-2 d-none">
+                                            <img src="" class="img-thumbnail" id="thumbnail" style="max-height: 150px;">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -66,7 +69,7 @@
                             </div>
                             
                             <div class="form-check form-switch mb-4">
-                                <input class="form-check-input" type="checkbox" id="isPublic" name="public">
+                                <input class="form-check-input" type="checkbox" id="isPublic" name="public" value="true">
                                 <label class="form-check-label fw-medium" for="isPublic">Make this course public</label>
                                 <div class="form-text">Public courses are visible to all users</div>
                             </div>
@@ -267,7 +270,6 @@
     async function createCourse() {
         const form = document.getElementById('courseForm');
         if (!form.checkValidity()) {
-            // Trigger HTML5 validation UI
             form.reportValidity();
             return;
         }
@@ -276,40 +278,24 @@
         const errorMsg = document.getElementById('errorMessage');
         errorMsg.classList.add('d-none');
         
-        // Get course data
-        const courseData = {
-            title: document.getElementById('courseName').value.trim(),
-            summary: document.getElementById('courseSummary').value.trim(),
-            thumbnail: document.getElementById('thumbnailUrl').value.trim(),
-            public: document.getElementById('isPublic').checked,
-            parts: []
-        };
-        
-        // Validate course data
-        if (!courseData.title || courseData.title.length < 3) {
-            showError("Course name must be at least 3 characters");
-            return;
-        }
-        
-        if (!courseData.summary || courseData.summary.length < 10) {
-            showError("Course summary must be at least 10 characters");
-            return;
-        }
-        
-        // Get parts data
+        // Get form data
+        const formData = new FormData(form);
+
+        // Add parts data (simplified - you'll need to adapt this based on your parts structure)
         const parts = document.getElementById('partsContainer').querySelectorAll('.part-item');
         if (parts.length === 0) {
             showError("Please add at least one part to the course");
             return;
         }
         
+        const partsData = [];
         let hasError = false;
+        
         parts.forEach(part => {
-            if (hasError) return; // Skip if we already have an error
-            
             const title = part.querySelector('.part-title').value.trim();
             const content = part.querySelector('.part-content').value.trim();
             const order = parseInt(part.querySelector('.part-order').value);
+            const type = part.querySelector('.part-type').value;
             
             if (!title || title.length < 3) {
                 showError("Part title must be at least 3 characters");
@@ -323,12 +309,12 @@
                 return;
             }
             
-            courseData.parts.push({
+            partsData.push({
                 title: title,
                 content: content,
                 order: order,
-                type: part.querySelector('.part-type').value,
-                testCases: part.querySelector('.part-type').value === 'coding' ? 
+                type: type,
+                testCases: type === 'coding' ? 
                     Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
                         input: tc.querySelector('.test-case-input').value,
                         expectedOutput: tc.querySelector('.test-case-output').value,
@@ -337,9 +323,10 @@
             });
         });
         
-        if (hasError) {
-            return;
-        }
+        if (hasError) return;
+        
+        // Add parts to form data as JSON
+        formData.append('parts', JSON.stringify(partsData));
         
         // Disable submit button
         submitBtn.disabled = true;
@@ -348,9 +335,11 @@
         try {
             const response = await fetch('/api/v1/courses', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
+                body: formData,
                 credentials: 'include',
-                body: JSON.stringify(courseData)
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                }
             });
             
             if (response.status === 401) {
@@ -383,6 +372,58 @@
     // Add initial part when page loads
     document.addEventListener('DOMContentLoaded', () => {
         addNewPart();
+    });
+
+    // Handle thumbnail preview
+    document.getElementById('thumbnail').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const preview = document.getElementById('thumbnailPreview');
+        const img = preview.querySelector('img');
+        
+        if (file && file.type.match('image.*')) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            
+            reader.readAsDataURL(file);
+        } else {
+            preview.style.display = 'none';
+        }
+    });
+
+    // Thumbnail preview functionality
+    document.getElementById('thumbnailFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const preview = document.getElementById('thumbnailPreview');
+            const img = preview.querySelector('img');
+            
+            // Check file size (max 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                showError('Thumbnail must be less than 2MB');
+                e.target.value = ''; // Clear the file input
+                preview.classList.add('d-none');
+                return;
+            }
+            
+            // Check if it's an image
+            if (!file.type.startsWith('image/')) {
+                showError('Please select an image file');
+                e.target.value = ''; // Clear the file input
+                preview.classList.add('d-none');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                preview.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
     });
 </script>
 

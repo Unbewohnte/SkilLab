@@ -90,17 +90,14 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <!-- Thumbnail -->
-                <div class="mb-4 rounded-4 overflow-hidden shadow-sm">
-                    {{ if .Course.Thumbnail }}
-                    <img src="{{ .Course.Thumbnail }}" alt="Course thumbnail" class="img-fluid w-100" style="aspect-ratio: 16/9; object-fit: cover;">
-                    {{ else }}
-                    <div class="bg-light d-flex align-items-center justify-content-center" style="aspect-ratio: 16/9;">
-                        <div class="text-center p-5">
-                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
-                            <p class="text-muted mt-3">No thumbnail available</p>
-                        </div>
+                <div class="mb-4 rounded-4 shadow-sm" style="min-height: 200px;">
+                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                        {{ if .Course.Thumbnail }}
+                            <img src="/courses/{{ .Course.ID }}/thumbnail" alt="Course thumbnail" class="img-fluid" style="max-height: 100%; max-width: 100%;">
+                        {{ else }}
+                            <img src="/static/images/default-thumbnail.png" alt="Course thumbnail" class="img-fluid" style="max-height: 100%; max-width: 100%;">
+                        {{ end }}
                     </div>
-                    {{ end }}
                 </div>
 
                 <!-- Course Summary -->
@@ -177,7 +174,7 @@
                                 <h3 class="h4 fw-bold mb-3">No parts available yet</h3>
                                 <p class="text-muted mb-4">This course doesn't have any content yet. Check back later or create your own course!</p>
                                 {{ if .IsCreator }}
-                                <a href="/courses/{{ .Course.ID }}/parts/create" class="btn btn-primary btn-lg px-5 py-3 d-flex align-items-center gap-2">
+                                <a href="/courses/{{ .Course.ID }}/edit" class="btn btn-primary btn-lg px-5 py-3 d-flex align-items-center gap-2">
                                     <i class="bi bi-plus-lg"></i> Add First Part
                                 </a>
                                 {{ end }}
