@@ -9,7 +9,7 @@
         {{ if .IsAuthenticated }}
         <div class="d-flex justify-content-end mb-5">
             <a href="/course/create" class="btn btn-primary btn-lg d-flex align-items-center gap-2 shadow-sm">
-                <i class="bi bi-plus-lg"></i> Create New Course
+                <i class="bi bi-plus-lg"></i> {{call $.T "index" "create_new_course"}}
             </a>
         </div>
         {{ end }}
@@ -17,8 +17,8 @@
         <section class="mb-6">
             {{ if .PublicCourses.Courses }}
             <div class="mb-5 text-center">
-                <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.5px;">Discover Courses</h1>
-                <p class="lead text-muted max-w-2xl mx-auto">Explore our collection of high-quality courses created by industry experts. Start learning today!</p>
+                <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.5px;">{{call $.T "index" "discover_courses"}}</h1>
+                <p class="lead text-muted max-w-2xl mx-auto">{{call $.T "index" "discover_courses_description"}}</p>
             </div>
             
             <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
@@ -30,7 +30,7 @@
                             <div class="mb-4 rounded-4 shadow-sm" style="min-height: 200px;">
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
                                     {{ if .Thumbnail }}
-                                        <img src="/courses/{{ .ID }}/thumbnail" alt="Course thumbnail" class="img-fluid" style="max-height: 100%; max-width: 100%;">
+                                        <img src="/courses/{{ .ID }}/thumbnail" alt="Thumbnail" class="img-fluid" style="max-height: 100%; max-width: 100%;">
                                     {{ else }}
                                         <div class="text-center text-muted" style="display: flex; align-items: center; justify-content: center;">
                                             <i class="bi bi-image" style="font-size: 4rem; color: black;"></i>
@@ -44,10 +44,10 @@
                                 {{ if gt .TotalParts 0 }}
                                 <div class="mb-3">
                                     <div class="d-flex justify-content-between mb-1">
-                                        <small class="text-muted">Progress</small>
+                                        <small class="text-muted">{{call $.T "index" "progress"}}</small>
                                         <small>{{ .CompletedParts }}/{{ .TotalParts }}</small>
                                     </div>
-                                    <div class="progress" role="progressbar" aria-label="Course progress" aria-valuenow="{{ .Progress }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress" role="progressbar" aria-label="{{call $.T "index" "course_progress_aria"}}" aria-valuenow="{{ .Progress }}" aria-valuemin="0" aria-valuemax="100">
                                         <div class="progress-bar" style="width: {{ .Progress }}%;"></div>
                                     </div>
                                 </div>
@@ -63,10 +63,10 @@
                                 
                                 <div class="d-flex justify-content-between align-items-center pt-2">
                                     <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
-                                        <i class="bi bi-journal-text me-1"></i> {{ .Parts | len }} lessons
+                                        <i class="bi bi-journal-text me-1"></i> {{ .Parts | len }} {{call $.T "index" "lessons"}}
                                     </span>
                                     <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4">
-                                        Continue
+                                        {{call $.T "index" "continue"}}
                                     </button>
                                 </div>
                             </div>
@@ -77,11 +77,11 @@
             </div>
             
             {{ if gt .PublicCourses.TotalPages 1 }}
-            <nav aria-label="Course pagination" class="my-5">
+            <nav aria-label="{{call $.T "index" "course_pagination_aria"}}" class="my-5">
                 <ul class="pagination justify-content-center">
                     {{ if gt .PublicCourses.Page 1 }}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ sub .PublicCourses.Page 1 }}" aria-label="Previous">
+                        <a class="page-link" href="?page={{ sub .PublicCourses.Page 1 }}" aria-label="{{call $.T "index" "previous_aria"}}">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
@@ -134,7 +134,7 @@
                     
                     {{ if lt .PublicCourses.Page .PublicCourses.TotalPages }}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ add .PublicCourses.Page 1 }}" aria-label="Next">
+                        <a class="page-link" href="?page={{ add .PublicCourses.Page 1 }}" aria-label="{{call $.T "index" "next_aria"}}">
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </li>
@@ -154,19 +154,19 @@
             <div class="text-center py-5">
                 <div class="bg-light rounded-4 p-5 max-w-2xl mx-auto">
                     <i class="bi bi-rocket-takeoff display-1 text-primary mb-4"></i>
-                    <h2 class="mb-3">No courses available yet</h2>
-                    <p class="lead text-muted mb-4">Be the first to create a course and share your knowledge with the community!</p>
+                    <h2 class="mb-3">{{call $.T "index" "no_courses_available"}}</h2>
+                    <p class="lead text-muted mb-4">{{call $.T "index" "empty_state_description"}}</p>
                     {{ if .IsAuthenticated }}
                     <a href="/course/create" class="btn btn-primary btn-lg px-5 py-3 d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-plus-lg"></i> Create Your First Course
+                        <i class="bi bi-plus-lg"></i> {{call $.T "index" "create_first_course"}}
                     </a>
                     {{ else }}
                     <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center mt-4">
                         <a href="/registration" class="btn btn-primary btn-lg px-4 py-3 d-flex align-items-center gap-2">
-                            <i class="bi bi-person-plus"></i> Create Account
+                            <i class="bi bi-person-plus"></i> {{call $.T "index" "create_account"}}
                         </a>
                         <a href="/login" class="btn btn-outline-primary btn-lg px-4 py-3">
-                            Already have an account? Login
+                            {{call $.T "index" "login_prompt"}}
                         </a>
                     </div>
                     {{ end }}

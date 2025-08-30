@@ -10,7 +10,7 @@
                     </div>
                     <span class="fs-5 fw-bold text-white">SkilLab</span>
                 </div>
-                <p class="text-white-50 mb-4">Empowering learners through accessible, high-quality education.</p>
+                <p class="text-white-50 mb-4">{{call $.T "footer" "empowering_learners"}}</p>
                 <div class="d-flex gap-3">
                     <a href="#" class="text-white-50 hover:text-white transition">
                         <i class="bi bi-twitter" style="font-size: 1.2rem;"></i>
@@ -25,29 +25,29 @@
             </div>
             
             <div class="col-md-2 col-6">
-                <h5 class="text-white mb-4 fw-bold">Platform</h5>
+                <h5 class="text-white mb-4 fw-bold">{{call $.T "footer" "platform"}}</h5>
                 <ul class="list-unstyled">
-                    <li class="mb-2"><a href="/" class="text-white-50 text-decoration-none hover:text-white">Home</a></li>
-                    <li class="mb-2"><a href="/courses" class="text-white-50 text-decoration-none hover:text-white">Courses</a></li>
-                    <li class="mb-2"><a href="/about" class="text-white-50 text-decoration-none hover:text-white">About</a></li>
-                    <li class="mb-2"><a href="/blog" class="text-white-50 text-decoration-none hover:text-white">Blog</a></li>
+                    <li class="mb-2"><a href="/" class="text-white-50 text-decoration-none hover:text-white">{{call $.T "footer" "home"}}</a></li>
+                    <li class="mb-2"><a href="/courses" class="text-white-50 text-decoration-none hover:text-white">{{call $.T "footer" "courses"}}</a></li>
+                    <li class="mb-2"><a href="/about" class="text-white-50 text-decoration-none hover:text-white">{{call $.T "footer" "about"}}</a></li>
+                    <li class="mb-2"><a href="/blog" class="text-white-50 text-decoration-none hover:text-white">{{call $.T "footer" "blog"}}</a></li>
                 </ul>
             </div>
             
             <div class="col-md-2 col-6">
-                <h5 class="text-white mb-4 fw-bold">Legal</h5>
+                <h5 class="text-white mb-4 fw-bold">{{call $.T "footer" "legal"}}</h5>
                 <ul class="list-unstyled">
-                    <li class="mb-2"><a href="/privacy" class="text-white-50 text-decoration-none hover:text-white">Privacy Policy</a></li>
-                    <li class="mb-2"><a href="/terms" class="text-white-50 text-decoration-none hover:text-white">Terms of Service</a></li>
-                    <li class="mb-2"><a href="/cookies" class="text-white-50 text-decoration-none hover:text-white">Cookies</a></li>
+                    <li class="mb-2"><a href="/privacy" class="text-white-50 text-decoration-none hover:text-white">{{call $.T "footer" "privacy_policy"}}</a></li>
+                    <li class="mb-2"><a href="/terms" class="text-white-50 text-decoration-none hover:text-white">{{call $.T "footer" "terms_of_service"}}</a></li>
+                    <li class="mb-2"><a href="/cookies" class="text-white-50 text-decoration-none hover:text-white">{{call $.T "footer" "cookies"}}</a></li>
                 </ul>
             </div>
             
             <div class="col-md-4">
-                <h5 class="text-white mb-4 fw-bold">Subscribe to our newsletter</h5>
-                <p class="text-white-50 mb-3">Get the latest courses and learning tips delivered to your inbox.</p>
+                <h5 class="text-white mb-4 fw-bold">{{call $.T "footer" "newsletter_title"}}</h5>
+                <p class="text-white-50 mb-3">{{call $.T "footer" "newsletter_description"}}</p>
                 <form class="d-flex">
-                    <input type="email" class="form-control rounded-start-pill" placeholder="Your email address" required>
+                    <input type="email" class="form-control rounded-start-pill" placeholder="{{call $.T "footer" "email_placeholder"}}" required>
                     <button type="submit" class="btn btn-light rounded-end-pill px-4">
                         <i class="bi bi-send"></i>
                     </button>
@@ -60,9 +60,9 @@
         <div class="py-4 d-flex flex-column flex-md-row justify-content-between align-items-center">
             <p class="mb-0 text-white-50">SkilLab Learning Platform</p>
             <div class="d-flex gap-3 mt-3 mt-md-0">
-                <a href="#" class="text-white-50 hover:text-white">Accessibility</a>
-                <a href="#" class="text-white-50 hover:text-white">Security</a>
-                <a href="#" class="text-white-50 hover:text-white">Status</a>
+                <a href="#" class="text-white-50 hover:text-white">{{call $.T "footer" "accessibility"}}</a>
+                <a href="#" class="text-white-50 hover:text-white">{{call $.T "footer" "security"}}</a>
+                <a href="#" class="text-white-50 hover:text-white">{{call $.T "footer" "status"}}</a>
             </div>
         </div>
     </div>

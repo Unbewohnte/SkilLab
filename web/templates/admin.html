@@ -8,33 +8,33 @@
             <nav id="adminSidebar" class="col-md-3 col-lg-2 d-md-block bg-light border-end vh-100">
                 <div class="position-sticky pt-3">
                     <a href="/admin/" class="d-flex align-items-center mb-3 mb-md-0 px-3 text-decoration-none">
-                        <span class="fs-4 fw-bold text-primary">Admin Panel</span>
+                        <span class="fs-4 fw-bold text-primary">{{call $.T "admin" "admin_panel"}}</span>
                     </a>
                     <hr class="m-0">
                     <ul class="nav nav-pills flex-column mb-auto px-3">
                         <li class="nav-item">
                             <a href="#dashboard" class="nav-link active" data-bs-toggle="tab">
-                                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                                <i class="bi bi-speedometer2 me-2"></i> {{call $.T "admin" "dashboard"}}
                             </a>
                         </li>
                         <li>
                             <a href="#users" class="nav-link" data-bs-toggle="tab">
-                                <i class="bi bi-people me-2"></i> Users
+                                <i class="bi bi-people me-2"></i> {{call $.T "admin" "users"}}
                             </a>
                         </li>
                         <li>
                             <a href="#courses" class="nav-link" data-bs-toggle="tab">
-                                <i class="bi bi-journals me-2"></i> Courses
+                                <i class="bi bi-journals me-2"></i> {{call $.T "admin" "courses"}}
                             </a>
                         </li>
                         <li>
                             <a href="#content" class="nav-link" data-bs-toggle="tab">
-                                <i class="bi bi-file-earmark-text me-2"></i> Content
+                                <i class="bi bi-file-earmark-text me-2"></i> {{call $.T "admin" "content"}}
                             </a>
                         </li>
                         <li>
                             <a href="#system" class="nav-link" data-bs-toggle="tab">
-                                <i class="bi bi-gear me-2"></i> System
+                                <i class="bi bi-gear me-2"></i> {{call $.T "admin" "system"}}
                             </a>
                         </li>
                     </ul>
@@ -47,14 +47,14 @@
                     <!-- Dashboard Tab -->
                     <div class="tab-pane fade show active" id="dashboard">
                         <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                            <h1 class="h2">Dashboard</h1>
+                            <h1 class="h2">{{call $.T "admin" "dashboard"}}</h1>
                             <div class="btn-toolbar mb-2 mb-md-0">
                                 <div class="btn-group me-2">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary">{{call $.T "admin" "share"}}</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary">{{call $.T "admin" "export"}}</button>
                                 </div>
                                 <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle">
-                                    <i class="bi bi-calendar"></i> This week
+                                    <i class="bi bi-calendar"></i> {{call $.T "admin" "this_week"}}
                                 </button>
                             </div>
                         </div>
@@ -66,7 +66,7 @@
                                     <div class="card-body">
                                         <div class="row no-gutters align-items-center">
                                             <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Users</div>
+                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">{{call $.T "admin" "total_users"}}</div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalUsers }}</div>
                                             </div>
                                             <div class="col-auto">
@@ -82,7 +82,7 @@
                                     <div class="card-body">
                                         <div class="row no-gutters align-items-center">
                                             <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Courses</div>
+                                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">{{call $.T "admin" "total_courses"}}</div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalCourses }}</div>
                                             </div>
                                             <div class="col-auto">
@@ -98,7 +98,7 @@
                                     <div class="card-body">
                                         <div class="row no-gutters align-items-center">
                                             <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Enrollments</div>
+                                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">{{call $.T "admin" "enrollments"}}</div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalEnrollments }}</div>
                                             </div>
                                             <div class="col-auto">
@@ -114,7 +114,7 @@
                                     <div class="card-body">
                                         <div class="row no-gutters align-items-center">
                                             <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Submissions</div>
+                                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">{{call $.T "admin" "submissions"}}</div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalSubmissions }}</div>
                                             </div>
                                             <div class="col-auto">
@@ -131,7 +131,7 @@
                             <div class="col-xl-8 col-lg-7">
                                 <div class="card shadow mb-4">
                                     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                        <h6 class="m-0 font-weight-bold text-primary">User Growth Overview</h6>
+                                        <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "user_growth_overview"}}</h6>
                                     </div>
                                     <div class="card-body">
                                         <div class="chart-area">
@@ -144,12 +144,12 @@
                             <div class="col-xl-4 col-lg-5">
                                 <div class="card shadow mb-4">
                                     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                        <h6 class="m-0 font-weight-bold text-primary">System Health</h6>
+                                        <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "system_health"}}</h6>
                                     </div>
                                     <div class="card-body">
                                         <div class="mb-3">
                                             <div class="d-flex justify-content-between mb-1">
-                                                <span>Database</span>
+                                                <span>{{call $.T "admin" "database"}}</span>
                                                 <span class="{{ if .Stats.SystemHealth.Database }}text-success{{ else }}text-danger{{ end }}">
                                                     <i class="bi bi-{{ if .Stats.SystemHealth.Database }}check-circle{{ else }}x-circle{{ end }}"></i>
                                                 </span>
@@ -162,7 +162,7 @@
                                         
                                         <div class="mb-3">
                                             <div class="d-flex justify-content-between mb-1">
-                                                <span>Storage</span>
+                                                <span>{{call $.T "admin" "storage"}}</span>
                                                 <span class="{{ if .Stats.SystemHealth.Storage }}text-success{{ else }}text-danger{{ end }}">
                                                     <i class="bi bi-{{ if .Stats.SystemHealth.Storage }}check-circle{{ else }}x-circle{{ end }}"></i>
                                                 </span>
@@ -175,7 +175,7 @@
                                         
                                         <div class="mb-3">
                                             <div class="d-flex justify-content-between mb-1">
-                                                <span>API</span>
+                                                <span>{{call $.T "admin" "api"}}</span>
                                                 <span class="{{ if .Stats.SystemHealth.API }}text-success{{ else }}text-danger{{ end }}">
                                                     <i class="bi bi-{{ if .Stats.SystemHealth.API }}check-circle{{ else }}x-circle{{ end }}"></i>
                                                 </span>
@@ -188,7 +188,7 @@
                                         
                                         <div class="mb-3">
                                             <div class="d-flex justify-content-between mb-1">
-                                                <span>Uptime</span>
+                                                <span>{{call $.T "admin" "uptime"}}</span>
                                                 <span>{{ printf "%.1f" .Stats.SystemHealth.Uptime }}%</span>
                                             </div>
                                             <div class="progress mb-3" style="height: 5px;">
@@ -198,7 +198,7 @@
                                         
                                         <div class="mb-3">
                                             <div class="d-flex justify-content-between mb-1">
-                                                <span>Memory Usage</span>
+                                                <span>{{call $.T "admin" "memory_usage"}}</span>
                                                 <span>{{ printf "%.1f" .Stats.SystemHealth.MemoryUse }}%</span>
                                             </div>
                                             <div class="progress mb-3" style="height: 5px;">
@@ -218,17 +218,17 @@
                         <!-- Recent Activities -->
                         <div class="card shadow mb-4">
                             <div class="card-header py-3">
-                                <h6 class="m-0 font-weight-bold text-primary">Recent Activities</h6>
+                                <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "recent_activities"}}</h6>
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
                                     <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
                                         <thead>
                                             <tr>
-                                                <th data-sort>User</th>
-                                                <th data-sort>Action</th>
-                                                <th data-sort>Target</th>
-                                                <th data-sort>Date</th>
+                                                <th data-sort>{{call $.T "admin" "user"}}</th>
+                                                <th data-sort>{{call $.T "admin" "action"}}</th>
+                                                <th data-sort>{{call $.T "admin" "target"}}</th>
+                                                <th data-sort>{{call $.T "admin" "date"}}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -248,10 +248,10 @@
                     </div>
 
                     <!-- Other tabs would be implemented similarly -->
-                    <div class="tab-pane fade" id="users">Users Management</div>
-                    <div class="tab-pane fade" id="courses">Courses Management</div>
-                    <div class="tab-pane fade" id="content">Content Management</div>
-                    <div class="tab-pane fade" id="system">System Settings</div>
+                    <div class="tab-pane fade" id="users">{{call $.T "admin" "users_management"}}</div>
+                    <div class="tab-pane fade" id="courses">{{call $.T "admin" "courses_management"}}</div>
+                    <div class="tab-pane fade" id="content">{{call $.T "admin" "content_management"}}</div>
+                    <div class="tab-pane fade" id="system">{{call $.T "admin" "system_settings"}}</div>
                 </div>
             </div>
         </div>
@@ -282,7 +282,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         new Chart(userGrowthCtx, {
             type: "line",
-            data: {
+             {
                 labels: labels,
                 datasets: [
                     {

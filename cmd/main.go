@@ -6,6 +6,7 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/config"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
+	"Unbewohnte/SkilLab/internal/pkg/locale"
 	"Unbewohnte/SkilLab/internal/pkg/sandbox"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
@@ -123,6 +124,10 @@ func main() {
 	adminHandler := handler.NewAdminHandler(adminService)
 	partHandler := handler.NewPartHandler(partService)
 
+	localesPath := filepath.Join(exeDir, cfg.Locales.Path)
+	translator := locale.NewTranslator(localesPath, "en")
+	localeHandler := handler.NewLocaleHandler(translator)
+
 	pageHandler := handler.NewPageHandler(
 		courseService,
 		userRepo,
@@ -161,7 +166,8 @@ func main() {
 
 	// Setup router
 	router := app.NewRouter(
-		exeDir,
+		filepath.Join(exeDir, cfg.Web.Path),
+		localesPath,
 		gormDB,
 		tokenManager,
 		app.NewHandlers(
@@ -173,8 +179,10 @@ func main() {
 			enrollmentHandler,
 			partHandler,
 			adminHandler,
+			localeHandler,
 		),
 		app.NewServices(courseService, partService, enrollmentService),
+		translator,
 	)
 
 	// Start server

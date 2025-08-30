@@ -7,8 +7,8 @@
         <div class="container d-flex align-items-center justify-content-center min-vh-100">
             <div class="w-100" style="max-width: 480px;">
                 <div class="text-center mb-5">
-                    <h1 class="display-5 fw-bold mb-3">Welcome back</h1>
-                    <p class="text-muted">Sign in to continue your learning journey</p>
+                    <h1 class="display-5 fw-bold mb-3">{{call $.T "login" "welcome_back"}}</h1>
+                    <p class="text-muted">{{call $.T "login" "signin_prompt"}}</p>
                 </div>
                 
                 <div class="card border-0 shadow-sm">
@@ -17,12 +17,12 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-box-arrow-in-right text-primary" style="font-size: 1.8rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Sign in</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "login" "signin"}}</h2>
                         </div>
                         
                         <form id="loginForm">
                             <div class="mb-4">
-                                <label for="input-email" class="form-label fw-medium mb-2">Email address</label>
+                                <label for="input-email" class="form-label fw-medium mb-2">{{call $.T "login" "email_address"}}</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0">
                                         <i class="bi bi-envelope-at text-primary"></i>
@@ -33,12 +33,12 @@
                                         id="input-email" 
                                         name="email"
                                         required
-                                        placeholder="name@example.com">
+                                        placeholder="{{call $.T "login" "email_placeholder"}}">
                                 </div>
                             </div>
-    
+
                             <div class="mb-4">
-                                <label for="input-password" class="form-label fw-medium mb-2">Password</label>
+                                <label for="input-password" class="form-label fw-medium mb-2">{{call $.T "login" "password"}}</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0">
                                         <i class="bi bi-key text-primary"></i>
@@ -49,7 +49,7 @@
                                         id="input-password" 
                                         name="password"
                                         required
-                                        placeholder="Enter your password">
+                                        placeholder="{{call $.T "login" "password_placeholder"}}">
                                 </div>
                             </div>
                             
@@ -57,19 +57,19 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="rememberMe">
                                     <label class="form-check-label" for="rememberMe">
-                                        Remember me
+                                        {{call $.T "login" "remember_me"}}
                                     </label>
                                 </div>
-                                <a href="#" class="text-primary fw-medium text-decoration-none">Forgot password?</a>
+                                <a href="#" class="text-primary fw-medium text-decoration-none">{{call $.T "login" "forgot_password"}}</a>
                             </div>
                             
                             <button type="submit" class="btn btn-primary w-100 btn-lg d-flex align-items-center justify-content-center gap-2 py-3 mb-3">
-                                Sign in
+                                {{call $.T "login" "signin"}}
                             </button>
                             
                             <div class="text-center text-muted">
-                                Don't have an account? 
-                                <a href="/registration" class="text-primary fw-medium">Create one</a>
+                                {{call $.T "login" "no_account_prompt"}} 
+                                <a href="/registration" class="text-primary fw-medium">{{call $.T "login" "create_account"}}</a>
                             </div>
                         </form>
                     </div>
@@ -110,10 +110,10 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             window.location.href = '/';
         } else {
             const data = await response.json();
-            showError(data.message || 'Login failed', 'Authentication Error');
+            showError(data.message || '{{call $.T "login" "login_failed"}}', '{{call $.T "login" "auth_error"}}');
         }
     } catch (error) {
-        showError('Network error. Please try again.', 'Connection Error');
+        showError('{{call $.T "login" "network_error"}}', '{{call $.T "login" "connection_error"}}');
     } finally {
         submitBtn.disabled = false;
     }

@@ -9,7 +9,7 @@
         <!-- Breadcrumb navigation -->
         <nav aria-label="breadcrumb" class="mb-4">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item"><a href="/">{{call $.T "part" "home"}}</a></li>
                 <li class="breadcrumb-item"><a href="/courses/{{ .Course.ID }}">{{ .Course.Title }}</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ .Part.Title }}</li>
             </ol>
@@ -18,8 +18,8 @@
         {{ if and (not .IsEnrolled) (not .IsCreator) }}
         <div class="alert alert-warning">
             <i class="bi bi-exclamation-triangle me-2"></i>
-            You need to enroll in this course to access its content.
-            <a class="btn btn-sm btn-primary ms-2" href="/courses/{{.Course.ID}}">Back to the course</a>
+            {{call $.T "part" "enrollment_warning"}}
+            <a class="btn btn-sm btn-primary ms-2" href="/courses/{{.Course.ID}}">{{call $.T "part" "back_to_course"}}</a>
         </div>
         {{ else }}
         <div class="row g-4">
@@ -31,7 +31,7 @@
                         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between">
                             <div>
                                 <h1 class="display-5 fw-bold mb-2">{{ .Part.Title }}</h1>
-                                <p class="text-muted mb-0">Part {{ .Part.Order }} of {{ len .Course.Parts }} in "{{ .Course.Title }}"</p>
+                                <p class="text-muted mb-0">{{call $.T "part" "part_of"}} {{ .Part.Order }} {{call $.T "part" "of"}} {{ len .Course.Parts }} {{call $.T "part" "in_course"}} "{{ .Course.Title }}"</p>
                             </div>
                             
                             {{ if .IsCreator }}
@@ -39,12 +39,12 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="/courses/{{ .Course.ID }}/parts/{{ .Part.ID }}/edit" 
                                     class="btn btn-outline-primary d-flex align-items-center gap-2 px-4 py-2">
-                                        <i class="bi bi-pencil"></i> Edit Part
+                                        <i class="bi bi-pencil"></i> {{call $.T "part" "edit"}}
                                     </a>
                                     <button class="btn btn-danger d-flex align-items-center gap-2 px-4 py-2"
                                             data-bs-toggle="modal" 
                                             data-bs-target="#deletePartModal">
-                                        <i class="bi bi-trash"></i> Delete Part
+                                        <i class="bi bi-trash"></i> {{call $.T "part" "delete"}}
                                     </button>
                                 </div>
                             </div>
@@ -55,11 +55,11 @@
                         <div class="mt-3">
                             {{ if .Part.IsCompleted }}
                                 <span class="badge bg-success bg-opacity-10 text-success px-4 py-3 fs-5 d-inline-flex align-items-center gap-2">
-                                    <i class="bi bi-check-circle-fill"></i> Completed
+                                    <i class="bi bi-check-circle-fill"></i> {{call $.T "part" "completed"}}
                                 </span>
                             {{ else }}
                                 <span class="badge bg-warning bg-opacity-10 text-warning px-4 py-3 fs-5 d-inline-flex align-items-center gap-2">
-                                    <i class="bi bi-clock-history"></i> Not Started
+                                    <i class="bi bi-clock-history"></i> {{call $.T "part" "not_started"}}
                                 </span>
                             {{ end }}
                         </div>
@@ -73,7 +73,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-file-text text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h3 fw-bold mb-0">Part Content</h2>
+                            <h2 class="h3 fw-bold mb-0">{{call $.T "part" "part_content"}}</h2>
                         </div>
                         
                         <div class="markdown-content fs-5">
@@ -90,7 +90,7 @@
                                 <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                     <i class="bi bi-images text-primary" style="font-size: 1.5rem;"></i>
                                 </div>
-                                <h2 class="h3 fw-bold mb-0">Media</h2>
+                                <h2 class="h3 fw-bold mb-0">{{call $.T "part" "media"}}</h2>
                             </div>
                             
                             <div class="row g-3">
@@ -131,20 +131,20 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-code-slash text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h3 fw-bold mb-0">Submit Your Solution</h2>
+                            <h2 class="h3 fw-bold mb-0">{{call $.T "part" "submit_solution"}}</h2>
                         </div>
                         
                         <form id="solutionForm">
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label for="codeEditor" class="form-label fw-medium">Your Code:</label>
-                                    <a href="#" class="text-primary fw-medium text-decoration-none">Example Solution</a>
+                                    <label for="codeEditor" class="form-label fw-medium">{{call $.T "part" "your_code"}}:</label>
+                                    <a href="#" class="text-primary fw-medium text-decoration-none">{{call $.T "part" "example_solution"}}</a>
                                 </div>
                                 <div class="border rounded-3 overflow-hidden">
                                     <textarea class="form-control font-monospace border-0" 
                                             id="codeEditor" 
                                             rows="15" 
-                                            placeholder="// Write your code here" 
+                                            placeholder="{{call $.T "part" "code_placeholder"}}" 
                                             required></textarea>
                                 </div>
                             </div>
@@ -152,7 +152,7 @@
                             <!-- Language Selection -->
                             <div class="row g-3 mb-4">
                                 <div class="col-md-8">
-                                    <label for="languageSelect" class="form-label fw-medium">Programming Language:</label>
+                                    <label for="languageSelect" class="form-label fw-medium">{{call $.T "part" "programming_language"}}:</label>
                                     <select class="form-select" id="languageSelect" required>
                                         <option value="go" selected>Go</option>
                                         <option value="python">Python</option>
@@ -169,11 +169,11 @@
                                         type="checkbox" 
                                         id="saveSolution">
                                     <label class="form-check-label fw-medium" for="saveSolution">
-                                        Save my solution
+                                        {{call $.T "part" "save_solution"}}
                                     </label>
                                 </div>
                                 <button type="submit" class="btn btn-primary btn-lg px-5 py-3 d-flex align-items-center gap-2">
-                                    <i class="bi bi-play-circle me-1"></i> Run Tests
+                                    <i class="bi bi-play-circle me-1"></i> {{call $.T "part" "run_tests"}}
                                 </button>
                             </div>
                         </form>
@@ -189,7 +189,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-clipboard-check text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h3 fw-bold mb-0">Test Results</h2>
+                            <h2 class="h3 fw-bold mb-0">{{call $.T "part" "test_results"}}</h2>
                         </div>
                         
                         <div id="resultsContainer" class="rounded-3 overflow-hidden">
@@ -209,7 +209,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-info-circle text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Part Information</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "part" "part_information"}}</h2>
                         </div>
                         
                         <div class="list-group list-group-flush">
@@ -218,7 +218,7 @@
                                     <i class="bi bi-calendar text-primary"></i>
                                 </div>
                                 <div>
-                                    <h6 class="fw-medium mb-0">Created</h6>
+                                    <h6 class="fw-medium mb-0">{{call $.T "part" "created"}}</h6>
                                     <p class="text-muted mb-0">{{ .Part.CreatedAt.Format "Jan 2, 2006" }}</p>
                                 </div>
                             </div>
@@ -228,7 +228,7 @@
                                     <i class="bi bi-calendar2-check text-primary"></i>
                                 </div>
                                 <div>
-                                    <h6 class="fw-medium mb-0">Last Updated</h6>
+                                    <h6 class="fw-medium mb-0">{{call $.T "part" "last_updated"}}</h6>
                                     <p class="text-muted mb-0">{{ .Part.UpdatedAt.Format "Jan 2, 2006" }}</p>
                                 </div>
                             </div>
@@ -236,7 +236,7 @@
                             {{ if .IsCreator }}
                             <div class="list-group-item border-0 p-0 mt-3">
                                 <div class="d-flex align-items-center mb-2">
-                                    <h6 class="fw-medium mb-0">Completion Rate</h6>
+                                    <h6 class="fw-medium mb-0">{{call $.T "part" "completion_rate"}}</h6>
                                 </div>
                                 <div class="progress mb-2" style="height: 8px; border-radius: 4px;">
                                     <div class="progress-bar bg-success" 
@@ -248,7 +248,7 @@
                                     </div>
                                 </div>
                                 <p class="small text-muted mb-0">
-                                    {{ .CompletedCount }} of {{ .TotalUsers }} users completed
+                                    {{ .CompletedCount }} {{call $.T "part" "of"}} {{ .TotalUsers }} {{call $.T "part" "users_completed"}}
                                 </p>
                             </div>
                             {{ end }}
@@ -264,7 +264,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-clipboard2-check text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Test Cases</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "part" "test_cases"}}</h2>
                         </div>
                         
                         <div class="accordion" id="testCasesAccordion">
@@ -279,10 +279,10 @@
                                             <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2" style="width: 28px; height: 28px;">
                                                 <i class="bi bi-1-circle{{ if not .Visible }}-fill{{ end }} text-primary"></i>
                                             </div>
-                                            <span>Test Case</span>
+                                            <span>{{call $.T "part" "test_case"}}</span>
                                             {{ if not .Visible }}
                                             <span class="badge bg-warning bg-opacity-10 text-warning ms-2 px-2 py-1">
-                                                Hidden
+                                                {{call $.T "part" "hidden"}}
                                             </span>
                                             {{ end }}
                                         </div>
@@ -295,13 +295,13 @@
                                         <div class="row g-3">
                                             <div class="col-md-6">
                                                 <h6 class="fw-medium mb-2 d-flex align-items-center">
-                                                    <i class="bi bi-input-cursor-text me-2 text-primary"></i> Input
+                                                    <i class="bi bi-input-cursor-text me-2 text-primary"></i> {{call $.T "part" "input"}}
                                                 </h6>
                                                 <pre class="bg-white p-3 rounded mb-0 text-muted" style="max-height: 200px; overflow-y: auto;">{{ .Input }}</pre>
                                             </div>
                                             <div class="col-md-6">
                                                 <h6 class="fw-medium mb-2 d-flex align-items-center">
-                                                    <i class="bi bi-check2-circle me-2 text-primary"></i> Expected Output
+                                                    <i class="bi bi-check2-circle me-2 text-primary"></i> {{call $.T "part" "expected_output"}}
                                                 </h6>
                                                 <pre class="bg-white p-3 rounded mb-0 text-muted" style="max-height: 200px; overflow-y: auto;">{{ .ExpectedOutput }}</pre>
                                             </div>
@@ -323,7 +323,7 @@
                             <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-file-earmark text-info" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Part Files</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call .T "part" "part_files"}}</h2>
                         </div>
                         
                         {{ if .Part.Files }}
@@ -346,7 +346,7 @@
                         {{ else }}
                         <div class="text-center py-4">
                             <i class="bi bi-file-earmark text-muted" style="font-size: 2rem;"></i>
-                            <p class="text-muted mt-3">No files available</p>
+                            <p class="text-muted mt-3">{{call $.T "part" "no_files_available"}}</p>
                         </div>
                         {{ end }}
                     </div>
@@ -361,7 +361,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-people text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Recent Completions</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "part" "recent_completions"}}</h2>
                         </div>
                         
                         {{ if .RecentCompletions }}
@@ -378,7 +378,7 @@
                         {{ else }}
                         <div class="text-center py-4">
                             <i class="bi bi-people text-muted" style="font-size: 2rem;"></i>
-                            <p class="text-muted mt-3">No completions yet</p>
+                            <p class="text-muted mt-3">{{call $.T "part" "no_completions"}}</p>
                         </div>
                         {{ end }}
                     </div>
@@ -394,7 +394,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header bg-light border-0 pb-0">
-                    <h5 class="modal-title h4 fw-bold text-danger">Delete Part</h5>
+                    <h5 class="modal-title h4 fw-bold text-danger">{{call $.T "part" "delete_part"}}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-4">
@@ -402,27 +402,27 @@
                         <div class="bg-danger bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
                             <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2.5rem;"></i>
                         </div>
-                        <h4 class="fw-bold mb-3">Are you sure you want to delete this part?</h4>
-                        <p class="text-muted mb-0">This part will be permanently removed from the course.</p>
+                        <h4 class="fw-bold mb-3">{{call $.T "part" "delete_confirm"}}</h4>
+                        <p class="text-muted mb-0">{{call $.T "part" "delete_warning"}}</p>
                     </div>
                     
                     <div class="alert alert-danger bg-danger bg-opacity-10 border-danger mb-4">
                         <div class="d-flex">
                             <i class="bi bi-exclamation-circle-fill text-danger me-2 mt-1"></i>
                             <div>
-                                <p class="mb-0 fw-medium">The following data will be deleted:</p>
+                                <p class="mb-0 fw-medium">{{call $.T "part" "data_to_delete"}}:</p>
                                 <ul class="mt-2 mb-0 ps-4">
-                                    <li>This part's content</li>
-                                    <li>All associated test cases</li>
-                                    <li>Any part files</li>
-                                    <li>User progress for this part</li>
+                                    <li>{{call $.T "part" "part_content_data"}}</li>
+                                    <li>{{call $.T "part" "test_cases_data"}}</li>
+                                    <li>{{call $.T "part" "part_files_data"}}</li>
+                                    <li>{{call $.T "part" "user_progress_data"}}</li>
                                 </ul>
                             </div>
                         </div>
                     </div>
                     
                     <div class="bg-light rounded-4 p-3">
-                        <h5 class="fw-bold mb-3">Part Details:</h5>
+                        <h5 class="fw-bold mb-3">{{call $.T "part" "part_details"}}:</h5>
                         <div class="d-flex align-items-center mb-2">
                             <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2" style="width: 28px; height: 28px;">
                                 <span class="text-primary fw-bold">{{ .Part.Order }}</span>
@@ -432,8 +432,8 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger px-4" id="confirmDeletePartBtn">Delete Part</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "part" "cancel"}}</button>
+                    <button type="button" class="btn btn-danger px-4" id="confirmDeletePartBtn">{{call $.T "part" "delete_part"}}</button>
                 </div>
             </div>
         </div>
@@ -471,7 +471,7 @@
                     
                     // UI updates
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Running...';
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> {{call $.T "part" "running_tests"}}';
                     document.getElementById('testResults').classList.add('d-none');
                     
                     try {
@@ -489,14 +489,14 @@
                         const responseData = await response.json();
                         
                         if (!response.ok) {
-                            throw new Error(responseData.message || 'Failed to run tests');
+                            throw new Error(responseData.message || '{{call $.T "part" "test_failed"}}');
                         }
                         
                         displayTestResults(responseData);
                         
                     } catch (error) {
                         displayTestResults({
-                            error: error.message || 'An error occurred while running tests'
+                            error: error.message || '{{call $.T "part" "test_error"}}'
                         });
                     } finally {
                         submitBtn.disabled = false;
@@ -629,7 +629,7 @@
                         if (modal) modal.hide();
                         
                         // Show error message
-                        alert(`Error: ${error.message}`);
+                        alert(`{{call $.T "part" "error"}}: ${error.message}`);
                     }
                 });
             }

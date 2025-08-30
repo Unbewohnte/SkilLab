@@ -1,0 +1,17 @@
+{
+    "welcome_back": "Welcome back",
+    "signin_prompt": "Sign in to continue your learning journey",
+    "signin": "Sign in",
+    "no_account_prompt": "Don't have an account?",
+    "email_address": "Email address",
+    "email_placeholder": "name@example.com",
+    "password": "Password",
+    "password_placeholder": "Enter your password",
+    "remember_me": "Remember me",
+    "forgot_password": "Forgot password?",
+    "create_account": "Create one",
+    "login_failed": "Login failed",
+    "auth_error": "Authentication Error",
+    "network_error": "Network error. Please try again.",
+    "connection_error": "Connection Error"
+}

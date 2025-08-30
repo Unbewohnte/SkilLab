@@ -17,15 +17,15 @@
                             </div>
                             <div>
                                 <h1 class="display-5 fw-bold mb-0">
-                                    User Profile
+                                    {{call $.T "profile" "user_profile"}}
                                 </h1>
-                                <p class="text-muted mb-0">Manage your account and view statistics</p>
+                                <p class="text-muted mb-0">{{call $.T "profile" "manage_account"}}</p>
                             </div>
                         </div>
                         
                         {{ if .ProfileUser.IsPremium }}
                         <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 fs-6">
-                            <i class="bi bi-star-fill me-1"></i> Premium Member
+                            <i class="bi bi-star-fill me-1"></i> {{call $.T "profile" "premium_member"}}
                         </span>
                         {{ end }}
                     </div>
@@ -35,7 +35,7 @@
                         <button class="btn btn-primary d-flex align-items-center gap-2 px-4 py-2" 
                                 data-bs-toggle="modal" 
                                 data-bs-target="#editProfileModal">
-                            <i class="bi bi-pencil"></i> Edit Profile
+                            <i class="bi bi-pencil"></i> {{call $.T "profile" "edit_profile"}}
                         </button>
                     </div>
                     {{ end }}
@@ -48,28 +48,28 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-person-badge text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Basic Information</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "basic_information"}}</h2>
                         </div>
                         
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-4">
-                                    <h6 class="text-muted fw-medium mb-1">Email</h6>
+                                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "email"}}</h6>
                                     <p class="fs-5 mb-0">{{ .ProfileUser.Email }}</p>
                                 </div>
                             </div>
                             
                             <div class="col-md-6">
                                 <div class="mb-4">
-                                    <h6 class="text-muted fw-medium mb-1">Account Status</h6>
+                                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "account_status"}}</h6>
                                     <div>
                                         {{ if .ProfileUser.IsActive }}
                                         <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 fs-6">
-                                            <i class="bi bi-check-circle-fill me-1"></i> Active
+                                            <i class="bi bi-check-circle-fill me-1"></i> {{call $.T "profile" "active"}}
                                         </span>
                                         {{ else }}
                                         <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 fs-6">
-                                            <i class="bi bi-x-circle-fill me-1"></i> Inactive
+                                            <i class="bi bi-x-circle-fill me-1"></i> {{call $.T "profile" "inactive"}}
                                         </span>
                                         {{ end }}
                                     </div>
@@ -78,14 +78,14 @@
                             
                             <div class="col-md-6">
                                 <div class="mb-4">
-                                    <h6 class="text-muted fw-medium mb-1">Member Since</h6>
+                                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "member_since"}}</h6>
                                     <p class="fs-5 mb-0">{{ .ProfileUser.CreatedAt.Format "Jan 2, 2006" }}</p>
                                 </div>
                             </div>
                             
                             <div class="col-md-6">
                                 <div>
-                                    <h6 class="text-muted fw-medium mb-1">Last Updated</h6>
+                                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "last_updated"}}</h6>
                                     <p class="fs-5 mb-0">{{ .ProfileUser.UpdatedAt.Format "Jan 2, 2006" }}</p>
                                 </div>
                             </div>
@@ -100,7 +100,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-shield-lock text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Roles & Permissions</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "roles_permissions"}}</h2>
                         </div>
                         
                         {{ if .ProfileUser.Roles }}
@@ -112,13 +112,13 @@
                                         <div class="d-flex justify-content-between align-items-center mb-3">
                                             <h5 class="fw-bold mb-0">{{ .Name }}</h5>
                                             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
-                                                Role
+                                                {{call $.T "profile" "role"}}
                                             </span>
                                         </div>
                                         
                                         {{ if .Permissions }}
                                         <div>
-                                            <h6 class="text-muted fw-medium mb-2">Permissions:</h6>
+                                            <h6 class="text-muted fw-medium mb-2">{{call $.T "profile" "permissions"}}:</h6>
                                             <div class="d-flex flex-wrap gap-2">
                                                 {{ range $perm := .Permissions }}
                                                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
@@ -137,7 +137,7 @@
                         <div class="alert alert-info bg-light border-0 mb-0">
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-info-circle-fill text-primary me-2"></i>
-                                <span>No roles assigned to your account</span>
+                                <span>{{call $.T "profile" "no_roles_assigned"}}</span>
                             </div>
                         </div>
                         {{ end }}
@@ -155,7 +155,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-gear text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Account Management</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "account_management"}}</h2>
                         </div>
                         
                         <div class="list-group list-group-flush">
@@ -165,7 +165,7 @@
                                 <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3" style="width: 36px; height: 36px;">
                                     <i class="bi bi-key text-primary"></i>
                                 </div>
-                                Change Password
+                                {{call $.T "profile" "change_password"}}
                                 <i class="bi bi-chevron-right ms-auto text-muted"></i>
                             </a>
                             <a href="#" class="list-group-item list-group-item-action py-3 d-flex align-items-center" 
@@ -174,7 +174,7 @@
                                 <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3" style="width: 36px; height: 36px;">
                                     <i class="bi bi-envelope text-primary"></i>
                                 </div>
-                                Update Email
+                                {{call $.T "profile" "update_email"}}
                                 <i class="bi bi-chevron-right ms-auto text-muted"></i>
                             </a>
                             <a href="#" class="list-group-item list-group-item-action py-3 d-flex align-items-center text-danger" 
@@ -183,7 +183,7 @@
                                 <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-3" style="width: 36px; height: 36px;">
                                     <i class="bi bi-trash text-danger"></i>
                                 </div>
-                                Delete Account
+                                {{call $.T "profile" "delete_account"}}
                                 <i class="bi bi-chevron-right ms-auto"></i>
                             </a>
                         </div>
@@ -197,7 +197,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-shield-lock text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Security</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "security"}}</h2>
                         </div>
                         
                         <div class="list-group list-group-flush">
@@ -205,7 +205,7 @@
                                 <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3" style="width: 36px; height: 36px;">
                                     <i class="bi bi-clock-history text-primary"></i>
                                 </div>
-                                View Login History
+                                {{call $.T "profile" "view_login_history"}}
                                 <i class="bi bi-chevron-right ms-auto text-muted"></i>
                             </a>
                         </div>
@@ -220,7 +220,7 @@
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-bar-chart text-primary" style="font-size: 1.5rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Statistics</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "statistics"}}</h2>
                         </div>
                         
                         <div class="row g-3">
@@ -229,7 +229,7 @@
                                     <div class="card-body">
                                         <div class="d-flex align-items-center mb-2">
                                             <i class="bi bi-journal-text text-primary me-2" style="font-size: 1.5rem;"></i>
-                                            <h3 class="h5 fw-bold mb-0">Courses Created</h3>
+                                            <h3 class="h5 fw-bold mb-0">{{call $.T "profile" "courses_created"}}</h3>
                                         </div>
                                         <p class="display-5 fw-bold mb-0 text-primary">{{ .Stats.CoursesCreated }}</p>
                                     </div>
@@ -240,7 +240,7 @@
                                     <div class="card-body">
                                         <div class="d-flex align-items-center mb-2">
                                             <i class="bi bi-check-circle text-primary me-2" style="font-size: 1.5rem;"></i>
-                                            <h3 class="h5 fw-bold mb-0">Parts Completed</h3>
+                                            <h3 class="h5 fw-bold mb-0">{{call $.T "profile" "parts_completed"}}</h3>
                                         </div>
                                         <p class="display-5 fw-bold mb-0 text-primary">{{ .Stats.PartsCompleted }}</p>
                                     </div>
@@ -251,7 +251,7 @@
                                     <div class="card-body">
                                         <div class="d-flex align-items-center mb-2">
                                             <i class="bi bi-file-earmark-text text-primary me-2" style="font-size: 1.5rem;"></i>
-                                            <h3 class="h5 fw-bold mb-0">Submissions</h3>
+                                            <h3 class="h5 fw-bold mb-0">{{call $.T "profile" "submissions"}}</h3>
                                         </div>
                                         <p class="display-4 fw-bold mb-0 text-primary">{{ .Stats.SubmissionsCount }}</p>
                                     </div>
@@ -270,13 +270,13 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header bg-light border-0 pb-0">
-                    <h5 class="modal-title h4 fw-bold">Edit Profile</h5>
+                    <h5 class="modal-title h4 fw-bold">{{call $.T "profile" "edit_profile"}}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-4">
                     <form id="editProfileForm">
                         <div class="mb-4">
-                            <label for="email" class="form-label fw-medium mb-2">Email Address</label>
+                            <label for="email" class="form-label fw-medium mb-2">{{call $.T "profile" "email_address"}}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0">
                                     <i class="bi bi-envelope-at text-primary"></i>
@@ -289,7 +289,7 @@
                             <input class="form-check-input" type="checkbox" id="isPremium" 
                                    {{ if .ProfileUser.IsPremium }}checked{{ end }} disabled>
                             <label class="form-check-label fw-medium" for="isPremium">
-                                Premium Account
+                                {{call $.T "profile" "premium_account"}}
                             </label>
                         </div>
                         
@@ -297,15 +297,15 @@
                             <div class="d-flex">
                                 <i class="bi bi-info-circle-fill text-primary me-2 mt-1"></i>
                                 <div>
-                                    <p class="mb-0">Premium status can only be changed through subscription management.</p>
+                                    <p class="mb-0">{{call $.T "profile" "premium_status_note"}}</p>
                                 </div>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary px-4" id="saveProfileBtn">Save Changes</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                    <button type="button" class="btn btn-primary px-4" id="saveProfileBtn">{{call $.T "profile" "save_changes"}}</button>
                 </div>
             </div>
         </div>
@@ -316,13 +316,13 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header bg-light border-0 pb-0">
-                    <h5 class="modal-title h4 fw-bold">Change Password</h5>
+                    <h5 class="modal-title h4 fw-bold">{{call $.T "profile" "change_password"}}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-4">
                     <form id="changePasswordForm">
                         <div class="mb-4">
-                            <label for="currentPassword" class="form-label fw-medium mb-2">Current Password</label>
+                            <label for="currentPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "current_password"}}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0">
                                     <i class="bi bi-key text-primary"></i>
@@ -332,18 +332,18 @@
                         </div>
                         
                         <div class="mb-4">
-                            <label for="newPassword" class="form-label fw-medium mb-2">New Password</label>
+                            <label for="newPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "new_password"}}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0">
                                     <i class="bi bi-lock text-primary"></i>
                                 </span>
                                 <input type="password" class="form-control border-start-0" id="newPassword" required>
                             </div>
-                            <div class="form-text">Password must be at least 8 characters long</div>
+                            <div class="form-text">{{call $.T "profile" "password_min_length"}}</div>
                         </div>
                         
                         <div class="mb-4">
-                            <label for="confirmPassword" class="form-label fw-medium mb-2">Confirm New Password</label>
+                            <label for="confirmPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "confirm_password"}}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0">
                                     <i class="bi bi-lock-fill text-primary"></i>
@@ -354,8 +354,8 @@
                     </form>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary px-4" id="savePasswordBtn">Change Password</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                    <button type="button" class="btn btn-primary px-4" id="savePasswordBtn">{{call $.T "profile" "change_password"}}</button>
                 </div>
             </div>
         </div>
@@ -366,13 +366,13 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header bg-light border-0 pb-0">
-                    <h5 class="modal-title h4 fw-bold">Update Email</h5>
+                    <h5 class="modal-title h4 fw-bold">{{call $.T "profile" "update_email"}}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-4">
                     <form id="updateEmailForm">
                         <div class="mb-4">
-                            <label for="newEmail" class="form-label fw-medium mb-2">New Email Address</label>
+                            <label for="newEmail" class="form-label fw-medium mb-2">{{call $.T "profile" "new_email_address"}}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0">
                                     <i class="bi bi-envelope-at text-primary"></i>
@@ -382,7 +382,7 @@
                         </div>
                         
                         <div class="mb-4">
-                            <label for="emailPassword" class="form-label fw-medium mb-2">Verify with Password</label>
+                            <label for="emailPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "verify_with_password"}}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0">
                                     <i class="bi bi-key text-primary"></i>
@@ -395,15 +395,15 @@
                             <div class="d-flex">
                                 <i class="bi bi-info-circle-fill text-primary me-2 mt-1"></i>
                                 <div>
-                                    <p class="mb-0">A verification email will be sent to your new address.</p>
+                                    <p class="mb-0">{{call $.T "profile" "verification_email_note"}}</p>
                                 </div>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary px-4" id="saveEmailBtn">Update Email</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                    <button type="button" class="btn btn-primary px-4" id="saveEmailBtn">{{call $.T "profile" "update_email"}}</button>
                 </div>
             </div>
         </div>
@@ -414,7 +414,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header bg-light border-0 pb-0">
-                    <h5 class="modal-title h4 fw-bold text-danger">Delete Account</h5>
+                    <h5 class="modal-title h4 fw-bold text-danger">{{call $.T "profile" "delete_account"}}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-4">
@@ -422,20 +422,20 @@
                         <div class="bg-danger bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
                             <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2.5rem;"></i>
                         </div>
-                        <h4 class="fw-bold mb-3">Are you sure you want to delete your account?</h4>
-                        <p class="text-muted mb-0">This action cannot be undone. All your data will be permanently removed.</p>
+                        <h4 class="fw-bold mb-3">{{call $.T "profile" "delete_account_confirm"}}</h4>
+                        <p class="text-muted mb-0">{{call $.T "profile" "delete_account_warning"}}</p>
                     </div>
                     
                     <div class="alert alert-danger bg-danger bg-opacity-10 border-danger mb-4">
                         <div class="d-flex">
                             <i class="bi bi-exclamation-circle-fill text-danger me-2 mt-1"></i>
                             <div>
-                                <p class="mb-0 fw-medium">The following data will be deleted:</p>
+                                <p class="mb-0 fw-medium">{{call $.T "profile" "data_to_delete"}}:</p>
                                 <ul class="mt-2 mb-0 ps-4">
-                                    <li>Your profile information</li>
-                                    <li>All your courses and content</li>
-                                    <li>Your submission history</li>
-                                    <li>Any saved progress</li>
+                                    <li>{{call $.T "profile" "profile_info_data"}}</li>
+                                    <li>{{call $.T "profile" "courses_content_data"}}</li>
+                                    <li>{{call $.T "profile" "submission_history_data"}}</li>
+                                    <li>{{call $.T "profile" "saved_progress_data"}}</li>
                                 </ul>
                             </div>
                         </div>
@@ -443,7 +443,7 @@
                     
                     <form id="deleteAccountForm">
                         <div class="mb-3">
-                            <label for="deletePassword" class="form-label fw-medium mb-2">Enter your password to confirm</label>
+                            <label for="deletePassword" class="form-label fw-medium mb-2">{{call $.T "profile" "enter_password_confirm"}}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0">
                                     <i class="bi bi-key text-danger"></i>
@@ -454,8 +454,8 @@
                     </form>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger px-4" id="confirmDeleteAccountBtn">Delete Account</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                    <button type="button" class="btn btn-danger px-4" id="confirmDeleteAccountBtn">{{call $.T "profile" "delete_account"}}</button>
                 </div>
             </div>
         </div>
@@ -494,10 +494,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.location.reload();
                 } else {
                     const error = await response.json();
-                    alert(`Error: ${error.message}`);
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
                 }
             } catch (error) {
-                alert('Failed to update profile');
+                alert('{{call $.T "profile" "update_failed"}}');
             }
         });
         
@@ -508,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const confirmPassword = document.getElementById('confirmPassword').value;
             
             if (newPassword !== confirmPassword) {
-                alert('New passwords do not match');
+                alert('{{call $.T "profile" "passwords_mismatch"}}');
                 return;
             }
             
@@ -526,15 +526,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 
                 if (response.ok) {
-                    alert('Password changed successfully');
+                    alert('{{call $.T "profile" "password_changed_success"}}');
                     document.getElementById('changePasswordForm').reset();
                     bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
                 } else {
                     const error = await response.json();
-                    alert(`Error: ${error.message}`);
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
                 }
             } catch (error) {
-                alert('Failed to change password');
+                alert('{{call $.T "profile" "password_change_failed"}}');
             }
         });
         
@@ -557,16 +557,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 
                 if (response.ok) {
-                    alert('Email updated successfully');
+                    alert('{{call $.T "profile" "email_updated_success"}}');
                     document.getElementById('updateEmailForm').reset();
                     bootstrap.Modal.getInstance(document.getElementById('updateEmailModal')).hide();
                     window.location.reload();
                 } else {
                     const error = await response.json();
-                    alert(`Error: ${error.message}`);
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
                 }
             } catch (error) {
-                alert('Failed to update email');
+                alert('{{call $.T "profile" "email_update_failed"}}');
             }
         });
         
@@ -587,14 +587,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 
                 if (response.ok) {
-                    alert('Account deleted successfully. You will be logged out.');
+                    alert('{{call $.T "profile" "account_deleted_success"}}');
                     window.location.href = '/';
                 } else {
                     const error = await response.json();
-                    alert(`Error: ${error.message}`);
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
                 }
             } catch (error) {
-                alert('Failed to delete account');
+                alert('{{call $.T "profile" "account_delete_failed"}}');
             }
         });
     }

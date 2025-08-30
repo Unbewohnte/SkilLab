@@ -28,6 +28,16 @@ type Config struct {
 	Sandbox  `yaml:"sandbox" json:"sandbox"`
 	Auth     `yaml:"auth" json:"auth"`
 	Roles    `yaml:"roles" json:"roles"`
+	Web      `yaml:"web" json:"web"`
+	Locales  `yaml:"i18n" json""i18n"`
+}
+
+type Web struct {
+	Path string `yaml:"path" json:"path"`
+}
+
+type Locales struct {
+	Path string `yaml:"path" json:"path"`
 }
 
 type Server struct {

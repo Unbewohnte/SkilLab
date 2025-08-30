@@ -5,6 +5,7 @@ import (
 	"Unbewohnte/SkilLab/internal/app/middleware"
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
+	"Unbewohnte/SkilLab/internal/pkg/locale"
 	"Unbewohnte/SkilLab/internal/service"
 	"fmt"
 	"html/template"
@@ -26,6 +27,7 @@ type Handlers struct {
 	enrollmentHandler *handler.EnrollmentHandler
 	partHandler       *handler.PartHandler
 	adminHandler      *handler.AdminHandler
+	localeHandler     *handler.LocaleHandler
 }
 
 func NewHandlers(
@@ -37,6 +39,7 @@ func NewHandlers(
 	enrollment *handler.EnrollmentHandler,
 	partHandler *handler.PartHandler,
 	adminHandler *handler.AdminHandler,
+	localeHandler *handler.LocaleHandler,
 ) Handlers {
 	return Handlers{
 		authHandler:       auth,
@@ -47,6 +50,7 @@ func NewHandlers(
 		enrollmentHandler: enrollment,
 		partHandler:       partHandler,
 		adminHandler:      adminHandler,
+		localeHandler:     localeHandler,
 	}
 }
 
@@ -69,17 +73,19 @@ func NewServices(
 }
 
 func NewRouter(
-	wdir string,
+	webPath string,
+	localesPath string,
 	db *gorm.DB,
 	tokenManager *jwt.TokenManager,
 	handlers Handlers,
 	services Services,
+	translator *locale.Translator,
 ) *gin.Engine {
 	router := gin.Default()
 
 	// CORS configuration
 	router.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"http://localhost:8080"}, // Update with your frontend origin
+		AllowOrigins:     []string{"http://localhost:8080"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "X-CSRF-Token"},
 		ExposeHeaders:    []string{"Content-Length"},
@@ -131,8 +137,8 @@ func NewRouter(
 	})
 
 	// Static files and templates setup
-	router.Static("/static", filepath.Join(wdir, "web/static"))
-	router.LoadHTMLGlob(filepath.Join(wdir, "web/templates/*"))
+	router.Static("/static", filepath.Join(webPath, "static"))
+	router.LoadHTMLGlob(filepath.Join(webPath, "templates/*"))
 
 	authMiddleware := middleware.NewAuthMiddleware(
 		db,
@@ -142,6 +148,7 @@ func NewRouter(
 		services.EnrollmentService,
 	)
 	csrfMiddleware := middleware.CSRFMiddleware(tokenManager)
+	localeMiddleware := middleware.LocaleMiddleware(translator)
 
 	// Common context handler for auth state
 	authContext := func(c *gin.Context) {
@@ -170,12 +177,16 @@ func NewRouter(
 		c.Next()
 	}
 
+	// Locale middleware for ALL routes
+	router.Use(localeMiddleware)
+
 	// Public API routes
 	publicAPI := router.Group("/api/v1")
 	{
 		publicAPI.POST("/register", handlers.authHandler.Register)
 		publicAPI.POST("/login", handlers.authHandler.Login)
 		publicAPI.POST("/logout", handlers.authHandler.Logout)
+		publicAPI.POST("/locale", handlers.localeHandler.SetLocale)
 	}
 
 	// Protected API routes

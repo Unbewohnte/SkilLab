@@ -15,14 +15,14 @@
                     
                     <h1 class="display-1 fw-bold text-danger mb-3">{{ .Error.Code }}</h1>
                     <h2 class="h3 fw-bold mb-3">{{ .Error.Message }}</h2>
-                    <p class="lead text-muted mb-4">Oops! Something went wrong. Let's get you back on track.</p>
+                    <p class="lead text-muted mb-4">{{call $.T "error" "something_wrong"}}</p>
                     
                     <div class="d-flex flex-wrap justify-content-center gap-3 mt-5">
                         <a href="javascript:window.history.back()" class="btn btn-lg btn-outline-primary px-4 py-2 d-flex align-items-center gap-2">
-                            <i class="bi bi-arrow-left"></i> Go Back
+                            <i class="bi bi-arrow-left"></i> {{call $.T "error" "go_back"}}
                         </a>
                         <a href="/" class="btn btn-lg btn-primary px-4 py-2 d-flex align-items-center gap-2">
-                            <i class="bi bi-house"></i> Home Page
+                            <i class="bi bi-house"></i> {{call $.T "error" "home_page"}}
                         </a>
                     </div>
                 </div>
@@ -30,9 +30,9 @@
                 <div class="mt-5 p-4 bg-light rounded-4">
                     <div class="d-flex align-items-center justify-content-center mb-3">
                         <i class="bi bi-info-circle-fill text-primary me-2"></i>
-                        <h4 class="mb-0">Need Help?</h4>
+                        <h4 class="mb-0">{{call $.T "error" "need_help"}}</h4>
                     </div>
-                    <p class="text-muted mb-0">If you continue to experience issues, please contact our support team.</p>
+                    <p class="text-muted mb-0">{{call $.T "error" "contact_support"}}</p>
                     <a href="mailto:support@dela.com" class="text-primary fw-medium">support@dela.com</a>
                 </div>
             </div>

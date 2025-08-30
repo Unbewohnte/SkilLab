@@ -7,10 +7,10 @@
     <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">  
       <main class="px-3">
         <h1>SkilLab.</h1>
-        <p class="lead">Information</p>
+        <p class="lead">{{call $.T "about" "information"}}</p>
         <p class="lead">
-          <a href="/login" class="btn btn-lg btn-primary">Login</a>
-          <a href="/registration" class="btn btn-lg btn-primary">Registration</a>
+          <a href="/login" class="btn btn-lg btn-primary">{{call $.T "about" "login"}}</a>
+          <a href="/registration" class="btn btn-lg btn-primary">{{call $.T "about" "register"}}</a>
         </p>
       </main>
   </div>

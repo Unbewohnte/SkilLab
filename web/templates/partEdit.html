@@ -12,13 +12,13 @@
                     <div>
                         <nav aria-label="breadcrumb" class="mb-2">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                                <li class="breadcrumb-item"><a href="/">{{call $.T "partEdit" "home"}}</a></li>
                                 <li class="breadcrumb-item"><a href="/courses/{{ .Course.ID }}">{{ .Course.Title }}</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Edit Part</li>
+                                <li class="breadcrumb-item active" aria-current="page">{{call $.T "partEdit" "edit_part"}}</li>
                             </ol>
                         </nav>
-                        <h1 class="display-5 fw-bold mb-0">Edit Part: {{ .Part.Title }}</h1>
-                        <p class="text-muted mb-0">Update your part content and configuration</p>
+                        <h1 class="display-5 fw-bold mb-0">{{call $.T "partEdit" "edit_part"}}: {{ .Part.Title }}</h1>
+                        <p class="text-muted mb-0">{{call $.T "partEdit" "update_part_description"}}</p>
                     </div>
                 </div>
                 
@@ -31,16 +31,16 @@
                                 <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                     <i class="bi bi-info-circle text-primary" style="font-size: 1.5rem;"></i>
                                 </div>
-                                <h2 class="h3 fw-bold mb-0">Part Information</h2>
+                                <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "part_information"}}</h2>
                             </div>
                             
                             <div class="row g-4">
                                 <div class="col-md-6">
                                     <div class="mb-4">
-                                        <label for="partType" class="form-label fw-medium mb-2">Part Type</label>
+                                        <label for="partType" class="form-label fw-medium mb-2">{{call $.T "partEdit" "part_type"}}</label>
                                         <select class="form-select" id="partType" required>
-                                            <option value="content" {{ if eq .Part.Type "content" }}selected{{ end }}>Content</option>
-                                            <option value="coding" {{ if eq .Part.Type "coding" }}selected{{ end }}>Coding Problem</option>
+                                            <option value="content" {{ if eq .Part.Type "content" }}selected{{ end }}>{{call $.T "partEdit" "content"}}</option>
+                                            <option value="coding" {{ if eq .Part.Type "coding" }}selected{{ end }}>{{call $.T "partEdit" "coding_problem"}}</option>
                                         </select>
                                         <div class="mt-3">
                                             <div class="card border-0 bg-light">
@@ -48,15 +48,15 @@
                                                     <div class="d-flex align-items-start mb-2">
                                                         <i class="bi bi-info-circle-fill text-primary me-2 mt-1"></i>
                                                         <div>
-                                                            <h6 class="fw-bold mb-1">Content</h6>
-                                                            <p class="text-muted mb-0">Text-based lesson that students complete by viewing</p>
+                                                            <h6 class="fw-bold mb-1">{{call $.T "partEdit" "content"}}</h6>
+                                                            <p class="text-muted mb-0">{{call $.T "partEdit" "content_description"}}</p>
                                                         </div>
                                                     </div>
                                                     <div class="d-flex align-items-start mt-3">
                                                         <i class="bi bi-code-slash text-primary me-2 mt-1"></i>
                                                         <div>
-                                                            <h6 class="fw-bold mb-1">Coding Problem</h6>
-                                                            <p class="text-muted mb-0">Requires code submission with test cases to complete</p>
+                                                            <h6 class="fw-bold mb-1">{{call $.T "partEdit" "coding_problem"}}</h6>
+                                                            <p class="text-muted mb-0">{{call $.T "partEdit" "coding_problem_description"}}</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -67,7 +67,7 @@
                                 
                                 <div class="col-md-6">
                                     <div class="mb-4">
-                                        <label for="partOrder" class="form-label fw-medium mb-2">Order</label>
+                                        <label for="partOrder" class="form-label fw-medium mb-2">{{call $.T "partEdit" "order"}}</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light border-end-0">
                                                 <i class="bi bi-123 text-primary"></i>
@@ -78,7 +78,7 @@
                                     </div>
                                     
                                     <div class="mb-4">
-                                        <label for="partTitle" class="form-label fw-medium mb-2">Title</label>
+                                        <label for="partTitle" class="form-label fw-medium mb-2">{{call $.T "partEdit" "title"}}</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light border-end-0">
                                                 <i class="bi bi-type-h1 text-primary"></i>
@@ -91,7 +91,7 @@
                             </div>
                             
                             <div class="mb-4">
-                                <label for="partContent" class="form-label fw-medium mb-2">Content</label>
+                                <label for="partContent" class="form-label fw-medium mb-2">{{call $.T "partEdit" "content"}}</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0">
                                         <i class="bi bi-card-text text-primary"></i>
@@ -101,7 +101,7 @@
                                 </div>
                                 <div class="mt-2">
                                     <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 fs-6">
-                                        <i class="bi bi-markdown me-1"></i> Markdown supported
+                                        <i class="bi bi-markdown me-1"></i> {{call $.T "partEdit" "markdown_supported"}}
                                     </span>
                                 </div>
                             </div>
@@ -110,10 +110,9 @@
 
                     <!-- Media -->
                     <div class="alert alert-info mt-3">
-                        <h6 class="fw-bold"><i class="bi bi-info-circle me-2"></i>Media Syntax</h6>
-                        <p class="mb-1">To embed media in your content, use:</p>
+                        <h6 class="fw-bold"><i class="bi bi-info-circle me-2"></i>{{call $.T "partEdit" "media_syntax"}}</h6>
                         <code>[media:{media-id}]</code>
-                        <p class="mb-0 mt-2">Where <code>{media-id}</code> is the ID of an uploaded media file.</p>
+                        <p class="mb-1">{{call $.T "partEdit" "media_syntax_description"}}</p>
                     </div>
 
                     <div class="card border-0 shadow-sm mb-4">
@@ -122,9 +121,9 @@
                                 <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                     <i class="bi bi-images text-primary" style="font-size: 1.5rem;"></i>
                                 </div>
-                                <h2 class="h3 fw-bold mb-0">Media Files</h2>
+                                <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "media_files"}}</h2>
                                 <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addMediaBtn">
-                                    <i class="bi bi-plus-circle"></i> Add Media
+                                    <i class="bi bi-plus-circle"></i> {{call $.T "partEdit" "add_media"}}
                                 </button>
                             </div>
                             
@@ -132,10 +131,10 @@
                                 <div class="input-group">
                                     <input type="file" class="form-control" id="mediaUpload" accept="image/*,video/*,audio/*">
                                     <button class="btn btn-success" id="uploadMediaBtn" type="button">
-                                        <i class="bi bi-upload"></i> Upload
+                                        <i class="bi bi-upload"></i> {{call $.T "partEdit" "upload"}}
                                     </button>
                                 </div>
-                                <div class="form-text">Supported formats: Images (JPG, PNG, GIF), Videos (MP4, WebM), Audio (MP3, WAV)</div>
+                                <div class="form-text">{{call $.T "partEdit" "supported_formats"}}</div>
                             </div>
                             
                             {{ if .Part.Media }}
@@ -180,7 +179,7 @@
                             {{ else }}
                             <div class="text-center py-5 border rounded-3 bg-light">
                                 <i class="bi bi-images text-muted" style="font-size: 3rem;"></i>
-                                <p class="text-muted mt-3">No media files added yet</p>
+                                <p class="text-muted mt-3">{{call $.T "partEdit" "no_media_files"}}</p>
                             </div>
                             {{ end }}
                         </div>
@@ -193,9 +192,9 @@
                                 <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
                                     <i class="bi bi-clipboard2-check text-info" style="font-size: 1.5rem;"></i>
                                 </div>
-                                <h2 class="h3 fw-bold mb-0">Test Files</h2>
+                                <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "test_files"}}</h2>
                                 <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addPartFilesBtn">
-                                    <i class="bi bi-plus-circle"></i> Add Files
+                                    <i class="bi bi-plus-circle"></i> {{call $.T "partEdit" "add_files"}}
                                 </button>
                             </div>
                             
@@ -227,9 +226,9 @@
                                 {{ else }}
                                 <div class="text-center py-5 border rounded-3 bg-light mb-4">
                                     <i class="bi bi-file-earmark text-muted" style="font-size: 3rem;"></i>
-                                    <p class="text-muted mt-3">No files added yet</p>
+                                    <p class="text-muted mt-3">{{call $.T "partEdit" "no_files_added"}}</p>
                                     <button type="button" class="btn btn-primary mt-2" id="addPartFilesBtn">
-                                        <i class="bi bi-plus-lg me-1"></i> Add Files
+                                        <i class="bi bi-plus-lg me-1"></i> {{call $.T "partEdit" "add_files"}}
                                     </button>
                                 </div>
                                 {{ end }}
@@ -238,7 +237,7 @@
                             <div class="input-group mb-4 d-none" id="fileUploadContainer">
                                 <input type="file" class="form-control" id="partFileUpload" multiple>
                                 <button class="btn btn-primary" id="uploadPartFilesBtn" type="button">
-                                    <span class="upload-text">Upload Files</span>
+                                    <span class="upload-text">{{call $.T "partEdit" "upload_files"}}</span>
                                     <span class="spinner-border spinner-border-sm d-none"></span>
                                 </button>
                             </div>
@@ -249,9 +248,9 @@
                                 <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
                                     <i class="bi bi-clipboard2-check text-info" style="font-size: 1.5rem;"></i>
                                 </div>
-                                <h2 class="h3 fw-bold mb-0">Test Cases</h2>
+                                <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "test_cases"}}</h2>
                                 <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addTestCaseBtn">
-                                    <i class="bi bi-plus-circle"></i> Add Test Case
+                                    <i class="bi bi-plus-circle"></i> {{call $.T "partEdit" "add_test_case"}}
                                 </button>
                             </div>
                             
@@ -264,7 +263,7 @@
                                             <div class="form-check form-switch">
                                                 <input class="form-check-input test-case-visible" type="checkbox" 
                                                     {{ if .Visible }}checked{{ end }}>
-                                                <label class="form-check-label fw-medium">Visible to students</label>
+                                                <label class="form-check-label fw-medium">{{call $.T "partEdit" "visible_to_students"}}</label>
                                             </div>
                                             <button type="button" class="btn btn-sm btn-outline-danger delete-test-case">
                                                 <i class="bi bi-trash"></i>
@@ -274,13 +273,13 @@
                                         <div class="row g-3">
                                             <div class="col-md-6">
                                                 <div class="mb-2">
-                                                    <label class="form-label fw-medium mb-2">Input</label>
+                                                    <label class="form-label fw-medium mb-2">{{call $.T "partEdit" "input"}}</label>
                                                     <textarea class="form-control test-case-input font-monospace" rows="4">{{ .Input }}</textarea>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-2">
-                                                    <label class="form-label fw-medium mb-2">Expected Output</label>
+                                                    <label class="form-label fw-medium mb-2">{{call $.T "partEdit" "expected_output"}}</label>
                                                     <textarea class="form-control test-case-output font-monospace" rows="4">{{ .ExpectedOutput }}</textarea>
                                                 </div>
                                             </div>
@@ -291,8 +290,8 @@
                                 {{ else }}
                                 <div class="text-center py-5 border rounded-3 bg-light" id="emptyTestCasesMessage">
                                     <i class="bi bi-clipboard2-check display-1 text-info mb-4"></i>
-                                    <h3 class="h4 fw-bold mb-3">No test cases added yet</h3>
-                                    <p class="text-muted mb-4">Add test cases to validate student solutions</p>
+                                    <h3 class="h4 fw-bold mb-3">{{call $.T "partEdit" "no_test_cases"}}</h3>
+                                    <p class="text-muted mb-4">{{call $.T "partEdit" "add_test_cases_description"}}</p>
                                 </div>
                                 {{ end }}
                             </div>
@@ -302,10 +301,10 @@
                     <!-- Actions -->
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-4">
                         <a href="/courses/{{ .Course.ID }}/parts/{{ .Part.ID }}" class="btn btn-outline-secondary px-4 py-2 w-100 w-md-auto">
-                            <i class="bi bi-arrow-left me-2"></i> Back to Part
+                            <i class="bi bi-arrow-left me-2"></i> {{call $.T "partEdit" "back_to_part"}}
                         </a>
                         <button type="submit" class="btn btn-primary px-4 py-2 w-100 w-md-auto d-flex align-items-center justify-content-center gap-2" id="submitBtn">
-                            <i class="bi bi-check-circle"></i> Save Changes
+                            <i class="bi bi-check-circle"></i> {{call $.T "partEdit" "save_changes"}}
                         </button>
                     </div>
                     
@@ -401,7 +400,7 @@
                 if (this.value === 'content') {
                     const testCaseItems = document.querySelectorAll('.test-case-item');
                     if (testCaseItems.length > 0) {
-                        if (!confirm('Switching to content will delete all test cases. Continue?')) {
+                        if (!confirm('{{call $.T "partEdit" "switching_warning"}}')) {
                             this.value = 'coding';
                             updatePartTypeVisibility();
                         } else {
@@ -465,18 +464,18 @@
             
             // Validate part data
             if (partData.title.length < 3) {
-                showError("Title must be at least 3 characters");
+                showError('{{call $.T "partEdit" "title_min_chars"}}');
                 return;
             }
             
             if (partData.content.length < 10) {
-                showError("Content must be at least 10 characters");
+                showError('{{call $.T "partEdit" "content_min_chars"}}');
                 return;
             }
             
             // Update UI
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> {{call $.T "partEdit" "saving"}}';
             
             try {
                 // First: Save part and test cases (without files)
@@ -492,14 +491,14 @@
                 
                 if (!response.ok) {
                     const errorData = await response.json();
-                    throw new Error(errorData.message || 'Failed to update part');
+                    throw new Error(errorData.message || '{{call $.T "partEdit" "update_failed"}}');
                 }
                 
                 // Redirect after all operations complete
                 window.location.href = `/courses/${courseId}/parts/${partId}`;
                 
             } catch (error) {
-                showError(error.message || 'An error occurred while updating the part');
+                showError(error.message || '{{call $.T "partEdit" "update_error"}}');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = 'Save Changes';
@@ -529,7 +528,7 @@
             const errorDisplay = document.getElementById('fileUploadError');
             
             if (fileInput.files.length === 0) {
-                showFileError("Please select files first");
+                showFileError('{{call $.T "partEdit" "select_files_first"}}');
                 return;
             }
 
@@ -556,7 +555,7 @@
                 
                 if (!response.ok) {
                     const error = await response.json();
-                    throw new Error(error.message || 'Failed to upload files');
+                    throw new Error(error.message || '{{call $.T "partEdit" "upload_failed"}}');
                 }
                 
                 // Update UI with new files
@@ -643,11 +642,11 @@
                 })
                 .then(response => {
                     if (response.ok) fileItem.remove();
-                    else alert('Failed to delete file');
+                    else alert('{{call $.T "partEdit" "delete_file_failed"}}');
                 })
                 .catch(error => {
                     console.error('Error deleting file:', error);
-                    alert('Failed to delete file: ' + error.message);
+                    alert('{{call $.T "partEdit" "delete_file_failed"}}: ' + error.message);
                 });
             }
         });
@@ -660,7 +659,7 @@
         document.getElementById('uploadMediaBtn').addEventListener('click', async () => {
             const fileInput = document.getElementById('mediaUpload');
             if (fileInput.files.length === 0) {
-                alert('Please select a media file');
+                alert('{{call $.T "partEdit" "select_media_file"}}');
                 return;
             }
 
@@ -683,10 +682,10 @@
                     fileInput.value = '';
                     document.getElementById('mediaUploadContainer').classList.add('d-none');
                 } else {
-                    throw new Error('Failed to upload media');
+                    throw new Error('{{call $.T "partEdit" "delete_media_failed"}}');
                 }
             } catch (error) {
-                alert('Error uploading media: ' + error.message);
+                alert('{{call $.T "partEdit" "upload_media_failed"}}' + error.message);
             }
         });
 
@@ -735,7 +734,7 @@
                 const button = e.target.closest('.delete-media');
                 const mediaId = button.dataset.id;
                 
-                if (confirm('Are you sure you want to delete this media file?')) {
+                if (confirm('{{call $.T "partEdit" "delete_media_confirm"}}')) {
                     fetch(`/api/v1/media/${mediaId}`, {
                         method: 'DELETE',
                         credentials: 'include',
@@ -747,12 +746,11 @@
                         if (response.ok) {
                             button.closest('.col-md-3').remove();
                         } else {
-                            alert('Failed to delete media');
+                            alert('{{call $.T "partEdit" "delete_media_failed"}}');
                         }
                     })
                     .catch(error => {
-                        console.error('Error deleting media:', error);
-                        alert('Error deleting media');
+                        alert('{{call $.T "partEdit" "delete_media_failed"}}');
                     });
                 }
             }
@@ -768,10 +766,9 @@
 
                 try {
                     await navigator.clipboard.writeText(tag);
-                    alert(`✅ Copied: ${tag}`);
+                    alert(`✅ {{call $.T "partEdit" "copied"}}: ${tag}`);
                 } catch (err) {
-                    console.error('Copy failed:', err);
-                    alert('Copy failed. Please try again.');
+                    alert('{{call $.T "partEdit" "copy_failed"}}');
                 }
             }
         });

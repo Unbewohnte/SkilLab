@@ -1,0 +1,14 @@
+{
+    "main": "Main",
+    "about": "About",
+    "create_course": "Create course",
+    "change_theme": "Change theme",
+    "logout": "Logout",
+    "logging_out": "Logging out...",
+    "logout_failed": "Logout failed. Please try again.",
+    "network_error": "Network error during logout",
+    "sign_up": "Sign up",
+    "login": "Log In",
+    "error": "Error",
+    "error_occurred": "An error occurred while processing your request."
+}

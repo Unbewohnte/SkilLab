@@ -1,0 +1,17 @@
+{
+    "discover_courses": "Discover Courses",
+    "discover_courses_description": "Explore our collection of high-quality courses created by industry experts. Start learning today!",
+    "course_pagination_aria": "Course pagination",
+    "no_courses_available": "No courses available yet",
+    "empty_state_description": "Be the first to create a course and share your knowledge with the community!",
+    "create_first_course": "Create Your First Course",
+    "create_new_course": "Create New Course",
+    "progress": "Progress",
+    "course_progress_aria": "Course progress",
+    "lessons": "lessons",
+    "continue": "Continue",
+    "previous_aria": "Previous",
+    "next_aria": "Next",
+    "create_account": "Create Account",
+    "login_prompt": "Already have an account? Login"
+}

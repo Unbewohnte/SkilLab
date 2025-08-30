@@ -2,6 +2,7 @@ package handler
 
 import (
 	"Unbewohnte/SkilLab/internal/domain"
+	"Unbewohnte/SkilLab/internal/pkg/locale"
 	"Unbewohnte/SkilLab/internal/pkg/utils"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
@@ -45,11 +46,17 @@ func NewPageHandler(
 }
 
 func (h *PageHandler) baseContext(c *gin.Context) gin.H {
+	translator := c.MustGet("translator").(*locale.Translator)
+
 	return gin.H{
 		"Title":           "SkilLab", // Default title
 		"IsAuthenticated": c.GetBool("isAuthenticated"),
 		"User":            c.MustGet("user"),
-		"CSRFToken":       c.MustGet("CSRFToken"), // Always included
+		"CSRFToken":       c.MustGet("CSRFToken"),
+		"CurrentLocale":   c.GetString("locale"),
+		"T": func(section, key string) string {
+			return translator.T(section, key)
+		},
 	}
 }
 

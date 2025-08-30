@@ -5,24 +5,24 @@
     <main class="py-5">
         <div class="container d-flex align-items-center justify-content-center min-vh-100">
             <div class="w-100" style="max-width: 480px;">
-                <div class="text-center mb-5">
-                    <h1 class="display-5 fw-bold mb-3">Create your account</h1>
-                    <p class="text-muted">Join our learning community today - it's free and only takes a minute</p>
-                </div>
-                
-                <div class="card border-0 shadow-sm">
+                    <div class="text-center mb-5">
+                        <h1 class="display-5 fw-bold mb-3">{{call $.T "registration" "create_account_heading"}}</h1>
+                        <p class="text-muted">{{call $.T "registration" "join_community"}}</p>
+                    </div>
+                    
+                    <div class="card border-0 shadow-sm">
                     <div class="card-body p-4 p-md-5">
                         <div class="d-flex align-items-center justify-content-center mb-4">
                             <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
                                 <i class="bi bi-person-plus text-primary" style="font-size: 1.8rem;"></i>
                             </div>
-                            <h2 class="h4 fw-bold mb-0">Get started</h2>
+                            <h2 class="h4 fw-bold mb-0">{{call $.T "registration" "get_started"}}</h2>
                         </div>
                         
                         <form id="registerForm" onsubmit="event.preventDefault(); register();">
                             <!-- Email Input -->
                             <div class="mb-4">
-                                <label for="input-email" class="form-label fw-medium mb-2">Email address</label>
+                                <label for="input-email" class="form-label fw-medium mb-2">{{call $.T "registration" "email_address"}}</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0">
                                         <i class="bi bi-envelope-at text-primary"></i>
@@ -32,15 +32,15 @@
                                         class="form-control border-start-0" 
                                         id="input-email" 
                                         required
-                                        placeholder="name@example.com"
+                                        placeholder="{{call $.T "registration" "email_placeholder"}}"
                                         pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$">
                                 </div>
-                                <div class="form-text">We'll never share your email with anyone else</div>
+                                <div class="form-text">{{call $.T "registration" "email_privacy"}}</div>
                             </div>
-    
+
                             <!-- Password Input -->
                             <div class="mb-4">
-                                <label for="input-password" class="form-label fw-medium mb-2">Password</label>
+                                <label for="input-password" class="form-label fw-medium mb-2">{{call $.T "registration" "password"}}</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0">
                                         <i class="bi bi-key text-primary"></i>
@@ -50,15 +50,15 @@
                                         class="form-control border-start-0" 
                                         id="input-password" 
                                         required
-                                        placeholder="Create a strong password"
+                                        placeholder="{{call $.T "registration" "password_placeholder_strong"}}"
                                         minlength="8">
                                 </div>
-                                <div class="form-text">Minimum 8 characters</div>
+                                <div class="form-text">{{call $.T "registration" "password_min_length"}}</div>
                             </div>
-    
+
                             <!-- Password Confirmation -->
                             <div class="mb-4">
-                                <label for="input-password-confirmation" class="form-label fw-medium mb-2">Confirm Password</label>
+                                <label for="input-password-confirmation" class="form-label fw-medium mb-2">{{call $.T "registration" "confirm_password"}}</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-end-0">
                                         <i class="bi bi-key-fill text-primary"></i>
@@ -68,28 +68,28 @@
                                         class="form-control border-start-0" 
                                         id="input-password-confirmation" 
                                         required
-                                        placeholder="Confirm your password"
+                                        placeholder="{{call $.T "registration" "confirm_password_placeholder"}}"
                                         minlength="8">
                                 </div>
                             </div>
-    
+
                             <div class="mb-4">
                                 <div class="alert alert-info bg-light border-0 py-2 d-flex align-items-center" role="alert">
                                     <i class="bi bi-info-circle-fill me-2 text-primary"></i>
                                     <div>
-                                        Passwords are hashed server-side. Your information is protected.
+                                        {{call $.T "registration" "password_security_info"}}
                                     </div>
                                 </div>
                             </div>
                             
                             <button type="submit" id="submitBtn" class="btn btn-primary w-100 btn-lg d-flex align-items-center justify-content-center gap-2 py-3 mb-3">
-                                <span id="submitText">Create Account</span>
+                                <span id="submitText">{{call $.T "registration" "create_account_button"}}</span>
                                 <span id="submitSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                             </button>
                             
                             <div class="text-center text-muted">
-                                Already have an account? 
-                                <a href="/login" class="text-primary fw-medium">Log in</a>
+                                {{call $.T "registration" "already_have_account"}} 
+                                <a href="/login" class="text-primary fw-medium">{{call $.T "registration" "login_link"}}</a>
                             </div>
                         </form>    
                     </div>
@@ -113,21 +113,21 @@ async function register() {
 
     // Basic validation
     if (!email || !password || !passwordConfirm) {
-        showError('All fields are required', 'Validation Error');
+        showError('{{call $.T "registration" "validation_all_fields_required"}}', '{{call $.T "registration" "validation_error"}}');
         return;
     }
     if (password !== passwordConfirm) {
-        showError('Passwords do not match', 'Validation Error');
+        showError('{{call $.T "registration" "validation_passwords_mismatch"}}', '{{call $.T "registration" "validation_error"}}');
         return;
     }
     if (password.length < 8) {
-        showError('Password must be at least 8 characters', 'Validation Error');
+        showError('{{call $.T "registration" "validation_password_length"}}', '{{call $.T "registration" "validation_error"}}');
         return;
     }
     
     // Disable button during request
     submitBtn.disabled = true;
-    document.getElementById('submitText').textContent = 'Registering...';
+    document.getElementById('submitText').textContent = '{{call $.T "registration" "registering"}}';
     document.getElementById('submitSpinner').classList.remove('d-none');
     
     try {
@@ -152,13 +152,13 @@ async function register() {
             // Redirect to login page
             window.location.href = '/login';
         } else {
-            showError(data.message || 'Registration failed', 'Registration Error');
+            showError(data.message || '{{call $.T "registration" "registration_failed"}}', '{{call $.T "registration" "registration_error"}}');
         }
     } catch (error) {
-        showError('Network error. Please try again.', 'Connection Error');
+        showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
     } finally {
         submitBtn.disabled = false;
-        document.getElementById('submitText').textContent = 'Create Account';
+        document.getElementById('submitText').textContent = '{{call $.T "registration" "create_account_button"}}';
         document.getElementById('submitSpinner').classList.add('d-none');
     }
 }

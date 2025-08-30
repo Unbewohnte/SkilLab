@@ -1,0 +1,17 @@
+{
+    "welcome_back": "С возвращением",
+    "signin_prompt": "Войдите, чтобы продолжить обучение",
+    "signin": "Войти",
+    "no_account_prompt": "Нет аккаунта?",
+    "email_address": "Адрес электронной почты",
+    "email_placeholder": "name@example.com ",
+    "password": "Пароль",
+    "password_placeholder": "Введите ваш пароль",
+    "remember_me": "Запомнить меня",
+    "forgot_password": "Забыли пароль?",
+    "create_account": "Создать",
+    "login_failed": "Вход не выполнен",
+    "auth_error": "Ошибка аутентификации",
+    "network_error": "Ошибка сети. Пожалуйста, попробуйте снова.",
+    "connection_error": "Ошибка соединения"
+}

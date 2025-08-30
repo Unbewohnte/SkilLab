@@ -12,17 +12,43 @@
             </a>
 
             <ul class="nav col-12 col-lg-auto my-2 my-lg-0 justify-content-center">
-                <li class="nav-item"><a href="/" class="nav-link px-3 py-2">Main</a></li>
-                <li class="nav-item"><a href="/about" class="nav-link px-3 py-2">About</a></li>
+                <li class="nav-item"><a href="/" class="nav-link px-3 py-2">{{call $.T "navbar" "main"}}</a></li>
+                <li class="nav-item"><a href="/about" class="nav-link px-3 py-2">{{call $.T "navbar" "about"}}</a></li>
                 {{ if .IsAuthenticated }}
-                <li class="nav-item"><a href="/course/create" class="nav-link px-3 py-2">Create course</a></li>
+                <li class="nav-item"><a href="/course/create" class="nav-link px-3 py-2">{{call $.T "navbar" "create_course"}}</a></li>
                 {{ end }}
             </ul>
+
+            <!-- Language switcher -->
+            <div class="dropdown">
+            <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center" 
+                    type="button" 
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="Select language">
+                <i class="bi bi-translate me-1"></i>
+                <span class="d-none d-md-inline">{{ $.CurrentLocale }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end py-0 overflow-hidden shadow-sm">
+                <li>
+                <a class="dropdown-item d-flex align-items-center py-2 px-3" href="?lang=en">
+                    <span class="flag-icon me-2" style="font-size: 1.25em; line-height: 1; vertical-align: -0.1em;">🇺🇸</span>
+                    <span class="text-truncate" style="max-width: 120px;">English</span>
+                </a>
+                </li>
+                <li>
+                <a class="dropdown-item d-flex align-items-center py-2 px-3" href="?lang=ru">
+                    <span class="flag-icon me-2" style="font-size: 1.25em; line-height: 1; vertical-align: -0.1em;">🇷🇺</span>
+                    <span class="text-truncate" style="max-width: 120px;">Русский</span>
+                </a>
+                </li>
+            </ul>
+            </div>
 
             <div class="d-flex align-items-center gap-3">
                 <div class="d-flex align-items-center">
                     <button id="theme-switch-btn" class="btn" onclick="toggleTheme();">
-                        <img id="theme-svg" src="/static/images/brightness-high.svg" alt="Change theme" width="22" height="22">
+                        <img id="theme-svg" src="/static/images/brightness-high.svg" alt="{{call $.T "navbar" "change_theme"}}" width="22" height="22">
                     </button>
                 </div>
                 
@@ -34,15 +60,15 @@
                         </a>
                         <form id="logoutForm" action="/api/v1/logout" method="POST" class="d-inline">
                             <button type="submit" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2">
-                                <span id="logoutText">Logout</span>
+                                <span id="logoutText">{{call $.T "navbar" "logout"}}</span>
                                 <span id="logoutSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                             </button>
                         </form>
                     </div>
                     {{else}}
                     <div class="d-flex gap-2">
-                        <a href="/login" class="btn btn-outline-light btn-sm px-3">Login</a>
-                        <a href="/registration" class="btn btn-light btn-sm px-3 fw-medium">Sign up</a>
+                        <a href="/login" class="btn btn-outline-light btn-sm px-3">{{call $.T "navbar" "login"}}</a>
+                        <a href="/registration" class="btn btn-light btn-sm px-3 fw-medium">{{call $.T "navbar" "sign_up"}}</a>
                     </div>
                     {{end}}
                 </div>
@@ -58,8 +84,8 @@
             <i class="bi bi-exclamation-circle"></i>
         </div>
         <div class="error-toast-body">
-            <h4 class="error-toast-title">Error</h4>
-            <p class="error-toast-message">An error occurred while processing your request.</p>
+            <h4 class="error-toast-title">{{call $.T "navbar" "error"}}</h4>
+            <p class="error-toast-message">{{call $.T "navbar" "error_occurred"}}</p>
         </div>
         <button type="button" class="error-toast-close" aria-label="Close">
             <i class="bi bi-x-lg"></i>
@@ -81,7 +107,7 @@
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
         // Show loading state
-        text.textContent = 'Logging out...';
+        text.textContent = '{{call $.T "navbar" "logging_out"}}';
         spinner.classList.remove('d-none');
         button.disabled = true;
         
@@ -99,14 +125,14 @@
             const data = await response.json();
             window.location.href = data.redirect || '/';
           } else {
-            alert('Logout failed. Please try again.');
+            alert('{{call $.T "navbar" "logout_failed"}}');
           }
         } catch (error) {
           console.error('Logout error:', error);
-          alert('Network error during logout');
+          alert('{{call $.T "navbar" "network_error"}}');
         } finally {
           // Reset button state
-          text.textContent = 'Logout';
+          text.textContent = '{{call $.T "navbar" "logout"}}';
           spinner.classList.add('d-none');
           button.disabled = false;
         }
@@ -114,5 +140,20 @@
     }
 });
 </script>
+
+<style>
+    .flag-icon {
+    /* Ensures consistent flag sizing across browsers */
+    font-variation-settings: 'liga' 0;
+    }
+    .dropdown-item:hover .flag-icon {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+    }
+    .dropdown-menu {
+    min-width: 160px;
+    border: 1px solid rgba(0,0,0,0.1);
+    }
+</style>
 
 {{ end }}

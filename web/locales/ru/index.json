@@ -1,0 +1,17 @@
+{
+    "discover_courses": "Откройте для себя курсы",
+    "discover_courses_description": "Изучите нашу коллекцию высококачественных курсов, созданных экспертами отрасли. Начните обучение уже сегодня!",
+    "course_pagination_aria": "Постраничная навигация курсов",
+    "no_courses_available": "Пока нет доступных курсов",
+    "empty_state_description": "Будьте первым, кто создаст курс и поделится своими знаниями с сообществом!",
+    "create_first_course": "Создайте свой первый курс",
+    "create_new_course": "Создать новый курс",
+    "progress": "Прогресс",
+    "course_progress_aria": "Прогресс курса",
+    "lessons": "уроков",
+    "continue": "Продолжить",
+    "previous_aria": "Прошлый",
+    "next_aria": "Следующий",
+    "create_account": "Создать аккаунт",
+    "login_prompt": "Аккаунт уже есть? Войти"
+}
