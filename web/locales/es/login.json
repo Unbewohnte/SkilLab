@@ -1,0 +1,17 @@
+{
+    "welcome_back": "Bienvenido de nuevo",
+    "signin_prompt": "Inicia sesión para continuar tu proceso de aprendizaje",
+    "signin": "Iniciar sesión",
+    "no_account_prompt": "¿No tienes una cuenta?",
+    "email_address": "Dirección de correo electrónico",
+    "email_placeholder": "nombre@ejemplo.com ",
+    "password": "Contraseña",
+    "password_placeholder": "Ingresa tu contraseña",
+    "remember_me": "Recordarme",
+    "forgot_password": "¿Olvidaste tu contraseña?",
+    "create_account": "Crea una",
+    "login_failed": "Inicio de sesión fallido",
+    "auth_error": "Error de autenticación",
+    "network_error": "Error de red. Inténtalo de nuevo.",
+    "connection_error": "Error de conexión"
+}

@@ -1,0 +1,14 @@
+{
+    "main": "メイン",
+    "about": "概要",
+    "create_course": "コース作成",
+    "change_theme": "テーマ変更",
+    "logout": "ログアウト",
+    "logging_out": "ログアウト中...",
+    "logout_failed": "ログアウトに失敗しました。再試行してください。",
+    "network_error": "ログアウト中にネットワークエラーが発生しました",
+    "sign_up": "サインアップ",
+    "login": "ログイン",
+    "error": "エラー",
+    "error_occurred": "リクエスト処理中にエラーが発生しました。"
+}

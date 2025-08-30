@@ -1,0 +1,14 @@
+{
+    "main": "Inicio",
+    "about": "Acerca de",
+    "create_course": "Crear curso",
+    "change_theme": "Cambiar tema",
+    "logout": "Cerrar sesión",
+    "logging_out": "Cerrando sesión...",
+    "logout_failed": "Error al cerrar sesión. Inténtalo de nuevo.",
+    "network_error": "Error de red durante el cierre de sesión",
+    "sign_up": "Registrarse",
+    "login": "Iniciar sesión",
+    "error": "Error",
+    "error_occurred": "Ocurrió un error al procesar su solicitud."
+}

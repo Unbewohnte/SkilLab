@@ -1,0 +1,17 @@
+{
+    "discover_courses": "Descubre cursos",
+    "discover_courses_description": "Explora nuestra colección de cursos de alta calidad creados por expertos de la industria. ¡Comienza a aprender hoy!",
+    "course_pagination_aria": "Paginación del curso",
+    "no_courses_available": "Aún no hay cursos disponibles",
+    "empty_state_description": "Sé el primero en crear un curso y compartir tu conocimiento con la comunidad.",
+    "create_first_course": "Crea tu primer curso",
+    "create_new_course": "Crear nuevo curso",
+    "progress": "Progreso",
+    "course_progress_aria": "Progreso del curso",
+    "lessons": "lecciones",
+    "continue": "Continuar",
+    "previous_aria": "Anterior",
+    "next_aria": "Siguiente",
+    "create_account": "Crear cuenta",
+    "login_prompt": "¿Ya tienes una cuenta? Inicia sesión"
+}

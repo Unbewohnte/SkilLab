@@ -1,0 +1,14 @@
+{
+    "main": "Startseite",
+    "about": "Über",
+    "create_course": "Kurs erstellen",
+    "change_theme": "Thema wechseln",
+    "logout": "Abmelden",
+    "logging_out": "Wird abgemeldet...",
+    "logout_failed": "Abmeldung fehlgeschlagen. Bitte erneut versuchen.",
+    "network_error": "Netzwerkfehler während der Abmeldung",
+    "sign_up": "Registrieren",
+    "login": "Anmelden",
+    "error": "Fehler",
+    "error_occurred": "Bei der Verarbeitung Ihrer Anfrage ist ein Fehler aufgetreten."
+}

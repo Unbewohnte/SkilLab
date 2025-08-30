@@ -1,0 +1,17 @@
+{
+    "welcome_back": "Willkommen zurück",
+    "signin_prompt": "Melden Sie sich an, um Ihre Lernreise fortzusetzen",
+    "signin": "Anmelden",
+    "no_account_prompt": "Noch kein Konto?",
+    "email_address": "E-Mail-Adresse",
+    "email_placeholder": "name@beispiel.com ",
+    "password": "Passwort",
+    "password_placeholder": "Geben Sie Ihr Passwort ein",
+    "remember_me": "Angemeldet bleiben",
+    "forgot_password": "Passwort vergessen?",
+    "create_account": "Erstellen Sie eines",
+    "login_failed": "Anmeldung fehlgeschlagen",
+    "auth_error": "Authentifizierungsfehler",
+    "network_error": "Netzwerkfehler. Bitte versuchen Sie es erneut.",
+    "connection_error": "Verbindungsfehler"
+}

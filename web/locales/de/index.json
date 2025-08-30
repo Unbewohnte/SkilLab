@@ -1,0 +1,17 @@
+{
+    "discover_courses": "Kurse entdecken",
+    "discover_courses_description": "Entdecken Sie unsere Sammlung hochwertiger Kurse, erstellt von Branchenexperten. Beginnen Sie noch heute mit dem Lernen!",
+    "course_pagination_aria": "Kurs-Paginierung",
+    "no_courses_available": "Bisher sind keine Kurse verfügbar",
+    "empty_state_description": "Seien Sie der Erste, der einen Kurs erstellt und sein Wissen mit der Community teilt!",
+    "create_first_course": "Erstellen Sie Ihren ersten Kurs",
+    "create_new_course": "Neuen Kurs erstellen",
+    "progress": "Fortschritt",
+    "course_progress_aria": "Kursfortschritt",
+    "lessons": "Lektionen",
+    "continue": "Weiter",
+    "previous_aria": "Zurück",
+    "next_aria": "Weiter",
+    "create_account": "Konto erstellen",
+    "login_prompt": "Bereits ein Konto? Anmelden"
+}

@@ -30,7 +30,7 @@
     "enroll_failed": "Failed to enroll",
     "unenroll_confirm": "Are you sure you want to unenroll from this course?",
     "unenroll_failed": "Failed to unenroll",
-    "network_error": "Ошибка сети",
-    "course_thumbnail_alt": "Изображение курса",
-    "home": "Обратно"
+    "network_error": "Network error",
+    "course_thumbnail_alt": "Course thumbnail",
+    "home": "Home"
 }

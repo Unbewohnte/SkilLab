@@ -2,12 +2,15 @@ package middleware
 
 import (
 	"Unbewohnte/SkilLab/internal/pkg/locale"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 )
 
 func LocaleMiddleware(translator *locale.Translator) gin.HandlerFunc {
+	supportedLocales := []string{
+		"ru", "en", "jp", "es", "de",
+	}
+
 	return func(c *gin.Context) {
 		// 1. Check URL parameter first (highest priority) - and set cookie if found
 		if localeParam := c.Query("lang"); localeParam != "" {
@@ -26,13 +29,10 @@ func LocaleMiddleware(translator *locale.Translator) gin.HandlerFunc {
 				// 3. Check Accept-Language header (lowest priority)
 				if acceptLang := c.GetHeader("Accept-Language"); acceptLang != "" {
 					// Simple parsing - take the first supported language
-					if strings.Contains(acceptLang, "ru") {
-						if err := translator.SetLocale("ru"); err == nil {
-							c.Set("locale", "ru")
-						}
-					} else if strings.Contains(acceptLang, "en") {
-						if err := translator.SetLocale("en"); err == nil {
-							c.Set("locale", "en")
+					for _, supportedLocale := range supportedLocales {
+						if acceptLang == supportedLocale {
+							c.Set("locale", supportedLocale)
+							break
 						}
 					}
 				}
