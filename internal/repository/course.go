@@ -93,7 +93,15 @@ func (r *courseRepository) Update(ctx context.Context, course *domain.Course) er
 }
 
 func (r *courseRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.db.WithContext(ctx).Delete(&domain.Course{}, id).Error
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// First, clear the many-to-many relationship with tags
+		if err := tx.Exec("DELETE FROM course_tags WHERE course_id = ?", id).Error; err != nil {
+			return err
+		}
+
+		// Then delete the course
+		return tx.Delete(&domain.Course{}, id).Error
+	})
 }
 
 func (r *courseRepository) CountByCreator(ctx context.Context, userID uuid.UUID) (int64, error) {
