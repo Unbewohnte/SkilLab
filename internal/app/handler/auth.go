@@ -1,9 +1,11 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 
 	"Unbewohnte/SkilLab/internal/domain"
+	"Unbewohnte/SkilLab/internal/pkg/email"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 
@@ -23,6 +25,53 @@ func NewAuthHandler(userService *service.UserService, userRepo repository.UserRe
 	}
 }
 
+func (h *AuthHandler) VerifyEmail(c *gin.Context) {
+	token := c.Query("token")
+	if token == "" {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Verification token is required"})
+		return
+	}
+
+	err := h.userService.VerifyEmail(c.Request.Context(), token)
+	if err != nil {
+		if errors.Is(err, domain.ErrInvalidVerificationToken) {
+			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid verification token"})
+		} else if errors.Is(err, domain.ErrVerificationTokenExpired) {
+			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Verification token has expired"})
+		} else {
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify email"})
+		}
+		return
+	}
+
+	c.Redirect(http.StatusTemporaryRedirect, "/login")
+}
+
+func (h *AuthHandler) ResendVerificationEmail(c *gin.Context) {
+	var req struct {
+		Email string `json:"email" binding:"required,email"`
+	}
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		return
+	}
+
+	err := h.userService.ResendVerificationEmail(c.Request.Context(), req.Email)
+	if err != nil {
+		if errors.Is(err, domain.ErrUserAlreadyVerified) {
+			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "User is already verified"})
+		} else {
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to resend verification email"})
+		}
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Verification email sent successfully.",
+	})
+}
+
 func (h *AuthHandler) Register(c *gin.Context) {
 	var req domain.RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -30,17 +79,29 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	user, err := h.userService.Register(c.Request.Context(), &req)
-	if err != nil {
-		c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "Registration failed"})
+	// Check if user already exists
+	existingUser, err := h.userRepo.GetByEmail(c.Request.Context(), req.Email)
+	if err == nil && existingUser != nil {
+		c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "User with this email already exists"})
 		return
 	}
 
-	h.userService.TokenManager.SetAuthCookies(c, &domain.AuthToken{
-		AccessToken:  "temp", // Will be replaced with real tokens
-		RefreshToken: "temp",
+	user, err := h.userService.Register(c.Request.Context(), &req)
+	if err != nil {
+		// Check if it's a duplicate email error
+		if errors.Is(err, domain.ErrUserAlreadyExists) {
+			c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "User already exists"})
+		} else {
+			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Registration failed"})
+		}
+		return
+	}
+
+	// Don't set auth cookies - user needs to verify email first
+	c.JSON(http.StatusCreated, gin.H{
+		"message": "Registration successful. Please check your email for verification.",
+		"user_id": user.ID,
 	})
-	c.JSON(http.StatusCreated, user)
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
@@ -52,7 +113,14 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	tokens, err := h.userService.Login(c.Request.Context(), &req)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Invalid credentials"})
+		if errors.Is(err, domain.ErrUserNotVerified) {
+			c.JSON(http.StatusForbidden, domain.ErrorResponse{
+				Message: "Please verify your email before logging in",
+				Code:    http.StatusForbidden,
+			})
+		} else {
+			c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Invalid credentials"})
+		}
 		return
 	}
 
@@ -213,4 +281,24 @@ func (h *AuthHandler) UpdateEmail(c *gin.Context) {
 		"message":  "Email updated successfully",
 		"newEmail": updateData.NewEmail,
 	})
+}
+
+func (h *AuthHandler) TestEmail(c *gin.Context) {
+	// Test email configuration
+	testEmail := email.Email{
+		To:      "admin@example.com",
+		Subject: "Test Email from SkilLab",
+		Body:    "This is a test email to verify SMTP configuration is working.",
+	}
+
+	err := h.userService.EmailService.Send(testEmail)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error":   "Email test failed",
+			"details": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Test email sent successfully"})
 }

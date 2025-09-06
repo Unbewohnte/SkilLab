@@ -22,5 +22,17 @@
     "registering": "Registering...",
     "create_account_heading": "Create your account",
     "join_community": "Join our learning community today - it's free and only takes a minute",
-    "get_started": "Get started"
+    "get_started": "Get started",
+    "verify_email": "Verify Your Email",
+    "verification_sent": "We've sent a verification code to your email address.",
+    "check_email": "Please check your inbox and enter the code below.",
+    "enter_code": "Verification Code",
+    "code_placeholder": "Enter the code from your email",
+    "verify_button": "Verify Email",
+    "resend_code": "Resend Code",
+    "enter_code_error": "Please enter the verification code",
+    "verification_success": "Your email has been verified successfully!",
+    "verification_failed": "Failed to verify your email.",
+    "verification_resent": "Verification code has been resent to your email.",
+    "resend_failed": "Failed to resend verification code."
 }

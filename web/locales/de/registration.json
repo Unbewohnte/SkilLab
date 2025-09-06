@@ -22,5 +22,17 @@
     "registering": "Wird registriert...",
     "create_account_heading": "Erstellen Sie Ihr Konto",
     "join_community": "Treten Sie noch heute unserer Lerncommunity bei – kostenlos und in nur einer Minute eingerichtet",
-    "get_started": "Loslegen"
+    "get_started": "Loslegen",
+    "verify_email": "Bestätigen Sie Ihre E-Mail-Adresse",
+    "verification_sent": "Wir haben einen Bestätigungscode an Ihre E-Mail-Adresse gesendet.",
+    "check_email": "Bitte überprüfen Sie Ihren Posteingang und geben Sie den Code unten ein.",
+    "enter_code": "Bestätigungscode",
+    "code_placeholder": "Geben Sie den Code ein, den Sie per E-Mail erhalten haben",
+    "verify_button": "E-Mail bestätigen",
+    "resend_code": "Code erneut senden",
+    "enter_code_error": "Bitte geben Sie den Bestätigungscode ein",
+    "verification_success": "Ihre E-Mail-Adresse wurde erfolgreich bestätigt!",
+    "verification_failed": "Die Bestätigung Ihrer E-Mail-Adresse ist fehlgeschlagen.",
+    "verification_resent": "Der Bestätigungscode wurde erneut an Ihre E-Mail-Adresse gesendet.",
+    "resend_failed": "Das erneute Senden des Bestätigungscodes ist fehlgeschlagen."
 }

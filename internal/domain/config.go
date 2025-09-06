@@ -23,13 +23,24 @@ func (d *Duration) UnmarshalYAML(unmarshal func(interface{}) error) error {
 }
 
 type Config struct {
-	Server   `yaml:"server" json:"server"`
-	Database `yaml:"database" json:"database"`
-	Sandbox  `yaml:"sandbox" json:"sandbox"`
-	Auth     `yaml:"auth" json:"auth"`
-	Roles    `yaml:"roles" json:"roles"`
-	Web      `yaml:"web" json:"web"`
-	Locales  `yaml:"i18n" json""i18n"`
+	Server      `yaml:"server" json:"server"`
+	Database    `yaml:"database" json:"database"`
+	Sandbox     `yaml:"sandbox" json:"sandbox"`
+	Auth        `yaml:"auth" json:"auth"`
+	Roles       `yaml:"roles" json:"roles"`
+	Web         `yaml:"web" json:"web"`
+	Locales     `yaml:"i18n" json""i18n"`
+	EmailConfig `yaml:"email" json:"email"`
+}
+
+type EmailConfig struct {
+	SMTPHost                string   `yaml:"smtp_host" json:"smtp_host"`
+	SMTPPort                int      `yaml:"smtp_port" json:"smtp_port"`
+	SMTPUser                string   `yaml:"smtp_user" json:"smtp_user"`
+	SMTPPassword            string   `yaml:"smtp_password" json:"smtp_password"`
+	FromName                string   `yaml:"from_name" json:"from_name"`
+	FromAddress             string   `yaml:"from_address" json:"from_address"`
+	VerificationTokenExpiry Duration `yaml:"verification_token_expiry" json:"verification_token_expiry"`
 }
 
 type Web struct {

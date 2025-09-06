@@ -5,6 +5,7 @@ import (
 	"Unbewohnte/SkilLab/internal/app/handler"
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/config"
+	"Unbewohnte/SkilLab/internal/pkg/email"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/pkg/locale"
 	"Unbewohnte/SkilLab/internal/pkg/sandbox"
@@ -13,6 +14,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -70,6 +72,7 @@ func main() {
 		&domain.PartMedia{},
 		&domain.AdminAction{},
 		&domain.Thumbnail{},
+		&domain.VerificationToken{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {
@@ -84,10 +87,21 @@ func main() {
 		time.Duration(cfg.Auth.RefreshExpiry),
 	)
 
+	emailConfig := email.Config{
+		SMTPHost:     cfg.EmailConfig.SMTPHost,
+		SMTPPort:     cfg.EmailConfig.SMTPPort,
+		SMTPUser:     cfg.EmailConfig.SMTPUser,
+		SMTPPassword: cfg.EmailConfig.SMTPPassword,
+		FromName:     cfg.EmailConfig.FromName,
+		FromAddress:  cfg.EmailConfig.FromAddress,
+	}
+
 	// Initialize services
+	verificationRepo := repository.NewVerificationRepository(gormDB)
+	emailService := email.New(emailConfig)
 	roleRepo := repository.NewRoleRepository(gormDB)
 	userRepo := repository.NewUserRepository(gormDB)
-	userService := service.NewUserService(userRepo, roleRepo, tokenManager)
+	userService := service.NewUserService(userRepo, roleRepo, tokenManager, verificationRepo, emailService, cfg.EmailConfig)
 	authHandler := handler.NewAuthHandler(userService, userRepo)
 	courseRepo := repository.NewCourseRepository(gormDB)
 	partRepo := repository.NewPartRepository(gormDB)
@@ -184,6 +198,31 @@ func main() {
 		app.NewServices(courseService, partService, enrollmentService),
 		translator,
 	)
+
+	// Clean up unverified users
+	go func() {
+		// Wait a bit for the server to start
+		time.Sleep(30 * time.Second)
+
+		ticker := time.NewTicker(24 * time.Hour) // Run daily
+		defer ticker.Stop()
+
+		log.Println("Starting background cleanup job...")
+
+		for range ticker.C {
+			ctx := context.Background()
+
+			// Cleanup unverified accounts older than 24 hours
+			if err := userService.CleanupUnverifiedAccounts(ctx, 24*time.Hour); err != nil {
+				log.Printf("Failed to clean up unverified accounts: %v", err)
+			}
+
+			// Cleanup expired verification tokens
+			if err := userService.CleanupExpiredVerificationTokens(ctx); err != nil {
+				log.Printf("Failed to clean up expired verification tokens: %v", err)
+			}
+		}
+	}()
 
 	// Start server
 	port := fmt.Sprintf(":%d", cfg.Server.Port)

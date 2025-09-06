@@ -22,5 +22,17 @@
     "registering": "登録中...",
     "create_account_heading": "アカウントを作成",
     "join_community": "今日から学習コミュニティに参加しましょう - 無料で、わずか1分で登録完了",
-    "get_started": "始める"
+    "get_started": "始める",
+    "verify_email": "メールアドレスを確認してください",
+    "verification_sent": "確認コードをあなたのメールアドレスに送信しました。",
+    "check_email": "受信トレイを確認し、以下の欄にコードを入力してください。",
+    "enter_code": "確認コード",
+    "code_placeholder": "メールに記載されたコードを入力してください",
+    "verify_button": "メールを確認",
+    "resend_code": "コードを再送信",
+    "enter_code_error": "確認コードを入力してください",
+    "verification_success": "メールアドレスの確認が正常に完了しました！",
+    "verification_failed": "メールアドレスの確認に失敗しました。",
+    "verification_resent": "確認コードをメールアドレスに再送信しました。",
+    "resend_failed": "確認コードの再送信に失敗しました。"
 }

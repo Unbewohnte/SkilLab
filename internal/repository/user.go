@@ -26,6 +26,8 @@ type UserRepository interface {
 	CountCoursesCreated(ctx context.Context, userID uuid.UUID) (int64, error)
 	CountPartsCompleted(ctx context.Context, userID uuid.UUID) (int64, error)
 	CountSubmissions(ctx context.Context, userID uuid.UUID) (int64, error)
+	GetUnverifiedAccountsOlderThan(ctx context.Context, cutoffTime time.Time) ([]domain.User, error)
+	DeleteUnverifiedAccountsOlderThan(ctx context.Context, cutoffTime time.Time) (int64, error)
 }
 
 type userRepository struct {
@@ -78,7 +80,7 @@ func (r *userRepository) GetByEmail(ctx context.Context, email string) (*domain.
 	err := r.db.WithContext(ctx).Preload("Roles").Where("email = ?", email).First(&user).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("user not found")
+			return nil, nil // Return nil, nil when not found
 		}
 		return nil, err
 	}
@@ -217,4 +219,26 @@ func (r *userRepository) CountEnrollments(ctx context.Context, userID uuid.UUID)
 		Where("user_id = ? AND status = ?", userID, domain.EnrollmentActive).
 		Count(&count).Error
 	return count, err
+}
+
+func (r *userRepository) GetUnverifiedAccountsOlderThan(ctx context.Context, cutoffTime time.Time) ([]domain.User, error) {
+	var users []domain.User
+	err := r.db.WithContext(ctx).
+		Where("is_verified = ? AND created_at < ?", false, cutoffTime).
+		Find(&users).Error
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
+}
+
+func (r *userRepository) DeleteUnverifiedAccountsOlderThan(ctx context.Context, cutoffTime time.Time) (int64, error) {
+	result := r.db.WithContext(ctx).
+		Where("is_verified = ? AND created_at < ?", false, cutoffTime).
+		Delete(&domain.User{})
+
+	if result.Error != nil {
+		return 0, result.Error
+	}
+	return result.RowsAffected, nil
 }

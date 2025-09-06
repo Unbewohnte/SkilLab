@@ -187,6 +187,9 @@ func NewRouter(
 		publicAPI.POST("/login", handlers.authHandler.Login)
 		publicAPI.POST("/logout", handlers.authHandler.Logout)
 		publicAPI.POST("/locale", handlers.localeHandler.SetLocale)
+		publicAPI.GET("/verify-email", handlers.authHandler.VerifyEmail)
+		publicAPI.POST("/resend-verification", handlers.authHandler.ResendVerificationEmail)
+		publicAPI.GET("/test-email", handlers.authHandler.TestEmail)
 	}
 
 	// Protected API routes

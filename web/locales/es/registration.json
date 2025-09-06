@@ -22,5 +22,17 @@
     "registering": "Registrando...",
     "create_account_heading": "Crea tu cuenta",
     "join_community": "Únete a nuestra comunidad de aprendizaje hoy: es gratis y solo te tomará un minuto",
-    "get_started": "Comenzar"
+    "get_started": "Comenzar",
+    "verify_email": "Verifica tu correo electrónico",
+    "verification_sent": "Hemos enviado un código de verificación a tu dirección de correo electrónico.",
+    "check_email": "Por favor, revisa tu bandeja de entrada e ingresa el código a continuación.",
+    "enter_code": "Código de verificación",
+    "code_placeholder": "Ingresa el código que recibiste por correo",
+    "verify_button": "Verificar correo",
+    "resend_code": "Reenviar código",
+    "enter_code_error": "Por favor, ingresa el código de verificación",
+    "verification_success": "¡Tu correo electrónico ha sido verificado exitosamente!",
+    "verification_failed": "No se pudo verificar tu correo electrónico.",
+    "verification_resent": "El código de verificación ha sido reenviado a tu correo.",
+    "resend_failed": "No se pudo reenviar el código de verificación."
 }

@@ -13,9 +13,10 @@ type User struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	LastLogin    time.Time
-	IsActive     bool   `gorm:"default:true;not null"`
+	IsActive     bool   `gorm:"default:false;not null"`
 	IsPremium    bool   `gorm:"default:false;not null"`
 	Roles        []Role `gorm:"many2many:user_roles;constraint:OnDelete:CASCADE;"`
+	IsVerified   bool   `gorm:"default:false"`
 }
 
 type UserStatistics struct {
