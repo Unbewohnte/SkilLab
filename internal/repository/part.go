@@ -141,8 +141,8 @@ func (r *partRepository) GetCompletionStats(ctx context.Context, partID uuid.UUI
 	// Total users who have access to this part
 	err := r.db.WithContext(ctx).
 		Model(&domain.User{}).
-		Joins("JOIN user_courses ON user_courses.user_id = users.id").
-		Joins("JOIN courses ON courses.id = user_courses.course_id").
+		Joins("JOIN enrollments ON enrollments.user_id = users.id").
+		Joins("JOIN courses ON courses.id = enrollments.course_id").
 		Joins("JOIN parts ON parts.course_id = courses.id").
 		Where("parts.id = ?", partID).
 		Count(&stats.TotalUsers).Error

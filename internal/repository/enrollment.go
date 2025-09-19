@@ -60,8 +60,8 @@ func (r *enrollmentRepository) IsEnrolled(ctx context.Context, userID, courseID 
 func (r *enrollmentRepository) GetEnrolledCourses(ctx context.Context, userID uuid.UUID) ([]domain.Course, error) {
 	var courses []domain.Course
 	err := r.db.WithContext(ctx).
-		Joins("JOIN user_courses ON user_courses.course_id = courses.id").
-		Where("user_courses.user_id = ? AND user_courses.status = ?",
+		Joins("JOIN enrollments ON enrollments.course_id = courses.id").
+		Where("enrollments.user_id = ? AND enrollments.status = ?",
 			userID, domain.EnrollmentActive).
 		Preload("Tags").
 		Find(&courses).Error
@@ -80,8 +80,8 @@ func (r *enrollmentRepository) CountEnrollments(ctx context.Context, courseID uu
 func (r *enrollmentRepository) GetEnrolledUsers(ctx context.Context, courseID uuid.UUID) ([]domain.User, error) {
 	var users []domain.User
 	err := r.db.WithContext(ctx).
-		Joins("JOIN user_courses ON user_courses.user_id = users.id").
-		Where("user_courses.course_id = ? AND user_courses.status = ?",
+		Joins("JOIN enrollments ON enrollments.user_id = users.id").
+		Where("enrollments.course_id = ? AND enrollments.status = ?",
 			courseID, domain.EnrollmentActive).
 		Preload("Roles").
 		Find(&users).Error

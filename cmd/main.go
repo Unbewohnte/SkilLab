@@ -130,7 +130,7 @@ func main() {
 	codeHandler := handler.NewCodeHandler(codeService)
 	submissionHandler := handler.NewSubmissionHandler(submissionService, partService)
 	userCourseRepo := repository.NewUserCourseRepository(gormDB)
-	enrollmentService := service.NewEnrollmentService(userCourseRepo, courseRepo)
+	enrollmentService := service.NewEnrollmentService(userCourseRepo, courseRepo, completionService)
 	enrollmentHandler := handler.NewEnrollmentHandler(enrollmentService)
 
 	adminRepo := repository.NewAdminRepository(gormDB)

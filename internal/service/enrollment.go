@@ -11,17 +11,20 @@ import (
 )
 
 type EnrollmentService struct {
-	enrollmentRepo repository.EnrollmentRepository
-	courseRepo     repository.CourseRepository
+	enrollmentRepo    repository.EnrollmentRepository
+	courseRepo        repository.CourseRepository
+	completionService *CompletionService
 }
 
 func NewEnrollmentService(
 	enrollmentRepo repository.EnrollmentRepository,
 	courseRepo repository.CourseRepository,
+	completionService *CompletionService,
 ) *EnrollmentService {
 	return &EnrollmentService{
-		enrollmentRepo: enrollmentRepo,
-		courseRepo:     courseRepo,
+		enrollmentRepo:    enrollmentRepo,
+		courseRepo:        courseRepo,
+		completionService: completionService,
 	}
 }
 
@@ -87,9 +90,37 @@ func (s *EnrollmentService) GetEnrollmentStats(ctx context.Context, courseID uui
 		return nil, err
 	}
 
-	// Calculate completion rate if needed
-	// This would require integration with completion service
-	// stats.CompletionRate = ...
+	// Get all enrolled users
+	enrolledUsers, err := s.enrollmentRepo.GetEnrolledUsers(ctx, courseID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Get course to determine total parts
+	course, err := s.courseRepo.GetByID(ctx, courseID)
+	if err != nil {
+		return nil, err
+	}
+	totalParts := len(course.Parts)
+
+	// Calculate completion rate
+	if len(enrolledUsers) > 0 && totalParts > 0 {
+		var completedCount int
+		for _, user := range enrolledUsers {
+			// Get user's completion count for this course
+			userCompletions, err := s.completionService.CountCompletionsForUser(ctx, user.ID, courseID)
+			if err != nil {
+				return nil, err
+			}
+
+			if userCompletions == int64(totalParts) {
+				completedCount++
+			}
+		}
+		stats.CompletionRate = float64(completedCount) / float64(len(enrolledUsers)) * 100
+	} else {
+		stats.CompletionRate = 0
+	}
 
 	return stats, nil
 }
