@@ -92,20 +92,21 @@ func (s *PartService) SubmitSolution(
 
 	// Record completion if all tests passed
 	if result.Passed {
-		// Use completionRepo directly
-		_, err := s.completionRepo.GetByUserAndPart(ctx, userID, partID)
-		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				_, createErr := s.completionRepo.Create(ctx, domain.Completion{
-					UserID:      userID,
-					PartID:      partID,
-					CompletedAt: time.Now(),
-				})
-				if createErr != nil {
-					log.Printf("Failed to create completion: %v", createErr)
-				}
-			} else {
-				log.Printf("Error checking completion: %v", err)
+		// Check if completion already exists
+		completion, err := s.completionRepo.GetByUserAndPart(ctx, userID, partID)
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("Error checking completion: %v", err)
+		}
+
+		// If no completion exists, create one
+		if completion == nil {
+			_, err := s.completionRepo.Create(ctx, domain.Completion{
+				UserID:      userID,
+				PartID:      partID,
+				CompletedAt: time.Now(),
+			})
+			if err != nil {
+				log.Printf("Failed to create completion: %v", err)
 			}
 		}
 	}
