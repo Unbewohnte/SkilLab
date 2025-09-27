@@ -113,7 +113,7 @@
                                             {{ end }}
                                             
                                             <h6 class="fw-bold mb-1 text-truncate">{{ .FileName }}</h6>
-                                            <small class="text-muted">{{ .CreatedAt.Format "Jan 2, 2006" }}</small>
+                                            <small class="text-muted">{{ .CreatedAt.Format "02.01.2006" }}</small>
                                         </div>
                                     </div>
                                 </div>
@@ -219,7 +219,7 @@
                                 </div>
                                 <div>
                                     <h6 class="fw-medium mb-0">{{call $.T "part" "created"}}</h6>
-                                    <p class="text-muted mb-0">{{ .Part.CreatedAt.Format "Jan 2, 2006" }}</p>
+                                    <p class="text-muted mb-0">{{ .Part.CreatedAt.Format "02.01.2006" }}</p>
                                 </div>
                             </div>
                             
@@ -229,7 +229,7 @@
                                 </div>
                                 <div>
                                     <h6 class="fw-medium mb-0">{{call $.T "part" "last_updated"}}</h6>
-                                    <p class="text-muted mb-0">{{ .Part.UpdatedAt.Format "Jan 2, 2006" }}</p>
+                                    <p class="text-muted mb-0">{{ .Part.UpdatedAt.Format "02.01.2006" }}</p>
                                 </div>
                             </div>
                             
@@ -371,7 +371,7 @@
                                 <div class="flex-grow-1">
                                     <h6 class="fw-bold mb-0">{{ .User.Email }}</h6>
                                 </div>
-                                <small class="text-muted">{{ .CompletedAt.Format "Jan 2, 2006" }}</small>
+                                <small class="text-muted">{{ .CompletedAt.Format "02.01.2006" }}</small>
                             </a>
                             {{ end }}
                         </div>

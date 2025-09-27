@@ -79,14 +79,14 @@
                             <div class="col-md-6">
                                 <div class="mb-4">
                                     <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "member_since"}}</h6>
-                                    <p class="fs-5 mb-0">{{ .ProfileUser.CreatedAt.Format "Jan 2, 2006" }}</p>
+                                    <p class="fs-5 mb-0">{{ .ProfileUser.CreatedAt.Format "02.01.2006" }}</p>
                                 </div>
                             </div>
                             
                             <div class="col-md-6">
                                 <div>
                                     <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "last_updated"}}</h6>
-                                    <p class="fs-5 mb-0">{{ .ProfileUser.UpdatedAt.Format "Jan 2, 2006" }}</p>
+                                    <p class="fs-5 mb-0">{{ .ProfileUser.UpdatedAt.Format "02.01.2006" }}</p>
                                 </div>
                             </div>
                         </div>
