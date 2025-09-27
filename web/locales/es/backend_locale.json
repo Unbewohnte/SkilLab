@@ -1,0 +1,7 @@
+{
+  "invalid_request": "Solicitud inválida",
+  "unsupported_locale": "Idioma no soportado",
+  "failed_to_set_locale": "No se pudo establecer el idioma",
+  "locale_updated": "Idioma actualizado con éxito",
+  "failed_to_get_locales": "No se pudieron obtener los idiomas disponibles"
+}

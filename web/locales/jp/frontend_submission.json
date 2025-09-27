@@ -1,0 +1,16 @@
+{
+  "all_tests_passed": "すべてのテストに合格しました！",
+  "some_tests_failed": "いくつかのテストに失敗しました",
+  "test_case": "テストケース",
+  "details": "詳細：",
+  "summary": "概要：",
+  "passed": "合格",
+  "failed": "不合格",
+  "score": "スコア",
+  "test_cases_passed": "合格したテストケース",
+  "execution_time": "実行時間",
+  "memory_usage": "メモリ使用量",
+  "input": "入力",
+  "expected_output": "期待される出力",
+  "your_output": "あなたの出力"
+}

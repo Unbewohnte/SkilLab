@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "Invalid part ID",
+  "media_file_required": "Media file is required",
+  "failed_to_read_media_file": "Failed to read media file",
+  "failed_to_read_media_content": "Failed to read media content",
+  "failed_to_add_media": "Failed to add media",
+  "invalid_media_id": "Invalid media ID",
+  "media_not_found": "Media not found",
+  "failed_to_delete_media": "Failed to delete media"
+}

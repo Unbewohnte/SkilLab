@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/service"
 	"fmt"
 	"io"
@@ -25,26 +24,26 @@ func NewPartHandler(partService *service.PartService) *PartHandler {
 func (h *PartHandler) AddMedia(c *gin.Context) {
 	partID, err := uuid.Parse(c.Param("partId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_part", "invalid_part_id")
 		return
 	}
 
 	fileHeader, err := c.FormFile("media")
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Media file is required"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_part", "media_file_required")
 		return
 	}
 
 	file, err := fileHeader.Open()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to read media file"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_part", "failed_to_read_media_file")
 		return
 	}
 	defer file.Close()
 
 	data, err := io.ReadAll(file)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to read media content"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_part", "failed_to_read_media_content")
 		return
 	}
 
@@ -52,7 +51,7 @@ func (h *PartHandler) AddMedia(c *gin.Context) {
 
 	media, err := h.partService.AddMedia(c.Request.Context(), partID, fileHeader.Filename, data, mimeType)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to add media"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_part", "failed_to_add_media")
 		return
 	}
 
@@ -62,14 +61,14 @@ func (h *PartHandler) AddMedia(c *gin.Context) {
 func (h *PartHandler) GetMedia(c *gin.Context) {
 	mediaID, err := uuid.Parse(c.Param("mediaId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid media ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_part", "invalid_media_id")
 		return
 	}
 
 	media, err := h.partService.GetMedia(c.Request.Context(), mediaID)
 	if err != nil {
 		log.Printf("GetMedia: Failed to get %s: %s", mediaID, err)
-		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Media not found"})
+		ErrorResponseTranslated(c, http.StatusNotFound, "backend_part", "media_not_found")
 		return
 	}
 
@@ -81,12 +80,12 @@ func (h *PartHandler) GetMedia(c *gin.Context) {
 func (h *PartHandler) DeleteMedia(c *gin.Context) {
 	mediaID, err := uuid.Parse(c.Param("mediaId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid media ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_part", "invalid_media_id")
 		return
 	}
 
 	if err := h.partService.DeleteMedia(c.Request.Context(), mediaID); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to delete media"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_part", "failed_to_delete_media")
 		return
 	}
 

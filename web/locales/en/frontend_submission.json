@@ -1,0 +1,16 @@
+{
+  "all_tests_passed": "All tests passed!",
+  "some_tests_failed": "Some tests failed",
+  "test_case": "Test Case",
+  "details": "Details:",
+  "summary": "Summary:",
+  "passed": "Passed",
+  "failed": "Failed",
+  "score": "Score",
+  "test_cases_passed": "Test Cases Passed",
+  "execution_time": "Execution Time",
+  "memory_usage": "Memory Usage",
+  "input": "Input",
+  "expected_output": "Expected Output",
+  "your_output": "Your Output"
+}

@@ -1,0 +1,16 @@
+{
+  "all_tests_passed": "Alle Tests bestanden!",
+  "some_tests_failed": "Einige Tests fehlgeschlagen",
+  "test_case": "Testfall",
+  "details": "Details:",
+  "summary": "Zusammenfassung:",
+  "passed": "Bestanden",
+  "failed": "Fehlgeschlagen",
+  "score": "Punktzahl",
+  "test_cases_passed": "Bestandene Testfälle",
+  "execution_time": "Ausführungszeit",
+  "memory_usage": "Speicherverbrauch",
+  "input": "Eingabe",
+  "expected_output": "Erwartete Ausgabe",
+  "your_output": "Ihre Ausgabe"
+}

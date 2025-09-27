@@ -1,0 +1,9 @@
+{
+  "invalid_course_id": "Invalid course ID",
+  "enrollment_failed": "Failed to enroll in course",
+  "unenrollment_failed": "Failed to unenroll from course",
+  "failed_to_check_enrollment": "Failed to check enrollment status",
+  "failed_to_get_enrollment_count": "Failed to get enrollment count",
+  "failed_to_get_enrolled_users": "Failed to retrieve enrolled users",
+  "failed_to_get_enrollment_stats": "Failed to get enrollment statistics"
+}

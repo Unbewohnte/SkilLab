@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "Неверный идентификатор части",
+  "media_file_required": "Файл медиа обязателен",
+  "failed_to_read_media_file": "Не удалось прочитать файл медиа",
+  "failed_to_read_media_content": "Не удалось прочитать содержимое медиа",
+  "failed_to_add_media": "Не удалось добавить медиа",
+  "invalid_media_id": "Неверный идентификатор медиа",
+  "media_not_found": "Медиа не найдено",
+  "failed_to_delete_media": "Не удалось удалить медиа"
+}

@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "ID de parte inválido",
+  "media_file_required": "El archivo de medios es obligatorio",
+  "failed_to_read_media_file": "No se pudo leer el archivo de medios",
+  "failed_to_read_media_content": "No se pudo leer el contenido del medio",
+  "failed_to_add_media": "No se pudo agregar el medio",
+  "invalid_media_id": "ID de medio inválido",
+  "media_not_found": "Medio no encontrado",
+  "failed_to_delete_media": "No se pudo eliminar el medio"
+}

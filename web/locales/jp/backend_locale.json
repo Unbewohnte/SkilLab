@@ -1,0 +1,7 @@
+{
+  "invalid_request": "無効なリクエストです",
+  "unsupported_locale": "サポートされていない言語です",
+  "failed_to_set_locale": "言語の設定に失敗しました",
+  "locale_updated": "言語が正常に更新されました",
+  "failed_to_get_locales": "利用可能な言語の取得に失敗しました"
+}

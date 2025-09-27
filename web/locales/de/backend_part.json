@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "Ungültige Teil-ID",
+  "media_file_required": "Mediendatei ist erforderlich",
+  "failed_to_read_media_file": "Mediendatei konnte nicht gelesen werden",
+  "failed_to_read_media_content": "Medieninhalt konnte nicht gelesen werden",
+  "failed_to_add_media": "Medium konnte nicht hinzugefügt werden",
+  "invalid_media_id": "Ungültige Medien-ID",
+  "media_not_found": "Medium nicht gefunden",
+  "failed_to_delete_media": "Medium konnte nicht gelöscht werden"
+}

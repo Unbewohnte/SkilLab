@@ -1,0 +1,20 @@
+{
+  "title_home": "SkilLab",
+  "invalid_course_id": "ID de curso inválido",
+  "failed_to_retrieve_course": "No se pudo recuperar el curso",
+  "error_rendering_markdown": "Error al renderizar el markdown",
+  "failed_to_get_enrollment_stats": "No se pudieron obtener las estadísticas de inscripción",
+  "title_login": "Iniciar sesión",
+  "not_found": "Página no encontrada",
+  "forbidden": "Acceso prohibido",
+  "bad_request": "Solicitud incorrecta",
+  "title_profile": "Perfil",
+  "title_registration": "Registro",
+  "title_about": "Acerca de SkilLab",
+  "title_create_course": "Crear curso",
+  "title_edit_course": "Editar curso",
+  "title_edit_part": "Editar parte",
+  "title_admin_panel": "Panel de administración",
+  "failed_to_get_admin_stats": "No se pudieron obtener las estadísticas del administrador",
+  "failed_to_get_admin_activities": "No se pudieron obtener las actividades recientes del administrador"
+}

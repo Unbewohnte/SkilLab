@@ -1,0 +1,20 @@
+{
+  "title_home": "SkilLab",
+  "invalid_course_id": "無効なコースIDです",
+  "failed_to_retrieve_course": "コースの取得に失敗しました",
+  "error_rendering_markdown": "マークダウンのレンダリングエラー",
+  "failed_to_get_enrollment_stats": "登録統計の取得に失敗しました",
+  "title_login": "ログイン",
+  "not_found": "ページが見つかりません",
+  "forbidden": "アクセスが禁止されています",
+  "bad_request": "不正なリクエストです",
+  "title_profile": "プロフィール",
+  "title_registration": "登録",
+  "title_about": "SkilLabについて",
+  "title_create_course": "コースを作成",
+  "title_edit_course": "コースを編集",
+  "title_edit_part": "パートを編集",
+  "title_admin_panel": "管理者パネル",
+  "failed_to_get_admin_stats": "管理者統計の取得に失敗しました",
+  "failed_to_get_admin_activities": "最近の管理者アクティビティの取得に失敗しました"
+}

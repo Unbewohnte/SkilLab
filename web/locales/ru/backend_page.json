@@ -1,0 +1,20 @@
+{
+  "title_home": "SkilLab",
+  "invalid_course_id": "Неверный идентификатор курса",
+  "failed_to_retrieve_course": "Не удалось получить курс",
+  "error_rendering_markdown": "Ошибка при отображении разметки",
+  "failed_to_get_enrollment_stats": "Не удалось получить статистику записей",
+  "title_login": "Вход",
+  "not_found": "Страница не найдена",
+  "forbidden": "Доступ запрещён",
+  "bad_request": "Некорректный запрос",
+  "title_profile": "Профиль",
+  "title_registration": "Регистрация",
+  "title_about": "О SkilLab",
+  "title_create_course": "Создать курс",
+  "title_edit_course": "Редактировать курс",
+  "title_edit_part": "Редактировать часть",
+  "title_admin_panel": "Панель администратора",
+  "failed_to_get_admin_stats": "Не удалось получить статистику администратора",
+  "failed_to_get_admin_activities": "Не удалось получить последние действия администратора"
+}

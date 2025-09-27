@@ -1,0 +1,9 @@
+{
+  "invalid_course_id": "Неверный идентификатор курса",
+  "enrollment_failed": "Не удалось записаться на курс",
+  "unenrollment_failed": "Не удалось отписаться от курса",
+  "failed_to_check_enrollment": "Не удалось проверить статус записи",
+  "failed_to_get_enrollment_count": "Не удалось получить количество записей",
+  "failed_to_get_enrolled_users": "Не удалось получить список записавшихся пользователей",
+  "failed_to_get_enrollment_stats": "Не удалось получить статистику по записям"
+}

@@ -1,0 +1,7 @@
+{
+  "invalid_request": "Invalid request",
+  "unsupported_locale": "Unsupported locale",
+  "failed_to_set_locale": "Failed to set locale",
+  "locale_updated": "Locale updated successfully",
+  "failed_to_get_locales": "Failed to get available locales"
+}

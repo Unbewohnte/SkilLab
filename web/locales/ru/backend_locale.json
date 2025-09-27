@@ -1,0 +1,7 @@
+{
+  "invalid_request": "Некорректный запрос",
+  "unsupported_locale": "Неподдерживаемый язык",
+  "failed_to_set_locale": "Не удалось установить язык",
+  "locale_updated": "Язык успешно обновлён",
+  "failed_to_get_locales": "Не удалось получить список доступных языков"
+}

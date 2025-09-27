@@ -6,7 +6,6 @@ import (
 	"Unbewohnte/SkilLab/internal/pkg/utils"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
-	"context"
 	"log"
 	"net/http"
 	"strconv"
@@ -49,7 +48,7 @@ func (h *PageHandler) baseContext(c *gin.Context) gin.H {
 	translator := c.MustGet("translator").(*locale.Translator)
 
 	return gin.H{
-		"Title":           "SkilLab", // Default title
+		"Title":           "SkilLab", // Default title (can be overridden)
 		"IsAuthenticated": c.GetBool("isAuthenticated"),
 		"User":            c.MustGet("user"),
 		"CSRFToken":       c.MustGet("CSRFToken"),
@@ -61,11 +60,9 @@ func (h *PageHandler) baseContext(c *gin.Context) gin.H {
 }
 
 func (h *PageHandler) Index(c *gin.Context) {
-	// Get pagination parameters from query (only for public courses)
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	perPage := 6
 
-	// Fetch public courses with pagination
 	publicCourses, err := h.courseService.ListPublicCoursesPaginated(c.Request.Context(), page, perPage)
 	if err != nil {
 		publicCourses = &domain.CoursePagination{
@@ -77,9 +74,8 @@ func (h *PageHandler) Index(c *gin.Context) {
 		}
 	}
 
-	// Build context using helper
 	ctx := h.baseContext(c)
-	ctx["Title"] = "SkilLab"
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_home")
 	ctx["PublicCourses"] = publicCourses
 
 	c.HTML(200, "index", ctx)
@@ -88,28 +84,28 @@ func (h *PageHandler) Index(c *gin.Context) {
 func (h *PageHandler) Course(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_page", "invalid_course_id")
 		return
 	}
 
 	var course *domain.Course
 	var currentUser *domain.User
 
-	// Check if current user is authenticated
 	if c.GetBool("isAuthenticated") {
 		user, _ := c.Get("user")
 		if user != nil {
-			currentUser = user.(*domain.User)
-			// Get course with progress
-			course, _ = h.courseService.GetCourseWithProgress(c.Request.Context(), courseID, currentUser.ID)
+			if userObj, ok := user.(*domain.User); ok {
+				currentUser = userObj
+				course, _ = h.courseService.GetCourseWithProgress(c.Request.Context(), courseID, currentUser.ID)
+			}
 		}
 	}
 
-	// Fallback to basic course if no user or error
 	if course == nil {
-		course, err = h.courseService.GetCourse(c.Request.Context(), courseID)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Failed to retrieve course"})
+		var errGet error
+		course, errGet = h.courseService.GetCourse(c.Request.Context(), courseID)
+		if errGet != nil {
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_page", "failed_to_retrieve_course")
 			return
 		}
 	}
@@ -133,40 +129,33 @@ func (h *PageHandler) Course(c *gin.Context) {
 
 	course.Summary, err = utils.RenderMarkdown(course.Summary)
 	if err != nil {
-		course.Summary = "Error rendering markdown: " + err.Error()
+		course.Summary = GetTranslatedMessage(c, "backend_page", "error_rendering_markdown") + ": " + err.Error()
 	}
 
-	// Check if current user is the creator
 	var isCreator bool = false
-	if c.GetBool("isAuthenticated") {
-		user, _ := c.Get("user")
-		if user != nil {
-			isCreator = course.CreatorID == currentUser.ID
-		}
+	if currentUser != nil {
+		isCreator = course.CreatorID == currentUser.ID
 	}
 
-	// Get creator email
 	var creatorEmail string
 	creator, err := h.userRepo.GetByID(c.Request.Context(), course.CreatorID)
 	if err == nil {
 		creatorEmail = creator.Email
 	}
 
-	// Calculate next part order
 	nextPartOrder := 1
 	if len(course.Parts) > 0 {
 		nextPartOrder = course.Parts[len(course.Parts)-1].Order + 1
 	}
 
-	// Enrollment stats
 	stats, err := h.enrollmentService.GetEnrollmentStats(c.Request.Context(), courseID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get enrollment stats"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_page", "failed_to_get_enrollment_stats")
 		return
 	}
 
 	ctx := h.baseContext(c)
-	ctx["Title"] = course.Title
+	ctx["Title"] = course.Title // Keep dynamic title
 	ctx["Course"] = course
 	ctx["CreatorEmail"] = creatorEmail
 	ctx["IsCreator"] = isCreator
@@ -174,11 +163,10 @@ func (h *PageHandler) Course(c *gin.Context) {
 	ctx["EnrollmentStats"] = stats
 
 	isEnrolled := false
-	user, _ := c.Get("user")
-	if user.(*domain.User) != nil {
+	if currentUser != nil {
 		isEnrolled, _ = h.enrollmentService.IsEnrolled(
-			context.Background(),
-			user.(*domain.User).ID,
+			c.Request.Context(), // Use c.Request.Context() instead of context.Background()
+			currentUser.ID,
 			courseID,
 		)
 	}
@@ -189,8 +177,7 @@ func (h *PageHandler) Course(c *gin.Context) {
 
 func (h *PageHandler) Login(c *gin.Context) {
 	ctx := h.baseContext(c)
-	ctx["Title"] = "Login form"
-
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_login")
 	c.HTML(200, "login", ctx)
 }
 
@@ -198,61 +185,56 @@ func (h *PageHandler) Error(c *gin.Context, err domain.ErrorResponse) {
 	ctx := h.baseContext(c)
 	ctx["Title"] = err.Code
 	ctx["Error"] = err
-
 	c.HTML(err.Code, "error", ctx)
 }
 
 func (h *PageHandler) NotFound(c *gin.Context) {
-	h.Error(c, domain.NewErrorResponse(http.StatusNotFound, "Not found!"))
+	h.Error(c, domain.NewErrorResponse(http.StatusNotFound, GetTranslatedMessage(c, "backend_page", "not_found")))
 }
 
 func (h *PageHandler) Forbidden(c *gin.Context) {
-	h.Error(c, domain.NewErrorResponse(http.StatusForbidden, "Forbidden!"))
+	h.Error(c, domain.NewErrorResponse(http.StatusForbidden, GetTranslatedMessage(c, "backend_page", "forbidden")))
 }
 
 func (h *PageHandler) BadRequest(c *gin.Context) {
-	h.Error(c, domain.NewErrorResponse(http.StatusBadRequest, "Bad request!"))
+	h.Error(c, domain.NewErrorResponse(http.StatusBadRequest, GetTranslatedMessage(c, "backend_page", "bad_request")))
 }
 
 func (h *PageHandler) UserProfile(c *gin.Context) {
-	// Get user ID from URL
 	userID, err := uuid.Parse(c.Param("userId"))
 	if err != nil {
 		h.BadRequest(c)
 		return
 	}
 
-	// Get the profile user
 	profileUser, err := h.userRepo.GetWithRoles(c.Request.Context(), userID)
 	if err != nil {
 		h.NotFound(c)
 		return
 	}
 
-	// Get current user (viewer)
 	var currentUser *domain.User = nil
 	if c.GetBool("isAuthenticated") {
 		if u, exists := c.Get("user"); exists && u != nil {
-			currentUser = u.(*domain.User)
+			if userObj, ok := u.(*domain.User); ok {
+				currentUser = userObj
+			}
 		}
 	}
 
-	// Check if current user is viewing their own profile
 	isOwnProfile := currentUser != nil && currentUser.ID == profileUser.ID
 
-	// Get user statistics
 	var stats *domain.UserStatistics
 	if h.userService != nil {
 		stats, _ = h.userService.GetUserStatistics(c.Request.Context(), profileUser.ID)
 	}
 
-	// If stats are nil, initialize with zero values
 	if stats == nil {
 		stats = &domain.UserStatistics{}
 	}
 
 	ctx := h.baseContext(c)
-	ctx["Title"] = "Profile: " + profileUser.Email
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_profile") + ": " + profileUser.Email
 	ctx["CurrentUser"] = currentUser
 	ctx["ProfileUser"] = profileUser
 	ctx["IsOwnProfile"] = isOwnProfile
@@ -263,22 +245,19 @@ func (h *PageHandler) UserProfile(c *gin.Context) {
 
 func (h *PageHandler) Registration(c *gin.Context) {
 	ctx := h.baseContext(c)
-	ctx["Title"] = "Registration form"
-
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_registration")
 	c.HTML(200, "registration", ctx)
 }
 
 func (h *PageHandler) About(c *gin.Context) {
 	ctx := h.baseContext(c)
-	ctx["Title"] = "About SkilLab"
-
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_about")
 	c.HTML(200, "about", ctx)
 }
 
 func (h *PageHandler) CourseCreation(c *gin.Context) {
 	ctx := h.baseContext(c)
-	ctx["Title"] = "Course Creation Form"
-
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_create_course")
 	c.HTML(200, "courseCreation", ctx)
 }
 
@@ -289,15 +268,29 @@ func (h *PageHandler) CourseEdit(c *gin.Context) {
 		return
 	}
 
-	// Get course with parts
 	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
 	if err != nil {
 		h.NotFound(c)
 		return
 	}
 
+	// Safely get current user
+	var currentUser *domain.User
+	if c.GetBool("isAuthenticated") {
+		if u, exists := c.Get("user"); exists && u != nil {
+			if userObj, ok := u.(*domain.User); ok {
+				currentUser = userObj
+			}
+		}
+	}
+
 	ctx := h.baseContext(c)
 	ctx["Course"] = course
+	if currentUser != nil {
+		ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_edit_course")
+	} else {
+		ctx["Title"] = "Edit Course"
+	}
 
 	c.HTML(200, "courseEdit", ctx)
 }
@@ -315,25 +308,24 @@ func (h *PageHandler) Part(c *gin.Context) {
 		return
 	}
 
-	// Get course
 	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
 	if err != nil {
 		h.NotFound(c)
 		return
 	}
 
-	// Safely handle user authentication
 	var isCreator bool = false
 	var currentUser *domain.User = nil
 	if c.GetBool("isAuthenticated") {
 		u, _ := c.Get("user")
 		if u != nil {
-			currentUser = u.(*domain.User)
-			isCreator = course.CreatorID == currentUser.ID
+			if userObj, ok := u.(*domain.User); ok {
+				currentUser = userObj
+				isCreator = course.CreatorID == currentUser.ID
+			}
 		}
 	}
 
-	// Get part with test cases and completion status
 	var part *domain.Part
 	if currentUser != nil {
 		part, _ = h.partService.GetFull(
@@ -342,7 +334,6 @@ func (h *PageHandler) Part(c *gin.Context) {
 			currentUser.ID,
 		)
 
-		// Auto-complete content parts
 		if part != nil && part.Type == domain.PartTypeContent {
 			if err := h.completionService.RecordCompletionIfNeeded(
 				c.Request.Context(),
@@ -352,7 +343,6 @@ func (h *PageHandler) Part(c *gin.Context) {
 			); err != nil {
 				log.Printf("Failed to record completion: %v", err)
 			} else {
-				// Update status immediately
 				part.IsCompleted = true
 			}
 		}
@@ -360,7 +350,11 @@ func (h *PageHandler) Part(c *gin.Context) {
 		part, _ = h.partService.GetFull(c.Request.Context(), partID, uuid.Nil)
 	}
 
-	// Create media map for markdown rendering
+	if part == nil {
+		h.NotFound(c)
+		return
+	}
+
 	mediaMap := make(map[string]utils.MediaInfo)
 	for _, media := range part.Media {
 		mediaMap[media.ID.String()] = utils.MediaInfo{
@@ -373,12 +367,10 @@ func (h *PageHandler) Part(c *gin.Context) {
 
 	content, err := utils.RenderMarkdownWithMedia(part.Content, mediaMap, "/api/v1/media")
 	if err != nil {
-		// Fallback to basic rendering
 		content, _ = utils.RenderMarkdown(part.Content)
 	}
 	part.Content = content
 
-	// Get completion stats (for creators)
 	var completionRate float64
 	var completedCount, totalUsers int64
 	var recentCompletions []domain.Completion
@@ -398,7 +390,7 @@ func (h *PageHandler) Part(c *gin.Context) {
 	}
 
 	ctx := h.baseContext(c)
-	ctx["Title"] = part.Title
+	ctx["Title"] = part.Title // Keep dynamic
 	ctx["Course"] = course
 	ctx["Part"] = part
 	ctx["IsCreator"] = isCreator
@@ -408,11 +400,10 @@ func (h *PageHandler) Part(c *gin.Context) {
 	ctx["RecentCompletions"] = recentCompletions
 
 	isEnrolled := false
-	user, _ := c.Get("user")
-	if user.(*domain.User) != nil {
+	if currentUser != nil {
 		isEnrolled, _ = h.enrollmentService.IsEnrolled(
-			context.Background(),
-			user.(*domain.User).ID,
+			c.Request.Context(), // Use proper context
+			currentUser.ID,
 			courseID,
 		)
 	}
@@ -434,32 +425,38 @@ func (h *PageHandler) PartEdit(c *gin.Context) {
 		return
 	}
 
-	// Get course
 	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
 	if err != nil {
 		h.NotFound(c)
 		return
 	}
 
-	// Get part with test cases
-	part, err := h.partService.GetFull(c.Request.Context(), partID, c.MustGet("user").(*domain.User).ID)
+	// Safely get current user for PartEdit (this endpoint should require authentication)
+	var currentUser *domain.User
+	if c.GetBool("isAuthenticated") {
+		if u, exists := c.Get("user"); exists && u != nil {
+			if userObj, ok := u.(*domain.User); ok {
+				currentUser = userObj
+			}
+		}
+	}
+
+	// If not authenticated, redirect to login or show forbidden
+	if currentUser == nil {
+		h.Forbidden(c)
+		return
+	}
+
+	part, err := h.partService.GetFull(c.Request.Context(), partID, currentUser.ID)
 	if err != nil {
 		h.NotFound(c)
 		return
 	}
 
-	// Safely handle user authentication
-	var isCreator bool
-	var user *domain.User
-	if u, exists := c.Get("user"); exists && u != nil {
-		if userObj, ok := u.(*domain.User); ok {
-			user = userObj
-			isCreator = course.CreatorID == user.ID
-		}
-	}
+	isCreator := course.CreatorID == currentUser.ID
 
 	ctx := h.baseContext(c)
-	ctx["Title"] = "Edit Part: " + part.Title
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_edit_part") + ": " + part.Title
 	ctx["Course"] = course
 	ctx["Part"] = part
 	ctx["IsCreator"] = isCreator
@@ -468,24 +465,30 @@ func (h *PageHandler) PartEdit(c *gin.Context) {
 }
 
 func (h *PageHandler) AdminPanel(c *gin.Context) {
+	// Admin panel should require authentication
+	if !c.GetBool("isAuthenticated") {
+		h.Forbidden(c)
+		return
+	}
+
 	stats, err := h.adminService.GetStats(c.Request.Context())
 	if err != nil {
 		log.Printf("Failed to get stats for admin page: %s", err)
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get admin statistics"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_page", "failed_to_get_admin_stats")
 		return
 	}
 
 	activities, err := h.adminService.GetRecentActivities(c.Request.Context(), 10)
 	if err != nil {
 		log.Printf("Failed to get recent activities for admin page: %s", err)
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get recent activities"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_page", "failed_to_get_admin_activities")
 		return
 	}
 
 	ctx := h.baseContext(c)
 	ctx["Activities"] = activities
 	ctx["Stats"] = stats
-	ctx["Title"] = "Admin panel"
+	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_admin_panel")
 
 	c.HTML(http.StatusOK, "admin", ctx)
 }

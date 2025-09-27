@@ -1,0 +1,9 @@
+{
+  "invalid_course_id": "ID de curso inválido",
+  "enrollment_failed": "No se pudo inscribir en el curso",
+  "unenrollment_failed": "No se pudo cancelar la inscripción del curso",
+  "failed_to_check_enrollment": "No se pudo verificar el estado de inscripción",
+  "failed_to_get_enrollment_count": "No se pudo obtener el número de inscripciones",
+  "failed_to_get_enrolled_users": "No se pudieron recuperar los usuarios inscritos",
+  "failed_to_get_enrollment_stats": "No se pudieron obtener las estadísticas de inscripción"
+}

@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "Неверный идентификатор части",
+  "unauthorized": "Не авторизован",
+  "failed_to_get_submissions": "Не удалось получить решения",
+  "invalid_submission_id": "Неверный идентификатор решения",
+  "submission_not_found": "Решение не найдено",
+  "invalid_request": "Некорректный запрос",
+  "failed_to_grade_solution": "Не удалось проверить решение",
+  "submission_record_failed": "Не удалось сохранить запись решения"
+}

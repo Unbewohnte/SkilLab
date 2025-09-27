@@ -22,7 +22,7 @@ func NewAdminHandler(adminService *service.AdminService) *AdminHandler {
 func (h *AdminHandler) GetStats(c *gin.Context) {
 	stats, err := h.adminService.GetStats(c.Request.Context())
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get statistics"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "failed_to_get_statistics")
 		return
 	}
 
@@ -39,7 +39,7 @@ func (h *AdminHandler) GetRecentActivities(c *gin.Context) {
 
 	activities, err := h.adminService.GetRecentActivities(c.Request.Context(), limit)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get activities"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "failed_to_get_activities")
 		return
 	}
 
@@ -51,12 +51,12 @@ func (h *AdminHandler) LogAction(c *gin.Context) {
 
 	var req domain.AdminLogRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_admin", "invalid_request")
 		return
 	}
 
 	if err := h.adminService.LogAction(c.Request.Context(), user.ID, req); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to log action"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "failed_to_log")
 		return
 	}
 

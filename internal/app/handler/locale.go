@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/locale"
 	"net/http"
 
@@ -22,36 +21,30 @@ func (h *LocaleHandler) SetLocale(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_locale", "invalid_request")
 		return
 	}
 
-	// Validate locale is supported
-	supportedLocales := map[string]bool{"en": true, "ru": true}
+	supportedLocales := map[string]bool{"en": true, "ru": true, "es": true, "ja": true, "de": true}
 	if !supportedLocales[req.Locale] {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Unsupported locale"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_locale", "unsupported_locale")
 		return
 	}
 
-	// Set locale in translator
 	if err := h.translator.SetLocale(req.Locale); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to set locale"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_locale", "failed_to_set_locale")
 		return
 	}
 
-	// Set cookie for future requests
 	c.SetCookie("locale", req.Locale, 365*24*60*60, "/", "", false, true)
 
-	c.JSON(http.StatusOK, gin.H{
-		"message": "Locale updated successfully",
-		"locale":  req.Locale,
-	})
+	SuccessResponseTranslated(c, gin.H{"locale": req.Locale}, "backend_locale", "locale_updated")
 }
 
 func (h *LocaleHandler) GetLocales(c *gin.Context) {
 	locales, err := h.translator.GetAvailableLocales()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get available locales"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_locale", "failed_to_get_locales")
 		return
 	}
 

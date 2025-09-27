@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "ID de parte inválido",
+  "unauthorized": "No autorizado",
+  "failed_to_get_submissions": "No se pudieron obtener los envíos",
+  "invalid_submission_id": "ID de envío inválido",
+  "submission_not_found": "Envío no encontrado",
+  "invalid_request": "Solicitud inválida",
+  "failed_to_grade_solution": "No se pudo calificar la solución",
+  "submission_record_failed": "No se pudo guardar el registro del envío"
+}

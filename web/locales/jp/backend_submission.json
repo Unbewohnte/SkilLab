@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "無効なパートIDです",
+  "unauthorized": "認証されていません",
+  "failed_to_get_submissions": "提出物の取得に失敗しました",
+  "invalid_submission_id": "無効な提出IDです",
+  "submission_not_found": "提出物が見つかりません",
+  "invalid_request": "無効なリクエストです",
+  "failed_to_grade_solution": "解答の採点に失敗しました",
+  "submission_record_failed": "提出記録の保存に失敗しました"
+}

@@ -1,0 +1,20 @@
+{
+  "title_home": "SkilLab",
+  "invalid_course_id": "Invalid course ID",
+  "failed_to_retrieve_course": "Failed to retrieve course",
+  "error_rendering_markdown": "Error rendering markdown",
+  "failed_to_get_enrollment_stats": "Failed to get enrollment statistics",
+  "title_login": "Login",
+  "not_found": "Page not found",
+  "forbidden": "Access forbidden",
+  "bad_request": "Bad request",
+  "title_profile": "Profile",
+  "title_registration": "Registration",
+  "title_about": "About SkilLab",
+  "title_create_course": "Create Course",
+  "title_edit_course": "Edit Course",
+  "title_edit_part": "Edit Part",
+  "title_admin_panel": "Admin Panel",
+  "failed_to_get_admin_stats": "Failed to get admin statistics",
+  "failed_to_get_admin_activities": "Failed to get recent admin activities"
+}

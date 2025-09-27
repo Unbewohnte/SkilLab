@@ -28,18 +28,18 @@ func NewAuthHandler(userService *service.UserService, userRepo repository.UserRe
 func (h *AuthHandler) VerifyEmail(c *gin.Context) {
 	token := c.Query("token")
 	if token == "" {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Verification token is required"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "verification_token_required")
 		return
 	}
 
 	err := h.userService.VerifyEmail(c.Request.Context(), token)
 	if err != nil {
 		if errors.Is(err, domain.ErrInvalidVerificationToken) {
-			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid verification token"})
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_verification_token")
 		} else if errors.Is(err, domain.ErrVerificationTokenExpired) {
-			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Verification token has expired"})
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "verification_token_expired")
 		} else {
-			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to verify email"})
+			ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_verify_email")
 		}
 		return
 	}
@@ -53,73 +53,63 @@ func (h *AuthHandler) ResendVerificationEmail(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request")
 		return
 	}
 
 	err := h.userService.ResendVerificationEmail(c.Request.Context(), req.Email)
 	if err != nil {
 		if errors.Is(err, domain.ErrUserAlreadyVerified) {
-			c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "User is already verified"})
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "user_already_verified")
 		} else {
-			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to resend verification email"})
+			ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_resend_verification_email")
 		}
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"message": "Verification email sent successfully.",
-	})
+	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "verification_email_sent")
 }
 
 func (h *AuthHandler) Register(c *gin.Context) {
 	var req domain.RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request body"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request_body")
 		return
 	}
 
 	// Check if user already exists
 	existingUser, err := h.userRepo.GetByEmail(c.Request.Context(), req.Email)
 	if err == nil && existingUser != nil {
-		c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "User with this email already exists"})
+		ErrorResponseTranslated(c, http.StatusConflict, "backend_auth", "email_already_exists")
 		return
 	}
 
 	user, err := h.userService.Register(c.Request.Context(), &req)
 	if err != nil {
-		// Check if it's a duplicate email error
 		if errors.Is(err, domain.ErrUserAlreadyExists) {
-			c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "User already exists"})
+			ErrorResponseTranslated(c, http.StatusConflict, "backend_auth", "user_already_exists")
 		} else {
-			c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Registration failed"})
+			ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "registration_failed")
 		}
 		return
 	}
 
-	// Don't set auth cookies - user needs to verify email first
-	c.JSON(http.StatusCreated, gin.H{
-		"message": "Registration successful. Please check your email for verification.",
-		"user_id": user.ID,
-	})
+	SuccessResponseTranslated(c, gin.H{"user_id": user.ID}, "backend_auth", "registration_successful")
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req domain.LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid credentials"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_credentials")
 		return
 	}
 
 	tokens, err := h.userService.Login(c.Request.Context(), &req)
 	if err != nil {
 		if errors.Is(err, domain.ErrUserNotVerified) {
-			c.JSON(http.StatusForbidden, domain.ErrorResponse{
-				Message: "Please verify your email before logging in",
-				Code:    http.StatusForbidden,
-			})
+			ErrorResponseTranslated(c, http.StatusForbidden, "backend_auth", "email_not_verified")
 		} else {
-			c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Invalid credentials"})
+			ErrorResponseTranslated(c, http.StatusUnauthorized, "backend_auth", "invalid_credentials")
 		}
 		return
 	}
@@ -130,19 +120,19 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 func (h *AuthHandler) Logout(c *gin.Context) {
 	h.userService.TokenManager.ClearAuthCookies(c)
-	c.JSON(http.StatusOK, gin.H{"redirect": "/"})
+	SuccessResponseTranslated(c, gin.H{"redirect": "/"}, "backend_auth", "logged_out")
 }
 
 func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
 	userID, exists := c.Get("userID")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Not authenticated"})
+		ErrorResponseTranslated(c, http.StatusUnauthorized, "backend_auth", "not_authenticated")
 		return
 	}
 
 	user, err := h.userService.UserRepo.GetByID(c.Request.Context(), userID.(uuid.UUID))
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_fetch_user")
 		return
 	}
 
@@ -160,7 +150,7 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&updateData); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request data"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request_data")
 		return
 	}
 
@@ -169,11 +159,11 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 	currentUser.IsPremium = updateData.IsPremium
 
 	if _, err := h.userRepo.Update(c.Request.Context(), *currentUser); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update profile"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_update_profile")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Profile updated successfully"})
+	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "profile_updated")
 }
 
 func (h *AuthHandler) ChangePassword(c *gin.Context) {
@@ -185,30 +175,29 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&passwordData); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid password data"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_password_data")
 		return
 	}
 
 	// Verify current password
 	if !h.userService.VerifyPassword(currentUser.PasswordHash, passwordData.CurrentPassword) {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Current password is incorrect"})
+		ErrorResponseTranslated(c, http.StatusUnauthorized, "backend_auth", "current_password_incorrect")
 		return
 	}
 
 	// Update password
 	newHash, err := h.userService.HashPassword(passwordData.NewPassword)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to hash new password"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_hash_password")
 		return
 	}
 
-	// Use the dedicated password update method
 	if err := h.userRepo.UpdatePassword(c.Request.Context(), currentUser.ID, newHash); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update password"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_update_password")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Password changed successfully"})
+	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "password_changed")
 }
 
 func (h *AuthHandler) DeleteAccount(c *gin.Context) {
@@ -219,27 +208,25 @@ func (h *AuthHandler) DeleteAccount(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&deleteData); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request data"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request_data")
 		return
 	}
 
-	// Verify password
 	if !h.userService.VerifyPassword(currentUser.PasswordHash, deleteData.Password) {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Password is incorrect"})
+		ErrorResponseTranslated(c, http.StatusUnauthorized, "backend_auth", "password_incorrect")
 		return
 	}
 
-	// Delete user
 	if err := h.userService.UserRepo.Delete(c.Request.Context(), currentUser.ID); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to delete account"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_delete_account")
 		return
 	}
 
-	// Clear authentication cookies
+	// Clear cookies manually (since SuccessResponseTranslated sets JSON, but we need custom cookies)
 	c.SetCookie("access_token", "", -1, "/", "", false, true)
 	c.SetCookie("refresh_token", "", -1, "/", "", false, true)
 
-	c.JSON(http.StatusOK, gin.H{"message": "Account deleted successfully"})
+	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "account_deleted")
 }
 
 func (h *AuthHandler) UpdateEmail(c *gin.Context) {
@@ -251,40 +238,32 @@ func (h *AuthHandler) UpdateEmail(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&updateData); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request data"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request_data")
 		return
 	}
 
-	// Verify password
 	if !h.userService.VerifyPassword(currentUser.PasswordHash, updateData.Password) {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Password is incorrect"})
+		ErrorResponseTranslated(c, http.StatusUnauthorized, "backend_auth", "password_incorrect")
 		return
 	}
 
-	// Check if email is already in use
 	existingUser, err := h.userService.UserRepo.GetByEmail(c.Request.Context(), updateData.NewEmail)
-	if err == nil && existingUser.ID != currentUser.ID {
-		c.JSON(http.StatusConflict, domain.ErrorResponse{Message: "Email is already in use"})
+	if err == nil && existingUser != nil && existingUser.ID != currentUser.ID {
+		ErrorResponseTranslated(c, http.StatusConflict, "backend_auth", "email_already_in_use")
 		return
 	}
 
-	// Update email
 	if err := h.userService.UserRepo.UpdateEmail(c.Request.Context(), currentUser.ID, updateData.NewEmail); err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to update email"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_update_email")
 		return
 	}
 
-	// Update the current user object in context
 	currentUser.Email = updateData.NewEmail
 
-	c.JSON(http.StatusOK, gin.H{
-		"message":  "Email updated successfully",
-		"newEmail": updateData.NewEmail,
-	})
+	SuccessResponseTranslated(c, gin.H{"newEmail": updateData.NewEmail}, "backend_auth", "email_updated")
 }
 
 func (h *AuthHandler) TestEmail(c *gin.Context) {
-	// Test email configuration
 	testEmail := email.Email{
 		To:      "admin@example.com",
 		Subject: "Test Email from SkilLab",
@@ -293,12 +272,9 @@ func (h *AuthHandler) TestEmail(c *gin.Context) {
 
 	err := h.userService.EmailService.Send(testEmail)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Email test failed",
-			"details": err.Error(),
-		})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "email_test_failed")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Test email sent successfully"})
+	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "test_email_sent")
 }

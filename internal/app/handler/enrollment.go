@@ -24,7 +24,7 @@ func (h *EnrollmentHandler) Enroll(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
 		log.Printf("Enroll: Failed to parse course UUID: %s", err)
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "invalid_course_id")
 		return
 	}
 
@@ -32,7 +32,7 @@ func (h *EnrollmentHandler) Enroll(c *gin.Context) {
 
 	if err := h.enrollmentService.Enroll(c.Request.Context(), user.ID, courseID); err != nil {
 		log.Printf("Enroll: Failed to enroll user: %s", err)
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: err.Error()})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "enrollment_failed")
 		return
 	}
 
@@ -42,14 +42,14 @@ func (h *EnrollmentHandler) Enroll(c *gin.Context) {
 func (h *EnrollmentHandler) Unenroll(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "invalid_course_id")
 		return
 	}
 
 	user := c.MustGet("user").(*domain.User)
 
 	if err := h.enrollmentService.Unenroll(c.Request.Context(), user.ID, courseID); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: err.Error()})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "unenrollment_failed")
 		return
 	}
 
@@ -59,7 +59,7 @@ func (h *EnrollmentHandler) Unenroll(c *gin.Context) {
 func (h *EnrollmentHandler) CheckEnrollment(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "invalid_course_id")
 		return
 	}
 
@@ -67,7 +67,7 @@ func (h *EnrollmentHandler) CheckEnrollment(c *gin.Context) {
 
 	isEnrolled, err := h.enrollmentService.IsEnrolled(c.Request.Context(), user.ID, courseID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to check enrollment"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_enrollment", "failed_to_check_enrollment")
 		return
 	}
 
@@ -77,13 +77,13 @@ func (h *EnrollmentHandler) CheckEnrollment(c *gin.Context) {
 func (h *EnrollmentHandler) GetEnrollmentCount(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "invalid_course_id")
 		return
 	}
 
 	count, err := h.enrollmentService.CountEnrollments(c.Request.Context(), courseID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get enrollment count"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_enrollment", "failed_to_get_enrollment_count")
 		return
 	}
 
@@ -93,13 +93,13 @@ func (h *EnrollmentHandler) GetEnrollmentCount(c *gin.Context) {
 func (h *EnrollmentHandler) GetEnrolledUsers(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "invalid_course_id")
 		return
 	}
 
 	users, err := h.enrollmentService.GetEnrolledUsers(c.Request.Context(), courseID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get enrolled users"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_enrollment", "failed_to_get_enrolled_users")
 		return
 	}
 
@@ -109,13 +109,13 @@ func (h *EnrollmentHandler) GetEnrolledUsers(c *gin.Context) {
 func (h *EnrollmentHandler) GetEnrollmentStats(c *gin.Context) {
 	courseID, err := uuid.Parse(c.Param("courseId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid course ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_enrollment", "invalid_course_id")
 		return
 	}
 
 	stats, err := h.enrollmentService.GetEnrollmentStats(c.Request.Context(), courseID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get enrollment stats"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_enrollment", "failed_to_get_enrollment_stats")
 		return
 	}
 

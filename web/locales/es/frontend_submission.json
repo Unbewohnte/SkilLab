@@ -1,0 +1,16 @@
+{
+  "all_tests_passed": "¡Todos los tests pasaron!",
+  "some_tests_failed": "Algunos tests fallaron",
+  "test_case": "Caso de prueba",
+  "details": "Detalles:",
+  "summary": "Resumen:",
+  "passed": "Aprobado",
+  "failed": "Fallido",
+  "score": "Puntuación",
+  "test_cases_passed": "Casos de prueba aprobados",
+  "execution_time": "Tiempo de ejecución",
+  "memory_usage": "Uso de memoria",
+  "input": "Entrada",
+  "expected_output": "Salida esperada",
+  "your_output": "Tu salida"
+}

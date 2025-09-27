@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "Ungültige Teil-ID",
+  "unauthorized": "Nicht autorisiert",
+  "failed_to_get_submissions": "Übermittlungen konnten nicht abgerufen werden",
+  "invalid_submission_id": "Ungültige Übermittlungs-ID",
+  "submission_not_found": "Übermittlung nicht gefunden",
+  "invalid_request": "Ungültige Anfrage",
+  "failed_to_grade_solution": "Lösung konnte nicht bewertet werden",
+  "submission_record_failed": "Übermittlungsdatensatz konnte nicht gespeichert werden"
+}

@@ -1,0 +1,10 @@
+{
+  "invalid_part_id": "Invalid part ID",
+  "unauthorized": "Unauthorized",
+  "failed_to_get_submissions": "Failed to get submissions",
+  "invalid_submission_id": "Invalid submission ID",
+  "submission_not_found": "Submission not found",
+  "invalid_request": "Invalid request",
+  "failed_to_grade_solution": "Failed to grade solution",
+  "submission_record_failed": "Submission record failed to save"
+}

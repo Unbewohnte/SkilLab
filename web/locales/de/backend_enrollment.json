@@ -1,0 +1,9 @@
+{
+  "invalid_course_id": "Ungültige Kurs-ID",
+  "enrollment_failed": "Anmeldung für den Kurs fehlgeschlagen",
+  "unenrollment_failed": "Abmeldung vom Kurs fehlgeschlagen",
+  "failed_to_check_enrollment": "Überprüfung des Anmeldestatus fehlgeschlagen",
+  "failed_to_get_enrollment_count": "Anzahl der Anmeldungen konnte nicht abgerufen werden",
+  "failed_to_get_enrolled_users": "Angemeldete Benutzer konnten nicht abgerufen werden",
+  "failed_to_get_enrollment_stats": "Anmeldestatistik konnte nicht abgerufen werden"
+}

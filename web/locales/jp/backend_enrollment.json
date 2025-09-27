@@ -1,0 +1,9 @@
+{
+  "invalid_course_id": "無効なコースIDです",
+  "enrollment_failed": "コースへの登録に失敗しました",
+  "unenrollment_failed": "コースの登録解除に失敗しました",
+  "failed_to_check_enrollment": "登録状況の確認に失敗しました",
+  "failed_to_get_enrollment_count": "登録者数の取得に失敗しました",
+  "failed_to_get_enrolled_users": "登録ユーザーの取得に失敗しました",
+  "failed_to_get_enrollment_stats": "登録統計の取得に失敗しました"
+}

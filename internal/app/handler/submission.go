@@ -30,7 +30,7 @@ func NewSubmissionHandler(
 func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 	partID, err := uuid.Parse(c.Param("partId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_submission", "invalid_part_id")
 		return
 	}
 
@@ -43,13 +43,13 @@ func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 
 	user, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
+		ErrorResponseTranslated(c, http.StatusUnauthorized, "backend_submission", "unauthorized")
 		return
 	}
 
 	submissions, err := h.submissionService.GetUserSubmissions(c.Request.Context(), user.(*domain.User).ID, partID, limit)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to get submissions"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_submission", "failed_to_get_submissions")
 		return
 	}
 
@@ -59,13 +59,13 @@ func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 func (h *SubmissionHandler) GetSubmissionDetails(c *gin.Context) {
 	submissionID, err := uuid.Parse(c.Param("submissionId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid submission ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_submission", "invalid_submission_id")
 		return
 	}
 
 	submission, err := h.submissionService.GetSubmissionDetails(c.Request.Context(), submissionID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, domain.ErrorResponse{Message: "Submission not found"})
+		ErrorResponseTranslated(c, http.StatusNotFound, "backend_submission", "submission_not_found")
 		return
 	}
 
@@ -75,13 +75,13 @@ func (h *SubmissionHandler) GetSubmissionDetails(c *gin.Context) {
 func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 	partID, err := uuid.Parse(c.Param("partId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid part ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_submission", "invalid_part_id")
 		return
 	}
 
 	user, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, domain.ErrorResponse{Message: "Unauthorized"})
+		ErrorResponseTranslated(c, http.StatusUnauthorized, "backend_submission", "unauthorized")
 		return
 	}
 	currentUser := user.(*domain.User)
@@ -92,11 +92,10 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 		SaveSolution bool   `json:"saveSolution"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, domain.ErrorResponse{Message: "Invalid request"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_submission", "invalid_request")
 		return
 	}
 
-	// Grade the solution
 	result, err := h.partService.SubmitSolution(
 		c.Request.Context(),
 		currentUser.ID,
@@ -106,11 +105,10 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 	)
 	if err != nil {
 		log.Printf("Failed to submit solution: %s", err)
-		c.JSON(http.StatusInternalServerError, domain.ErrorResponse{Message: "Failed to grade solution"})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_submission", "failed_to_grade_solution")
 		return
 	}
 
-	// Create submission record only if requested or passed
 	var submissionID *uuid.UUID
 	if req.SaveSolution || result.Passed {
 		submission := domain.Submission{
@@ -124,7 +122,6 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 			TestResults: make([]domain.TestResult, len(result.Details)),
 		}
 
-		// Copy test results with proper IDs
 		for i, detail := range result.Details {
 			submission.TestResults[i] = domain.TestResult{
 				TestCaseID:    detail.TestCaseID,
@@ -141,7 +138,7 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 			log.Printf("Failed to create submission: %v", err)
 			c.JSON(http.StatusOK, gin.H{
 				"result":    result,
-				"warning":   "Submission record failed to save",
+				"warning":   GetTranslatedMessage(c, "backend_submission", "submission_record_failed"),
 				"submitted": false,
 			})
 			return
@@ -151,11 +148,25 @@ func (h *SubmissionHandler) SubmitSolution(c *gin.Context) {
 
 	response := gin.H{
 		"result": gin.H{
-			"Passed":        result.Passed,
-			"Score":         result.Score,
-			"Details":       result.Details,
-			"ExecutionTime": result.ExecutionTime,
-			"MemoryUsage":   result.MemoryUsage,
+			"Passed":         result.Passed,
+			"Score":          result.Score,
+			"Details":        result.Details,
+			"ExecutionTime":  result.ExecutionTime,
+			"MemoryUsage":    result.MemoryUsage,
+			"SummaryMessage": GetTranslatedMessage(c, "frontend_submission", "all_tests_passed"),
+			"StatusMessage":  GetTranslatedMessage(c, "frontend_submission", "some_tests_failed"),
+			"PassedLabel":    GetTranslatedMessage(c, "frontend_submission", "passed"),
+			"FailedLabel":    GetTranslatedMessage(c, "frontend_submission", "failed"),
+			"ScoreLabel":     GetTranslatedMessage(c, "frontend_submission", "score"),
+			"TestCasesLabel": GetTranslatedMessage(c, "frontend_submission", "test_cases_passed"),
+			"ExecutionLabel": GetTranslatedMessage(c, "frontend_submission", "execution_time"),
+			"MemoryLabel":    GetTranslatedMessage(c, "frontend_submission", "memory_usage"),
+			"InputLabel":     GetTranslatedMessage(c, "frontend_submission", "input"),
+			"ExpectedLabel":  GetTranslatedMessage(c, "frontend_submission", "expected_output"),
+			"ActualLabel":    GetTranslatedMessage(c, "frontend_submission", "your_output"),
+			"TestCaseLabel":  GetTranslatedMessage(c, "frontend_submission", "test_case"),
+			"DetailsLabel":   GetTranslatedMessage(c, "frontend_submission", "details"),
+			"SummaryLabel":   GetTranslatedMessage(c, "frontend_submission", "summary"),
 		},
 		"submitted": req.SaveSolution || result.Passed,
 	}
