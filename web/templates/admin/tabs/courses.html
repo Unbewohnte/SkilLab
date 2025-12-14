@@ -1,0 +1,215 @@
+{{ define "admin/tabs/courses" }}
+<div class="tab-pane fade" id="courses">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">{{call $.T "admin" "courses_management"}}</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <button class="btn btn-sm btn-primary" id="createCourseBtn">
+                <i class="bi bi-plus-circle"></i> {{call $.T "admin" "create_course"}}
+            </button>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "course_stats"}}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="mb-2">
+                            <span class="h3">{{ .Stats.TotalCourses }}</span>
+                            <p class="text-xs font-weight-bold text-uppercase mb-0">{{call $.T "admin" "total_courses"}}</p>
+                        </div>
+                        <div class="mb-2">
+                            <span class="h3">{{ .Stats.TotalEnrollments }}</span>
+                            <p class="text-xs font-weight-bold text-uppercase mb-0">{{call $.T "admin" "total_enrollments"}}</p>
+                        </div>
+                        <div>
+                            <span class="h3">{{ len .Stats.PopularCourses }}</span>
+                            <p class="text-xs font-weight-bold text-uppercase mb-0">{{call $.T "admin" "popular_courses"}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "popular_courses"}}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>{{call $.T "admin" "title"}}</th>
+                                    <th>{{call $.T "admin" "instructor"}}</th>
+                                    <th>{{call $.T "admin" "enrollments"}}</th>
+                                    <th>{{call $.T "admin" "completion_rate"}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{ range .PopularCourses }}
+                                <tr>
+                                    <td>{{ .Title }}</td>
+                                    <td>{{ .CreatorName }}</td>
+                                    <td>{{ .Enrollments }}</td>
+                                    <td>{{ printf "%.1f" .CompletionRate }}%</td>
+                                </tr>
+                                {{ end }}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "all_courses"}}</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="coursesTable">
+                    <thead>
+                        <tr>
+                            <th>{{call $.T "admin" "title"}}</th>
+                            <th>{{call $.T "admin" "creator"}}</th>
+                            <th>{{call $.T "admin" "created_at"}}</th>
+                            <th>{{call $.T "admin" "status"}}</th>
+                            <th>{{call $.T "admin" "enrollment_count"}}</th>
+                            <th>{{call $.T "admin" "actions"}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .Courses }}
+                        <tr>
+                            <td>{{ .Title }}</td>
+                            <td>{{ .CreatorName }}</td>
+                            <td>{{ .CreatedAt.Format "Jan 2, 2006" }}</td>
+                            <td>
+                                {{ if .IsActive }}
+                                    <span class="badge bg-success">{{call $.T "admin" "active"}}</span>
+                                {{ else }}
+                                    <span class="badge bg-secondary">{{call $.T "admin" "inactive"}}</span>
+                                {{ end }}
+                            </td>
+                            <td>{{ .Enrollments }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-warning edit-course-btn" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editCourseModal"
+                                        data-course-id="{{ .ID }}"
+                                        data-title="{{ .Title }}"
+                                        data-is-active="{{ .IsActive }}"
+                                        data-difficulty="{{ .Difficulty }}">
+                                    <i class="bi bi-pencil"></i> {{call $.T "admin" "edit"}}
+                                </button>
+                                <button class="btn btn-sm btn-info ms-1 view-course-details"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#courseDetailsModal"
+                                        data-course-id="{{ .ID }}">
+                                    <i class="bi bi-eye"></i> {{call $.T "admin" "view_details"}}
+                                </button>
+                                <button class="btn btn-sm btn-danger ms-1 delete-course-btn" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#deleteCourseModal"
+                                        data-course-id="{{ .ID }}"
+                                        data-title="{{ .Title }}">
+                                    <i class="bi bi-trash"></i> {{call $.T "admin" "delete"}}
+                                </button>
+                            </td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Course Modals -->
+<div class="modal fade" id="editCourseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{call $.T "admin" "edit_course"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editCourseForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editCourseId">
+                    <div class="mb-3">
+                        <label class="form-label">{{call $.T "admin" "title"}}</label>
+                        <input type="text" class="form-control" id="editCourseTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{call $.T "admin" "difficulty"}}</label>
+                        <select class="form-select" id="editCourseDifficulty">
+                            <option value="beginner">{{call $.T "admin" "beginner"}}</option>
+                            <option value="intermediate">{{call $.T "admin" "intermediate"}}</option>
+                            <option value="advanced">{{call $.T "admin" "advanced"}}</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{call $.T "admin" "description"}}</label>
+                        <textarea class="form-control" id="editCourseDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="editCourseActive" checked>
+                        <label class="form-check-label">{{call $.T "admin" "active_status"}}</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{call $.T "admin" "cancel"}}</button>
+                    <button type="submit" class="btn btn-primary">{{call $.T "admin" "save_changes"}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="courseDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{call $.T "admin" "course_details"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="courseDetailsBody">
+                <!-- Course details will be loaded here dynamically -->
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{call $.T "admin" "close"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteCourseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{call $.T "admin" "delete_course"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>{{call $.T "admin" "delete_course_confirm"}} <strong id="deleteCourseTitle"></strong>?</p>
+                <p class="text-danger small">{{call $.T "admin" "delete_course_warning"}}</p>
+                <input type="hidden" id="deleteCourseId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{call $.T "admin" "cancel"}}</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteCourse">{{call $.T "admin" "delete"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

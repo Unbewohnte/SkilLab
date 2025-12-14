@@ -6,6 +6,7 @@ import (
 	"Unbewohnte/SkilLab/internal/pkg/utils"
 	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
+	"encoding/json"
 	"log"
 	"net/http"
 	"strconv"
@@ -22,6 +23,7 @@ type PageHandler struct {
 	completionService *service.CompletionService
 	enrollmentService *service.EnrollmentService
 	adminService      *service.AdminService
+	roleService       *service.RoleService
 }
 
 func NewPageHandler(
@@ -32,6 +34,7 @@ func NewPageHandler(
 	completionService *service.CompletionService,
 	enrollmentService *service.EnrollmentService,
 	adminService *service.AdminService,
+	roleService *service.RoleService,
 ) *PageHandler {
 	return &PageHandler{
 		courseService:     courseService,
@@ -41,6 +44,7 @@ func NewPageHandler(
 		completionService: completionService,
 		enrollmentService: enrollmentService,
 		adminService:      adminService,
+		roleService:       roleService,
 	}
 }
 
@@ -471,24 +475,64 @@ func (h *PageHandler) AdminPanel(c *gin.Context) {
 		return
 	}
 
-	stats, err := h.adminService.GetStats(c.Request.Context())
+	ctx := c.Request.Context()
+
+	// Get admin stats
+	stats, err := h.adminService.GetStats(ctx)
 	if err != nil {
-		log.Printf("Failed to get stats for admin page: %s", err)
+		log.Printf("Failed to get admin stats: %s", err)
 		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_page", "failed_to_get_admin_stats")
 		return
 	}
 
-	activities, err := h.adminService.GetRecentActivities(c.Request.Context(), 10)
+	// Get user growth for last 30 days
+	userGrowth, err := h.adminService.GetUserGrowth(ctx, 30)
 	if err != nil {
-		log.Printf("Failed to get recent activities for admin page: %s", err)
-		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_page", "failed_to_get_admin_activities")
-		return
+		log.Printf("Failed to get user growth data: %s", err)
+		// Don't fail completely if this fails, just log the error
+		userGrowth = []domain.GrowthData{}
+	}
+	stats.UserGrowth = userGrowth
+
+	// Get recent activities
+	activities, err := h.adminService.GetRecentActivities(ctx, 10)
+	if err != nil {
+		log.Printf("Failed to get recent activities: %s", err)
+		activities = []domain.AdminAction{}
 	}
 
-	ctx := h.baseContext(c)
-	ctx["Activities"] = activities
-	ctx["Stats"] = stats
-	ctx["Title"] = GetTranslatedMessage(c, "backend_page", "title_admin_panel")
+	// Get all users for the users tab
+	users, err := h.userService.GetAllUsers(ctx)
+	if err != nil {
+		log.Printf("Failed to get users: %s", err)
+		users = []domain.User{}
+	}
 
-	c.HTML(http.StatusOK, "admin", ctx)
+	// Get all roles for user editing
+	roles, err := h.roleService.GetAllRoles(ctx)
+	if err != nil {
+		log.Printf("Failed to get roles: %s", err)
+		roles = []domain.Role{}
+	}
+
+	if stats.PopularCourses == nil {
+		stats.PopularCourses = []domain.PopularCourse{}
+	}
+
+	// Convert users to JSON for JavaScript usage
+	usersJSON, err := json.Marshal(users)
+	if err != nil {
+		log.Printf("Failed to marshal users to JSON: %s", err)
+		usersJSON = []byte("[]")
+	}
+
+	templateCtx := h.baseContext(c)
+	templateCtx["Title"] = GetTranslatedMessage(c, "backend_page", "title_admin_panel")
+	templateCtx["Stats"] = stats
+	templateCtx["Activities"] = activities
+	templateCtx["Users"] = users
+	templateCtx["AllRoles"] = roles
+	templateCtx["UsersJSON"] = string(usersJSON)
+
+	c.HTML(http.StatusOK, "admin", templateCtx)
 }

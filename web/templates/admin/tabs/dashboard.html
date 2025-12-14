@@ -1,0 +1,127 @@
+{{ define "admin/tabs/dashboard" }}
+<div class="tab-pane fade show active" id="dashboard">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">{{call $.T "admin" "dashboard"}}</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary">{{call $.T "admin" "share"}}</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary">{{call $.T "admin" "export"}}</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle">
+                <i class="bi bi-calendar"></i> {{call $.T "admin" "this_week"}}
+            </button>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">{{call $.T "admin" "total_users"}}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalUsers }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-people fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">{{call $.T "admin" "total_courses"}}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalCourses }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-journals fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">{{call $.T "admin" "enrollments"}}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalEnrollments }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-bookmark-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">{{call $.T "admin" "submissions"}}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ .Stats.TotalSubmissions }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-code-square fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Growth Charts -->
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "user_growth_overview"}}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="userGrowthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activities -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "recent_activities"}}</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th data-sort>{{call $.T "admin" "user"}}</th>
+                            <th data-sort>{{call $.T "admin" "action"}}</th>
+                            <th data-sort>{{call $.T "admin" "target"}}</th>
+                            <th data-sort>{{call $.T "admin" "date"}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .Activities }}
+                        <tr>
+                            <td>{{ .User.Email }}</td>
+                            <td>{{ .Action }}</td>
+                            <td>{{ .TargetType }}: {{ .TargetID }}</td>
+                            <td>{{ .CreatedAt.Format "Jan 2, 2006 15:04" }}</td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

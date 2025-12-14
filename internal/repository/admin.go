@@ -5,6 +5,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -13,8 +14,9 @@ type AdminRepository interface {
 	GetRecentActivities(ctx context.Context, limit int) ([]domain.AdminAction, error)
 	LogAction(ctx context.Context, action *domain.AdminAction) error
 	GetUserGrowth(ctx context.Context, days int) ([]domain.GrowthData, error)
-	GetEnrollmentGrowth(ctx context.Context, days int) ([]domain.GrowthData, error)
-	GetPopularCourses(ctx context.Context, limit int) ([]domain.CourseStats, error)
+	CountCourses(ctx context.Context) (int64, error)
+	CountEnrollments(ctx context.Context) (int64, error)
+	CountSubmissions(ctx context.Context) (int64, error)
 }
 
 type adminRepository struct {
@@ -26,66 +28,102 @@ func NewAdminRepository(db *gorm.DB) AdminRepository {
 }
 
 func (r *adminRepository) GetStats(ctx context.Context) (*domain.AdminStats, error) {
-	var stats domain.AdminStats
+	stats := &domain.AdminStats{}
 
 	// Total users
-	if err := r.db.WithContext(ctx).Model(&domain.User{}).Count(&stats.TotalUsers).Error; err != nil {
+	var totalUsers int64
+	if err := r.db.WithContext(ctx).Model(&domain.User{}).Count(&totalUsers).Error; err != nil {
 		return nil, err
 	}
+	stats.TotalUsers = int(totalUsers)
 
 	// Total courses
-	if err := r.db.WithContext(ctx).Model(&domain.Course{}).Count(&stats.TotalCourses).Error; err != nil {
+	var totalCourses int64
+	if err := r.db.WithContext(ctx).Model(&domain.Course{}).Count(&totalCourses).Error; err != nil {
 		return nil, err
 	}
+	stats.TotalCourses = int(totalCourses)
 
 	// Total enrollments
-	if err := r.db.WithContext(ctx).Model(&domain.Enrollment{}).Count(&stats.TotalEnrollments).Error; err != nil {
+	var totalEnrollments int64
+	if err := r.db.WithContext(ctx).Model(&domain.Enrollment{}).Count(&totalEnrollments).Error; err != nil {
 		return nil, err
 	}
+	stats.TotalEnrollments = int(totalEnrollments)
 
 	// Total submissions
-	if err := r.db.WithContext(ctx).Model(&domain.Submission{}).Count(&stats.TotalSubmissions).Error; err != nil {
+	var totalSubmissions int64
+	if err := r.db.WithContext(ctx).Model(&domain.Submission{}).Count(&totalSubmissions).Error; err != nil {
+		return nil, err
+	}
+	stats.TotalSubmissions = int(totalSubmissions)
+
+	// Get popular courses (top 5 by enrollment count)
+	popularCourses, err := r.getPopularCourses(ctx, 5)
+	if err != nil {
+		return nil, err
+	}
+	stats.PopularCourses = popularCourses
+
+	return stats, nil
+}
+
+func (r *adminRepository) getPopularCourses(ctx context.Context, limit int) ([]domain.PopularCourse, error) {
+	var results []struct {
+		CourseID    uuid.UUID
+		Title       string
+		CreatorID   uuid.UUID
+		Enrollments int64
+		Completions int64
+	}
+
+	// Get courses with their enrollment and completion counts
+	err := r.db.WithContext(ctx).
+		Table("courses").
+		Select("courses.id as course_id, courses.title, courses.creator_id, " +
+			"COALESCE(enrollment_counts.enrollment_count, 0) as enrollments, " +
+			"COALESCE(completion_counts.completion_count, 0) as completions").
+		Joins("LEFT JOIN (SELECT course_id, COUNT(*) as enrollment_count FROM enrollments WHERE status = 'active' GROUP BY course_id) as enrollment_counts ON courses.id = enrollment_counts.course_id").
+		Joins("LEFT JOIN (SELECT p.course_id, COUNT(*) as completion_count FROM completions c JOIN parts p ON c.part_id = p.id GROUP BY p.course_id) as completion_counts ON courses.id = completion_counts.course_id").
+		Order("enrollments DESC").
+		Limit(limit).
+		Scan(&results).Error
+
+	if err != nil {
 		return nil, err
 	}
 
-	// New users (last 7 days)
-	weekAgo := time.Now().AddDate(0, 0, -7)
-	if err := r.db.WithContext(ctx).Model(&domain.User{}).
-		Where("created_at >= ?", weekAgo).
-		Count(&stats.NewUsers).Error; err != nil {
-		return nil, err
+	// Get creator names for each course
+	popularCourses := make([]domain.PopularCourse, len(results))
+	for i, result := range results {
+		// Get creator name
+		var creatorName string
+		err := r.db.WithContext(ctx).
+			Table("users").
+			Select("email").
+			Where("id = ?", result.CreatorID).
+			Scan(&creatorName).Error
+
+		if err != nil {
+			creatorName = "Unknown"
+		}
+
+		// Calculate completion rate
+		var completionRate float64
+		if result.Enrollments > 0 {
+			completionRate = float64(result.Completions) / float64(result.Enrollments) * 100
+		}
+
+		popularCourses[i] = domain.PopularCourse{
+			ID:             result.CourseID,
+			Title:          result.Title,
+			CreatorName:    creatorName,
+			Enrollments:    result.Enrollments,
+			CompletionRate: completionRate,
+		}
 	}
 
-	// New courses (last 7 days)
-	if err := r.db.WithContext(ctx).Model(&domain.Course{}).
-		Where("created_at >= ?", weekAgo).
-		Count(&stats.NewCourses).Error; err != nil {
-		return nil, err
-	}
-
-	// Active users (last 30 days)
-	monthAgo := time.Now().AddDate(0, 0, -30)
-	if err := r.db.WithContext(ctx).Model(&domain.User{}).
-		Where("last_login >= ?", monthAgo).
-		Count(&stats.ActiveUsers).Error; err != nil {
-		return nil, err
-	}
-
-	// Get growth data
-	stats.UserGrowth, _ = r.GetUserGrowth(ctx, 30)
-	stats.EnrollmentGrowth, _ = r.GetEnrollmentGrowth(ctx, 30)
-	stats.PopularCourses, _ = r.GetPopularCourses(ctx, 5)
-
-	// System health (simplified)
-	stats.SystemHealth = domain.SystemHealth{
-		Database:  true, // Would check database connection
-		Storage:   true, // Would check storage
-		API:       true, // Would check API endpoints
-		Uptime:    99.9, // Would calculate from start time
-		MemoryUse: 45.2, // Would get from system metrics
-	}
-
-	return &stats, nil
+	return popularCourses, nil
 }
 
 func (r *adminRepository) GetRecentActivities(ctx context.Context, limit int) ([]domain.AdminAction, error) {
@@ -98,83 +136,56 @@ func (r *adminRepository) GetRecentActivities(ctx context.Context, limit int) ([
 	return activities, err
 }
 
-func (r *adminRepository) GetUserGrowth(ctx context.Context, days int) ([]domain.GrowthData, error) {
-	var growth []domain.GrowthData
-
-	// This would typically use a more efficient query for date-based aggregation
-	// For simplicity, we'll get daily counts for the last `days` days
-	for i := days - 1; i >= 0; i-- {
-		date := time.Now().AddDate(0, 0, -i)
-		startOfDay := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, date.Location())
-		endOfDay := startOfDay.AddDate(0, 0, 1)
-
-		var count int64
-		err := r.db.WithContext(ctx).Model(&domain.User{}).
-			Where("created_at >= ? AND created_at < ?", startOfDay, endOfDay).
-			Count(&count).Error
-
-		if err != nil {
-			return nil, err
-		}
-
-		growth = append(growth, domain.GrowthData{
-			Date:  startOfDay,
-			Count: count,
-		})
-	}
-
-	return growth, nil
-}
-
-func (r *adminRepository) GetEnrollmentGrowth(ctx context.Context, days int) ([]domain.GrowthData, error) {
-	var growth []domain.GrowthData
-
-	for i := days - 1; i >= 0; i-- {
-		date := time.Now().AddDate(0, 0, -i)
-		startOfDay := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, date.Location())
-		endOfDay := startOfDay.AddDate(0, 0, 1)
-
-		var count int64
-		err := r.db.WithContext(ctx).Model(&domain.Enrollment{}).
-			Where("enrolled_at >= ? AND enrolled_at < ?", startOfDay, endOfDay).
-			Count(&count).Error
-
-		if err != nil {
-			return nil, err
-		}
-
-		growth = append(growth, domain.GrowthData{
-			Date:  startOfDay,
-			Count: count,
-		})
-	}
-
-	return growth, nil
-}
-
-func (r *adminRepository) GetPopularCourses(ctx context.Context, limit int) ([]domain.CourseStats, error) {
-	var courses []domain.CourseStats
-
-	// Fixed SQL query - use the correct table name
-	err := r.db.WithContext(ctx).
-		Model(&domain.Course{}).
-		Select("courses.id as course_id, courses.title, " +
-			"COUNT(enrollments.id) as enrollments, " +
-			"COUNT(DISTINCT completions.id) as completions").
-		Joins("LEFT JOIN enrollments ON enrollments.course_id = courses.id").
-		Joins("LEFT JOIN completions ON completions.part_id IN (SELECT id FROM parts WHERE parts.course_id = courses.id)").
-		Group("courses.id, courses.title").
-		Order("enrollments DESC").
-		Limit(limit).
-		Find(&courses).Error
-
-	return courses, err
-}
-
 func (r *adminRepository) LogAction(ctx context.Context, action *domain.AdminAction) error {
-	// Ensure Details is not nil
 	if action.Details == nil {
 		action.Details = domain.JSONB{}
 	}
 	return r.db.WithContext(ctx).Create(action).Error
+}
+
+func (r *adminRepository) GetUserGrowth(ctx context.Context, days int) ([]domain.GrowthData, error) {
+	var growth []domain.GrowthData
+	endDate := time.Now().Truncate(24 * time.Hour)
+	startDate := endDate.AddDate(0, 0, -days)
+
+	currentDate := startDate
+	for !currentDate.After(endDate) {
+		nextDay := currentDate.AddDate(0, 0, 1)
+
+		var count int64
+		err := r.db.WithContext(ctx).Model(&domain.User{}).
+			Where("created_at >= ? AND created_at < ?", currentDate, nextDay).
+			Count(&count).Error
+
+		if err != nil {
+			return nil, err
+		}
+
+		growth = append(growth, domain.GrowthData{
+			Date:  currentDate,
+			Count: int(count),
+		})
+
+		currentDate = nextDay
+	}
+
+	return growth, nil
+}
+
+func (r *adminRepository) CountCourses(ctx context.Context) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).Model(&domain.Course{}).Count(&count).Error
+	return count, err
+}
+
+func (r *adminRepository) CountEnrollments(ctx context.Context) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).Model(&domain.Enrollment{}).Count(&count).Error
+	return count, err
+}
+
+func (r *adminRepository) CountSubmissions(ctx context.Context) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).Model(&domain.Submission{}).Count(&count).Error
+	return count, err
 }

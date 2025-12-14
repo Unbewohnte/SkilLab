@@ -25,3 +25,11 @@ type UserStatistics struct {
 	SubmissionsCount int64 `json:"submissionsCount"`
 	EnrollmentsCount int64 `json:"enrollmentsCount"`
 }
+
+type UserUpdate struct {
+	Email      string      `json:"email"`
+	FirstName  string      `json:"first_name"`
+	LastName   string      `json:"last_name"`
+	RoleIDs    []uuid.UUID `json:"roles"`
+	IsVerified bool        `json:"is_verified"`
+}

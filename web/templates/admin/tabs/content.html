@@ -1,0 +1,137 @@
+{{ define "admin/tabs/content" }}
+<div class="tab-pane fade" id="content">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">{{call $.T "admin" "content_management"}}</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <button class="btn btn-sm btn-primary" id="createContentBtn">
+                <i class="bi bi-plus-circle"></i> {{call $.T "admin" "create_content"}}
+            </button>
+        </div>
+    </div>
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">{{call $.T "admin" "content_library"}}</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="contentTable">
+                    <thead>
+                        <tr>
+                            <th>{{call $.T "admin" "title"}}</th>
+                            <th>{{call $.T "admin" "type"}}</th>
+                            <th>{{call $.T "admin" "created_at"}}</th>
+                            <th>{{call $.T "admin" "last_modified"}}</th>
+                            <th>{{call $.T "admin" "status"}}</th>
+                            <th>{{call $.T "admin" "actions"}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .ContentItems }}
+                        <tr>
+                            <td>{{ .Title }}</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ if eq .Type "text" }}{{call $.T "admin" "text"}}{{ end }}
+                                    {{ if eq .Type "image" }}{{call $.T "admin" "image"}}{{ end }}
+                                    {{ if eq .Type "video" }}{{call $.T "admin" "video"}}{{ end }}
+                                    {{ if eq .Type "code" }}{{call $.T "admin" "code_snippet"}}{{ end }}
+                                </span>
+                            </td>
+                            <td>{{ .CreatedAt.Format "Jan 2, 2006" }}</td>
+                            <td>{{ .UpdatedAt.Format "Jan 2, 2006" }}</td>
+                            <td>
+                                {{ if .IsActive }}
+                                    <span class="badge bg-success">{{call $.T "admin" "active"}}</span>
+                                {{ else }}
+                                    <span class="badge bg-secondary">{{call $.T "admin" "inactive"}}</span>
+                                {{ end }}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning edit-content-btn" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editContentModal"
+                                        data-content-id="{{ .ID }}"
+                                        data-title="{{ .Title }}"
+                                        data-type="{{ .Type }}"
+                                        data-is-active="{{ .IsActive }}">
+                                    <i class="bi bi-pencil"></i> {{call $.T "admin" "edit"}}
+                                </button>
+                                <button class="btn btn-sm btn-danger ms-1 delete-content-btn" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#deleteContentModal"
+                                        data-content-id="{{ .ID }}"
+                                        data-title="{{ .Title }}">
+                                    <i class="bi bi-trash"></i> {{call $.T "admin" "delete"}}
+                                </button>
+                            </td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Modals -->
+<div class="modal fade" id="editContentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{call $.T "admin" "edit_content"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editContentForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editContentId">
+                    <div class="mb-3">
+                        <label class="form-label">{{call $.T "admin" "title"}}</label>
+                        <input type="text" class="form-control" id="editContentTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{call $.T "admin" "type"}}</label>
+                        <select class="form-select" id="editContentType">
+                            <option value="text">{{call $.T "admin" "text"}}</option>
+                            <option value="image">{{call $.T "admin" "image"}}</option>
+                            <option value="video">{{call $.T "admin" "video"}}</option>
+                            <option value="code">{{call $.T "admin" "code_snippet"}}</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{call $.T "admin" "content"}}</label>
+                        <textarea class="form-control" id="editContentBody" rows="5" required></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="editContentActive" checked>
+                        <label class="form-check-label">{{call $.T "admin" "active_status"}}</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{call $.T "admin" "cancel"}}</button>
+                    <button type="submit" class="btn btn-primary">{{call $.T "admin" "save_changes"}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteContentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{call $.T "admin" "delete_content"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>{{call $.T "admin" "delete_content_confirm" }} <strong id="deleteContentTitle"></strong>?</p>
+                <input type="hidden" id="deleteContentId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{call $.T "admin" "cancel"}}</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteContent">{{call $.T "admin" "delete"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

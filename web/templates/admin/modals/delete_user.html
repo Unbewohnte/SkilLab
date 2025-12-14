@@ -1,0 +1,20 @@
+{{ define "admin/modals/delete_user" }}
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{call $.T "admin" "delete_user"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>{{call $.T "admin" "delete_user_confirm" }} <strong id="deleteUserEmail"></strong>?</p>
+                <input type="hidden" id="deleteUserId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{call $.T "admin" "cancel"}}</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteUser">{{call $.T "admin" "delete"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

@@ -6,10 +6,14 @@ import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/jwt"
 	"Unbewohnte/SkilLab/internal/pkg/locale"
+	"Unbewohnte/SkilLab/internal/repository"
 	"Unbewohnte/SkilLab/internal/service"
 	"fmt"
 	"html/template"
+	"io/fs"
+	"log"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -58,17 +62,20 @@ type Services struct {
 	CourseService     *service.CourseService
 	PartService       *service.PartService
 	EnrollmentService *service.EnrollmentService
+	UserService       *service.UserService
 }
 
 func NewServices(
 	courseService *service.CourseService,
 	partService *service.PartService,
 	enrollmentService *service.EnrollmentService,
+	userService *service.UserService,
 ) Services {
 	return Services{
 		CourseService:     courseService,
 		PartService:       partService,
 		EnrollmentService: enrollmentService,
+		UserService:       userService,
 	}
 }
 
@@ -93,52 +100,73 @@ func NewRouter(
 		MaxAge:           12 * time.Hour,
 	}))
 
-	router.SetFuncMap(template.FuncMap{
-		"safeHTML": func(s string) template.HTML {
-			return template.HTML(s)
-		},
-		"add": func(a, b int) int {
-			return a + b
-		},
-		"sub": func(a, b int) int {
-			return a - b
-		},
-		"min": func(a, b int) int {
-			if a < b {
-				return a
-			} else {
-				return b
-			}
-		},
-		"max": func(a, b int) int {
-			if a > b {
-				return a
-			} else {
-				return b
-			}
-		},
-		"seq": func(start, end int) []int {
-			size := end - start + 1
-			result := make([]int, size)
-			for i := 0; i < size; i++ {
-				result[i] = start + i
-			}
-			return result
-		},
-		"formatFileSize": func(bytes int64) string {
-			if bytes < 1024 {
-				return fmt.Sprintf("%d B", bytes)
-			} else if bytes < 1024*1024 {
-				return fmt.Sprintf("%.1f KB", float64(bytes)/1024)
-			} else {
-				return fmt.Sprintf("%.1f MB", float64(bytes)/1024/1024)
-			}
-		},
-	})
-
 	// Static files and templates setup
 	router.Static("/static", filepath.Join(webPath, "static"))
-	router.LoadHTMLGlob(filepath.Join(webPath, "templates/*"))
+	// router.LoadHTMLGlob(filepath.Join(webPath, "templates", "*"))
+
+	// Recursively find all .html files in templates directory
+	var templateFiles []string
+	err := filepath.Walk(filepath.Join(webPath, "templates"),
+		func(path string, info fs.FileInfo, err error) error {
+			if err != nil {
+				return err
+			}
+			if !info.IsDir() && strings.HasSuffix(info.Name(), ".html") {
+				templateFiles = append(templateFiles, path)
+			}
+			return nil
+		})
+	if err != nil {
+		log.Fatalf("Failed to walk templates directory: %v", err)
+	}
+
+	tmpl := template.Must(
+		template.New("").
+			Funcs(template.FuncMap{
+				"safeHTML": func(s string) template.HTML {
+					return template.HTML(s)
+				},
+				"add": func(a, b int) int {
+					return a + b
+				},
+				"sub": func(a, b int) int {
+					return a - b
+				},
+				"min": func(a, b int) int {
+					if a < b {
+						return a
+					} else {
+						return b
+					}
+				},
+				"max": func(a, b int) int {
+					if a > b {
+						return a
+					} else {
+						return b
+					}
+				},
+				"seq": func(start, end int) []int {
+					size := end - start + 1
+					result := make([]int, size)
+					for i := 0; i < size; i++ {
+						result[i] = start + i
+					}
+					return result
+				},
+				"formatFileSize": func(bytes int64) string {
+					if bytes < 1024 {
+						return fmt.Sprintf("%d B", bytes)
+					} else if bytes < 1024*1024 {
+						return fmt.Sprintf("%.1f KB", float64(bytes)/1024)
+					} else {
+						return fmt.Sprintf("%.1f MB", float64(bytes)/1024/1024)
+					}
+				},
+			}).
+			ParseFiles(templateFiles...),
+	)
+	router.SetHTMLTemplate(tmpl)
 
 	authMiddleware := middleware.NewAuthMiddleware(
 		db,
@@ -307,10 +335,23 @@ func NewRouter(
 		authMiddleware.RequiresPerm("*"), // Which only admins have
 	)
 	{
+		adminHandler := handler.NewAdminHandler(
+			service.NewAdminService(
+				repository.NewAdminRepository(db),
+				repository.NewUserRepository(db),
+			),
+			services.UserService,
+			service.NewRoleService(repository.NewRoleRepository(db)),
+		)
+
 		adminGroup.GET("/", handlers.pageHandler.AdminPanel)
-		adminGroup.GET("/stats", handlers.adminHandler.GetStats)
-		adminGroup.GET("/activities", handlers.adminHandler.GetRecentActivities)
-		adminGroup.POST("/log", handlers.adminHandler.LogAction)
+
+		// API endpoints for admin actions
+		adminAPI := adminGroup.Group("/api")
+		{
+			adminAPI.PUT("/users/:id", adminHandler.UpdateUser)
+			adminAPI.DELETE("/users/:id", adminHandler.DeleteUser)
+		}
 	}
 
 	return router

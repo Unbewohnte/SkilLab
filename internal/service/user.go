@@ -28,7 +28,7 @@ type UserService struct {
 
 // Update the NewUserService function
 func NewUserService(
-	userRepo repository.UserRepository,
+	UserRepo repository.UserRepository,
 	roleRepo repository.RoleRepository,
 	tm *jwt.TokenManager,
 	verificationRepo repository.VerificationRepository,
@@ -36,7 +36,7 @@ func NewUserService(
 	emailConfig domain.EmailConfig,
 ) *UserService {
 	return &UserService{
-		UserRepo:         userRepo,
+		UserRepo:         UserRepo,
 		RoleRepo:         roleRepo,
 		TokenManager:     tm,
 		VerificationRepo: verificationRepo,
@@ -311,4 +311,35 @@ func (s *UserService) CleanupExpiredVerificationTokens(ctx context.Context) erro
 
 	log.Printf("Cleaned up %d expired verification tokens", deletedCount)
 	return nil
+}
+
+func (s *UserService) GetAllUsers(ctx context.Context) ([]domain.User, error) {
+	return s.UserRepo.GetAllUsers(ctx)
+}
+
+func (s *UserService) SetUserRoles(ctx context.Context, userID uuid.UUID, roleIDs []uuid.UUID) error {
+	// First clear all existing roles
+	if err := s.UserRepo.ClearUserRoles(ctx, userID); err != nil {
+		return err
+	}
+
+	// Then add the new roles
+	for _, roleID := range roleIDs {
+		if err := s.UserRepo.AddRole(ctx, userID, roleID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *UserService) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
+	return s.UserRepo.GetByID(ctx, id)
+}
+
+func (s *UserService) GetWithRoles(ctx context.Context, id uuid.UUID) (*domain.User, error) {
+	return s.UserRepo.GetWithRoles(ctx, id)
+}
+
+func (s *UserService) UpdateUser(ctx context.Context, user domain.User) (*domain.User, error) {
+	return s.UserRepo.Update(ctx, user)
 }

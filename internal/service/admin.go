@@ -34,7 +34,6 @@ func (s *AdminService) LogAction(ctx context.Context, userID uuid.UUID, req doma
 	if req.Details == nil {
 		req.Details = domain.JSONB{}
 	}
-
 	action := &domain.AdminAction{
 		ID:         uuid.New(),
 		UserID:     userID,
@@ -49,8 +48,4 @@ func (s *AdminService) LogAction(ctx context.Context, userID uuid.UUID, req doma
 
 func (s *AdminService) GetUserGrowth(ctx context.Context, days int) ([]domain.GrowthData, error) {
 	return s.adminRepo.GetUserGrowth(ctx, days)
-}
-
-func (s *AdminService) GetEnrollmentGrowth(ctx context.Context, days int) ([]domain.GrowthData, error) {
-	return s.adminRepo.GetEnrollmentGrowth(ctx, days)
 }

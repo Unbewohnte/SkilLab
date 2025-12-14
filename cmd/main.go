@@ -132,10 +132,11 @@ func main() {
 	userCourseRepo := repository.NewUserCourseRepository(gormDB)
 	enrollmentService := service.NewEnrollmentService(userCourseRepo, courseRepo, completionService)
 	enrollmentHandler := handler.NewEnrollmentHandler(enrollmentService)
+	roleService := service.NewRoleService(roleRepo)
 
 	adminRepo := repository.NewAdminRepository(gormDB)
 	adminService := service.NewAdminService(adminRepo, userRepo)
-	adminHandler := handler.NewAdminHandler(adminService)
+	adminHandler := handler.NewAdminHandler(adminService, userService, roleService)
 	partHandler := handler.NewPartHandler(partService)
 
 	localesPath := filepath.Join(exeDir, cfg.Locales.Path)
@@ -150,6 +151,7 @@ func main() {
 		completionService,
 		enrollmentService,
 		adminService,
+		roleService,
 	)
 
 	// Migrate roles
@@ -195,7 +197,7 @@ func main() {
 			adminHandler,
 			localeHandler,
 		),
-		app.NewServices(courseService, partService, enrollmentService),
+		app.NewServices(courseService, partService, enrollmentService, userService),
 		translator,
 	)
 

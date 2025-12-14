@@ -1,0 +1,62 @@
+/* Admin sidebar styles */
+#adminSidebar {
+    z-index: 1000;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    transition: transform 0.3s ease-in-out;
+    position: fixed;
+    top: 56px;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+}
+
+#adminSidebar.show {
+    transform: translateX(0);
+}
+
+@media (max-width: 767.98px) {
+    #adminSidebar {
+        transform: translateX(-100%);
+    }
+    
+    #sidebarOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease-in-out;
+    }
+    
+    #sidebarOverlay.active {
+        opacity: 0.5;
+        visibility: visible;
+    }
+}
+
+/* Navigation styles */
+.nav-pills .nav-link {
+    border-radius: 0.35rem;
+    margin-bottom: 0.25rem;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #4e73df;
+    color: white;
+}
+
+/* Card styles */
+.border-left-primary { border-left: 0.25rem solid #4e73df !important; }
+.border-left-success { border-left: 0.25rem solid #1cc88a !important; }
+.border-left-info { border-left: 0.25rem solid #36b9cc !important; }
+.border-left-warning { border-left: 0.25rem solid #f6c23e !important; }
+
+/* Badge styles */
+.badge {
+    font-size: 0.75em;
+    padding: 0.35em 0.5em;
+}

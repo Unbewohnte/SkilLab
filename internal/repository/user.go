@@ -28,6 +28,8 @@ type UserRepository interface {
 	CountSubmissions(ctx context.Context, userID uuid.UUID) (int64, error)
 	GetUnverifiedAccountsOlderThan(ctx context.Context, cutoffTime time.Time) ([]domain.User, error)
 	DeleteUnverifiedAccountsOlderThan(ctx context.Context, cutoffTime time.Time) (int64, error)
+	GetAllUsers(ctx context.Context) ([]domain.User, error)
+	ClearUserRoles(ctx context.Context, userID uuid.UUID) error
 }
 
 type userRepository struct {
@@ -241,4 +243,18 @@ func (r *userRepository) DeleteUnverifiedAccountsOlderThan(ctx context.Context, 
 		return 0, result.Error
 	}
 	return result.RowsAffected, nil
+}
+
+func (r *userRepository) GetAllUsers(ctx context.Context) ([]domain.User, error) {
+	var users []domain.User
+	err := r.db.WithContext(ctx).Preload("Roles").Find(&users).Error
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
+}
+
+func (r *userRepository) ClearUserRoles(ctx context.Context, userID uuid.UUID) error {
+	// This will clear all role associations for a user
+	return r.db.WithContext(ctx).Model(&domain.User{ID: userID}).Association("Roles").Clear()
 }

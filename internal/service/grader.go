@@ -13,7 +13,7 @@ type GraderService interface {
 		code string,
 		lang string,
 		testCases []domain.TestCase,
-		files []sandbox.ExecutionFile, // Add this parameter
+		files []sandbox.ExecutionFile,
 	) (*domain.GradeResult, error)
 }
 

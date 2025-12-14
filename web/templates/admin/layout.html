@@ -1,0 +1,37 @@
+{{ define "admin/layout" }}
+{{ template "header" . }}
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+    
+    <div class="container-fluid">
+        <div class="row">
+            {{ template "admin/sidebar" . }}
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div class="tab-content">
+                    {{ template "admin/tabs/dashboard" . }}
+                    {{ template "admin/tabs/users" . }}
+                    {{ template "admin/tabs/courses" . }}
+                    {{ template "admin/tabs/content" . }}
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    {{ template "admin/modals/edit_user" . }}
+    {{ template "admin/modals/delete_user" . }}
+    
+    {{ template "footer" . }}
+    <div id="sidebarOverlay"></div>
+    
+    <!-- External JavaScript -->
+    <script src="/static/scripts/admin/main.js"></script>
+    <script src="/static/scripts/admin/dashboard.js"></script>
+    <script src="/static/scripts/admin/users.js"></script>
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="/static/styles/admin/main.css">
+    <link rel="stylesheet" href="/static/styles/admin/dashboard.css">
+    <link rel="stylesheet" href="/static/styles/admin/users.css">
+</body>
+{{ end }}

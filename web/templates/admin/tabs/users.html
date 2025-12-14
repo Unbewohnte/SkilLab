@@ -1,0 +1,51 @@
+{{ define "admin/tabs/users" }}
+<div class="tab-pane fade" id="users">
+    <h2>{{call $.T "admin" "users_management"}}</h2>
+    <div class="table-responsive mt-4">
+        <table class="table table-bordered" id="usersTable">
+            <thead>
+                <tr>
+                    <th>{{call $.T "admin" "email"}}</th>
+                    <th>{{call $.T "admin" "roles"}}</th>
+                    <th>{{call $.T "admin" "created_at"}}</th>
+                    <th>{{call $.T "admin" "status"}}</th>
+                    <th>{{call $.T "admin" "actions"}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ range .Users }}
+                <tr>
+                    <td>{{ .Email }}</td>
+                    <td>
+                        {{ range .Roles }}
+                            <span class="badge bg-primary me-1">{{ .Name }}</span>
+                        {{ end }}
+                    </td>
+                    <td>{{ .CreatedAt.Format "Jan 2, 2006" }}</td>
+                    <td>
+                        {{ if .IsVerified }}
+                            <span class="badge bg-success">{{call $.T "admin" "verified"}}</span>
+                        {{ else }}
+                            <span class="badge bg-warning">{{call $.T "admin" "not_verified"}}</span>
+                        {{ end }}
+                        {{ if .IsActive }}
+                            <span class="badge bg-info ms-1">{{call $.T "admin" "active"}}</span>
+                        {{ else }}
+                            <span class="badge bg-secondary ms-1">{{call $.T "admin" "inactive"}}</span>
+                        {{ end }}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-warning edit-user-btn" data-bs-toggle="modal" data-bs-target="#editUserModal" data-user-id="{{ .ID }}" data-user-email="{{ .Email }}" data-user-is-active="{{ .IsActive }}" data-user-is-premium="{{ .IsPremium }}" data-user-is-verified="{{ .IsVerified }}" data-user-last-login="{{ .LastLogin.Format "2006-01-02T15:04" }}">
+                            <i class="bi bi-pencil"></i> {{call $.T "admin" "edit"}}
+                        </button>
+                        <button class="btn btn-sm btn-danger ms-1 delete-user-btn" data-bs-toggle="modal" data-bs-target="#deleteUserModal" data-user-id="{{ .ID }}" data-user-email="{{ .Email }}">
+                            <i class="bi bi-trash"></i> {{call $.T "admin" "delete"}}
+                        </button>
+                    </td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ end }}
