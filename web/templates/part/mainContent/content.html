@@ -1,0 +1,16 @@
+{{ define "part/mainContent/content" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-file-text text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "part" "part_content"}}</h2>
+        </div>
+        
+        <div class="markdown-content fs-5">
+            {{ .Part.Content | safeHTML }}
+        </div>
+    </div>
+</div>
+{{ end }}

@@ -1,0 +1,51 @@
+{{ define "profile/mainContent/rolesCard" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-shield-lock text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "roles_permissions"}}</h2>
+        </div>
+        
+        {{ if .ProfileUser.Roles }}
+        <div class="row g-3">
+            {{ range .ProfileUser.Roles }}
+            <div class="col-md-6">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">{{ .Name }}</h5>
+                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                {{call $.T "profile" "role"}}
+                            </span>
+                        </div>
+                        
+                        {{ if .Permissions }}
+                        <div>
+                            <h6 class="text-muted fw-medium mb-2">{{call $.T "profile" "permissions"}}:</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {{ range $perm := .Permissions }}
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                    {{ $perm }}
+                                </span>
+                                {{ end }}
+                            </div>
+                        </div>
+                        {{ end }}
+                    </div>
+                </div>
+            </div>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="alert alert-info bg-light border-0 mb-0">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                <span>{{call $.T "profile" "no_roles_assigned"}}</span>
+            </div>
+        </div>
+        {{ end }}
+    </div>
+</div>
+{{ end }}

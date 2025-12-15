@@ -1,0 +1,7 @@
+{{ define "part/notEnrolled" }}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    {{call $.T "part" "enrollment_warning"}}
+    <a class="btn btn-sm btn-primary ms-2" href="/courses/{{.Course.ID}}">{{call $.T "part" "back_to_course"}}</a>
+</div>
+{{ end }}

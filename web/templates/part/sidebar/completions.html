@@ -1,0 +1,30 @@
+{{ define "part/sidebar/completions" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-people text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "part" "recent_completions"}}</h2>
+        </div>
+        
+        {{ if .RecentCompletions }}
+        <div class="list-group list-group-flush">
+            {{ range .RecentCompletions }}
+            <a href="/users/{{ .User.ID }}" class="list-group-item list-group-item-action border-0 p-3 d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-0">{{ .User.Email }}</h6>
+                </div>
+                <small class="text-muted">{{ .CompletedAt.Format "02.01.2006" }}</small>
+            </a>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="text-center py-4">
+            <i class="bi bi-people text-muted" style="font-size: 2rem;"></i>
+            <p class="text-muted mt-3">{{call $.T "part" "no_completions"}}</p>
+        </div>
+        {{ end }}
+    </div>
+</div>
+{{ end }}

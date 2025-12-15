@@ -1,0 +1,36 @@
+{{ define "course/progress" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-md-8 mb-3 mb-md-0">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-medium">{{call $.T "course" "course_progress"}}</span>
+                    <span class="text-primary fw-bold">
+                        {{ .Course.CompletedParts }}/{{ .Course.TotalParts }} {{call $.T "course" "parts"}}
+                    </span>
+                </div>
+                <div class="progress" style="height: 12px; border-radius: 6px;">
+                    <div class="progress-bar bg-primary" 
+                         role="progressbar" 
+                         style="width: {{ .Course.Progress }}%;"
+                         aria-valuenow="{{ .Course.Progress }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                {{ if gt .Course.Progress 0.0 }}
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 fs-5">
+                    {{ printf "%.0f" .Course.Progress }}% {{call $.T "course" "complete"}}
+                </span>
+                {{ else }}
+                <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 fs-5">
+                    {{call $.T "course" "not_started"}}
+                </span>
+                {{ end }}
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

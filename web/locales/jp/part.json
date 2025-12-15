@@ -46,5 +46,14 @@
     "edit": "編集",
     "delete": "削除",
     "created": "作成日",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "browser_no_video": "お使いのブラウザはvideoタグをサポートしていません。",
+    "browser_no_audio": "お使いのブラウザはaudio要素をサポートしていません。",
+    "score": "スコア",
+    "summary": "概要",
+    "details": "詳細",
+    "passed": "合格",
+    "failed": "不合格",
+    "all_tests_passed": "すべてのテストに合格しました！",
+    "some_tests_failed": "一部のテストが失敗しました"
 }

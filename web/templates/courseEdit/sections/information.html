@@ -1,0 +1,66 @@
+{{ define "courseEdit/sections/information" }}
+<!-- Course Information -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-info-circle text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "courseEdit" "course_information"}}</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <label for="courseName" class="form-label fw-medium mb-2">{{call $.T "courseEdit" "course_name"}}</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-journal-text text-primary"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="courseName" 
+                               value="{{ .Course.Title }}" required minlength="3">
+                    </div>
+                    <div class="form-text">{{call $.T "courseEdit" "min_3_chars"}}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <label for="thumbnailFile" class="form-label fw-medium mb-2">{{call $.T "courseEdit" "course_thumbnail"}}</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-image text-primary"></i>
+                        </span>
+                        <input type="file" class="form-control border-start-0" id="thumbnailFile" name="thumbnail" accept="image/*">
+                    </div>
+                    <div class="form-text">{{call $.T "courseEdit" "thumbnail_recommendations"}}</div>
+                    <div id="thumbnailPreview" class="mt-2 d-none">
+                        <img src="" class="img-thumbnail" id="thumbnail" style="max-height: 150px;">
+                    </div>
+                    {{ if .Course.Thumbnail.Data }}
+                    <div class="mt-2">
+                        <p class="mb-1">{{call $.T "courseEdit" "current_thumbnail"}}:</p>
+                        <img src="/courses/{{ .Course.ID }}/thumbnail" class="img-thumbnail" style="max-height: 150px;">
+                    </div>
+                    {{ end }}
+                </div>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label for="courseSummary" class="form-label fw-medium mb-2">{{call $.T "courseEdit" "course_summary"}}</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-card-text text-primary"></i>
+                </span>
+                <textarea class="form-control border-start-0" id="courseSummary" 
+                          rows="3" required minlength="10">{{ .Course.Summary }}</textarea>
+            </div>
+            <div class="form-text">{{call $.T "courseEdit" "min_10_chars_description"}}</div>
+        </div>
+        <div class="form-check form-switch mb-4">
+            <input class="form-check-input" type="checkbox" 
+                   id="isPublic" {{ if .Course.Public }}checked{{ end }}>
+            <label class="form-check-label fw-medium" for="isPublic">{{call $.T "courseEdit" "public_course"}}</label>
+            <div class="form-text">{{call $.T "courseEdit" "public_courses_info"}}</div>
+        </div>
+    </div>
+</div>
+{{ end }}

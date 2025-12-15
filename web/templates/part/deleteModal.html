@@ -1,0 +1,50 @@
+{{ define "part/deleteModal" }}
+<div class="modal fade" id="deletePartModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light border-0 pb-0">
+                <h5 class="modal-title h4 fw-bold text-danger">{{call $.T "part" "delete_part"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <div class="text-center mb-4">
+                    <div class="bg-danger bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
+                        <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">{{call $.T "part" "delete_confirm"}}</h4>
+                    <p class="text-muted mb-0">{{call $.T "part" "delete_warning"}}</p>
+                </div>
+                
+                <div class="alert alert-danger bg-danger bg-opacity-10 border-danger mb-4">
+                    <div class="d-flex">
+                        <i class="bi bi-exclamation-circle-fill text-danger me-2 mt-1"></i>
+                        <div>
+                            <p class="mb-0 fw-medium">{{call $.T "part" "data_to_delete"}}:</p>
+                            <ul class="mt-2 mb-0 ps-4">
+                                <li>{{call $.T "part" "part_content_data"}}</li>
+                                <li>{{call $.T "part" "test_cases_data"}}</li>
+                                <li>{{call $.T "part" "part_files_data"}}</li>
+                                <li>{{call $.T "part" "user_progress_data"}}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-4 p-3">
+                    <h5 class="fw-bold mb-3">{{call $.T "part" "part_details"}}:</h5>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2" style="width: 28px; height: 28px;">
+                            <span class="text-primary fw-bold">{{ .Part.Order }}</span>
+                        </div>
+                        <span class="fw-medium">{{ .Part.Title }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "part" "cancel"}}</button>
+                <button type="button" class="btn btn-danger px-4" id="confirmDeletePartBtn">{{call $.T "part" "delete_part"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

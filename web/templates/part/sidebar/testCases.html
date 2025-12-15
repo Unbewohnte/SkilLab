@@ -1,0 +1,57 @@
+{{ define "part/sidebar/testCases" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-clipboard2-check text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "part" "test_cases"}}</h2>
+        </div>
+        
+        <div class="accordion" id="testCasesAccordion">
+            {{ range .Part.TestCases }}
+            <div class="accordion-item border-0 mb-2 rounded-3 overflow-hidden">
+                <h2 class="accordion-header rounded-3" style="box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);">
+                    <button class="accordion-button {{ if not .Visible }}collapsed{{ end }} p-3" 
+                            type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#case-{{ .ID }}">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2" style="width: 28px; height: 28px;">
+                                <i class="bi bi-1-circle{{ if not .Visible }}-fill{{ end }} text-primary"></i>
+                            </div>
+                            <span>{{call $.T "part" "test_case"}}</span>
+                            {{ if not .Visible }}
+                            <span class="badge bg-warning bg-opacity-10 text-warning ms-2 px-2 py-1">
+                                {{call $.T "part" "hidden"}}
+                            </span>
+                            {{ end }}
+                        </div>
+                    </button>
+                </h2>
+                <div id="case-{{ .ID }}" 
+                     class="accordion-collapse collapse {{ if .Visible }}show{{ end }}" 
+                     data-bs-parent="#testCasesAccordion">
+                    <div class="accordion-body bg-light p-3">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <h6 class="fw-medium mb-2 d-flex align-items-center">
+                                    <i class="bi bi-input-cursor-text me-2 text-primary"></i> {{call $.T "part" "input"}}
+                                </h6>
+                                <pre class="bg-white p-3 rounded mb-0 text-muted" style="max-height: 200px; overflow-y: auto;">{{ .Input }}</pre>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-medium mb-2 d-flex align-items-center">
+                                    <i class="bi bi-check2-circle me-2 text-primary"></i> {{call $.T "part" "expected_output"}}
+                                </h6>
+                                <pre class="bg-white p-3 rounded mb-0 text-muted" style="max-height: 200px; overflow-y: auto;">{{ .ExpectedOutput }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{ end }}
+        </div>
+    </div>
+</div>
+{{ end }}

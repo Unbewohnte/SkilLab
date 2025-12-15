@@ -1,0 +1,7 @@
+{{ define "profile/sidebar" }}
+{{ if .IsOwnProfile }}
+    {{ template "profile/sidebar/accountManagement" . }}
+    {{ template "profile/sidebar/security" . }}
+{{ end }}
+{{ template "profile/sidebar/statistics" . }}
+{{ end }}

@@ -1,0 +1,48 @@
+{{ define "profile/sidebar/statistics" }}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-bar-chart text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "statistics"}}</h2>
+        </div>
+        
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-journal-text text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h5 fw-bold mb-0">{{call $.T "profile" "courses_created"}}</h3>
+                        </div>
+                        <p class="display-5 fw-bold mb-0 text-primary">{{ .Stats.CoursesCreated }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-check-circle text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h5 fw-bold mb-0">{{call $.T "profile" "parts_completed"}}</h3>
+                        </div>
+                        <p class="display-5 fw-bold mb-0 text-primary">{{ .Stats.PartsCompleted }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-file-earmark-text text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h5 fw-bold mb-0">{{call $.T "profile" "submissions"}}</h3>
+                        </div>
+                        <p class="display-4 fw-bold mb-0 text-primary">{{ .Stats.SubmissionsCount }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

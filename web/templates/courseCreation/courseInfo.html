@@ -1,0 +1,60 @@
+{{ define "courseCreation/courseInfo" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-info-circle text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "courseCreation" "course_information"}}</h2>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <label for="title" class="form-label fw-medium mb-2">{{call $.T "courseCreation" "course_name"}}</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-journal-text text-primary"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="title" name="title" required minlength="3">
+                    </div>
+                    <div class="form-text">{{call $.T "courseCreation" "min_3_chars"}}</div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <label for="thumbnailFile" class="form-label fw-medium mb-2">{{call $.T "courseCreation" "course_thumbnail"}}</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-image text-primary"></i>
+                        </span>
+                        <input type="file" class="form-control border-start-0" id="thumbnailFile" name="thumbnail" accept="image/*">
+                    </div>
+                    <div class="form-text">{{call $.T "courseCreation" "thumbnail_recommendations"}}</div>
+                    <div id="thumbnailPreview" class="mt-2 d-none">
+                        <img src="" class="img-thumbnail" id="thumbnail" style="max-height: 150px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <label for="courseSummary" class="form-label fw-medium mb-2">{{call $.T "courseCreation" "course_summary"}}</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-card-text text-primary"></i>
+                </span>
+                <textarea class="form-control border-start-0" id="courseSummary" name="summary" rows="3" required minlength="10"></textarea>
+            </div>
+            <div class="form-text">{{call $.T "courseCreation" "min_10_chars"}}</div>
+        </div>
+        
+        <div class="form-check form-switch mb-4">
+            <input class="form-check-input" type="checkbox" id="isPublic" name="public" value="true">
+            <label class="form-check-label fw-medium" for="isPublic">{{call $.T "courseCreation" "make_public"}}</label>
+            <div class="form-text">{{call $.T "courseCreation" "public_courses_info"}}</div>
+        </div>
+    </div>
+</div>
+{{ end }}

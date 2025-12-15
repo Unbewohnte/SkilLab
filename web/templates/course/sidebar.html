@@ -1,0 +1,142 @@
+{{ define "course/sidebar" }}
+<!-- Course files -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-file-earmark text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "course" "course_files"}}</h2>
+        </div>
+        
+        {{ if .Course.Files }}
+        <div class="list-group list-group-flush rounded-3 overflow-hidden">
+            {{ range .Course.Files }}
+            <div class="list-group-item border-0 p-3 d-flex align-items-center">
+                <div class="bg-light rounded-3 p-2 me-3" style="width: 48px; height: 48px;">
+                    <i class="bi bi-file-earmark-text text-primary" style="font-size: 1.5rem;"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-1">{{ .Name }}</h6>
+                    <p class="text-muted mb-0">{{ formatFileSize .Size }}</p>
+                </div>
+                <a href="/courses/{{ $.Course.ID }}/files/{{ .ID }}" 
+                   class="btn btn-sm btn-outline-primary ms-2" 
+                   download>
+                    <i class="bi bi-download"></i>
+                </a>
+            </div>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="text-center py-4">
+            <i class="bi bi-file-earmark text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-3">{{call $.T "course" "no_files"}}</p>
+        </div>
+        {{ end }}
+    </div>
+</div>
+
+<!-- Course Stats -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-people text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "course" "course_statistics"}}</h2>
+        </div>
+        
+        <div class="row g-3">
+            <div class="col-6">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-people text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h6 fw-bold mb-0">{{call $.T "course" "enrolled"}}</h3>
+                        </div>
+                        <p class="display-5 fw-bold mb-0 text-primary">{{.EnrollmentStats.TotalEnrollments}}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-check-circle text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h6 fw-bold mb-0">{{call $.T "course" "completion"}}</h3>
+                        </div>
+                        <p class="display-5 fw-bold mb-0 text-primary">{{.EnrollmentStats.CompletionRate}}%</p> 
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-calendar text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h6 fw-bold mb-0">{{call $.T "course" "created"}}</h3>
+                        </div>
+                        <p class="display-6 fw-bold mb-0 text-primary">{{ .Course.CreatedAt.Format "02.01.2006" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ if .IsCreator }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-people-fill text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "course" "enrollment_statistics"}}</h2>
+        </div>
+        
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-people text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h6 fw-bold mb-0">{{call $.T "course" "total_enrolled"}}</h3>
+                        </div>
+                        <p class="display-5 fw-bold mb-0 text-primary" id="totalEnrollments">
+                            {{.EnrollmentStats.TotalEnrollments}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-graph-up text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h6 fw-bold mb-0">{{call $.T "course" "recent_30d"}}</h3>
+                        </div>
+                        <p class="display-5 fw-bold mb-0 text-primary" id="recentEnrollments">
+                            {{.EnrollmentStats.RecentEnrollments}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 bg-light h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-arrow-down-left text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h3 class="h6 fw-bold mb-0">{{call $.T "course" "dropped"}}</h3>
+                        </div>
+                        <p class="display-5 fw-bold mb-0 text-primary" id="droppedEnrollments">
+                            {{.EnrollmentStats.DroppedEnrollments}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}
+{{ end }}

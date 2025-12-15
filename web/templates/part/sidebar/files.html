@@ -1,0 +1,36 @@
+{{ define "part/sidebar/files" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-file-earmark text-info" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "part" "part_files"}}</h2>
+        </div>
+        
+        {{ if .Part.Files }}
+        <div class="list-group list-group-flush rounded-3 overflow-hidden">
+            {{ range .Part.Files }}
+            <div class="list-group-item border-0 p-3 d-flex align-items-center">
+                <div class="bg-light rounded-3 p-2 me-3" style="width: 40px; height: 40px;">
+                    <i class="bi bi-file-earmark-text text-primary"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-1">{{ .FileName }}</h6>
+                </div>
+                <a href="/api/v1/parts/{{ $.Part.ID }}/files/{{ .ID }}/download" 
+                   class="btn btn-sm btn-outline-primary ms-2">
+                    <i class="bi bi-download"></i>
+                </a>
+            </div>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="text-center py-4">
+            <i class="bi bi-file-earmark text-muted" style="font-size: 2rem;"></i>
+            <p class="text-muted mt-3">{{call $.T "part" "no_files_available"}}</p>
+        </div>
+        {{ end }}
+    </div>
+</div>
+{{ end }}

@@ -1,0 +1,24 @@
+{{ define "courseEdit/sections/tags" }}
+<!-- Tags -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-tags text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "courseEdit" "course_tags"}}</h2>
+        </div>
+        <div class="mb-4">
+            <label for="courseTags" class="form-label fw-medium mb-2">{{call $.T "courseEdit" "tags"}}</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-tags text-primary"></i>
+                </span>
+                <input type="text" class="form-control border-start-0" id="courseTags" 
+                    value="{{ range $index, $tag := .Course.Tags }}{{ if $index }}, {{ end }}{{ $tag.Name }}{{ end }}">
+            </div>
+            <div class="form-text">{{call $.T "courseEdit" "tags_description"}}</div>
+        </div>
+    </div>
+</div>
+{{ end }}

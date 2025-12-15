@@ -1,0 +1,197 @@
+{{ define "profile/modals" }}
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light border-0 pb-0">
+                <h5 class="modal-title h4 fw-bold">{{call $.T "profile" "edit_profile"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <form id="editProfileForm">
+                    <div class="mb-4">
+                        <label for="email" class="form-label fw-medium mb-2">{{call $.T "profile" "email_address"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-envelope-at text-primary"></i>
+                            </span>
+                            <input type="email" class="form-control border-start-0" id="email" value="{{ .ProfileUser.Email }}" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="isPremium" 
+                               {{ if .ProfileUser.IsPremium }}checked{{ end }} disabled>
+                        <label class="form-check-label fw-medium" for="isPremium">
+                            {{call $.T "profile" "premium_account"}}
+                        </label>
+                    </div>
+                    
+                    <div class="alert alert-info bg-light border-0 py-3">
+                        <div class="d-flex">
+                            <i class="bi bi-info-circle-fill text-primary me-2 mt-1"></i>
+                            <div>
+                                <p class="mb-0">{{call $.T "profile" "premium_status_note"}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                <button type="button" class="btn btn-primary px-4" id="saveProfileBtn">{{call $.T "profile" "save_changes"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light border-0 pb-0">
+                <h5 class="modal-title h4 fw-bold">{{call $.T "profile" "change_password"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <form id="changePasswordForm">
+                    <div class="mb-4">
+                        <label for="currentPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "current_password"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-key text-primary"></i>
+                            </span>
+                            <input type="password" class="form-control border-start-0" id="currentPassword" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="newPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "new_password"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-lock text-primary"></i>
+                            </span>
+                            <input type="password" class="form-control border-start-0" id="newPassword" required>
+                        </div>
+                        <div class="form-text">{{call $.T "profile" "password_min_length"}}</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="confirmPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "confirm_password"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-lock-fill text-primary"></i>
+                            </span>
+                            <input type="password" class="form-control border-start-0" id="confirmPassword" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                <button type="button" class="btn btn-primary px-4" id="savePasswordBtn">{{call $.T "profile" "change_password"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Email Modal -->
+<div class="modal fade" id="updateEmailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light border-0 pb-0">
+                <h5 class="modal-title h4 fw-bold">{{call $.T "profile" "update_email"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <form id="updateEmailForm">
+                    <div class="mb-4">
+                        <label for="newEmail" class="form-label fw-medium mb-2">{{call $.T "profile" "new_email_address"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-envelope-at text-primary"></i>
+                            </span>
+                            <input type="email" class="form-control border-start-0" id="newEmail" value="{{ .ProfileUser.Email }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="emailPassword" class="form-label fw-medium mb-2">{{call $.T "profile" "verify_with_password"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-key text-primary"></i>
+                            </span>
+                            <input type="password" class="form-control border-start-0" id="emailPassword" required>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info bg-light border-0 py-3">
+                        <div class="d-flex">
+                            <i class="bi bi-info-circle-fill text-primary me-2 mt-1"></i>
+                            <div>
+                                <p class="mb-0">{{call $.T "profile" "verification_email_note"}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                <button type="button" class="btn btn-primary px-4" id="saveEmailBtn">{{call $.T "profile" "update_email"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light border-0 pb-0">
+                <h5 class="modal-title h4 fw-bold text-danger">{{call $.T "profile" "delete_account"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <div class="text-center mb-4">
+                    <div class="bg-danger bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
+                        <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">{{call $.T "profile" "delete_account_confirm"}}</h4>
+                    <p class="text-muted mb-0">{{call $.T "profile" "delete_account_warning"}}</p>
+                </div>
+                
+                <div class="alert alert-danger bg-danger bg-opacity-10 border-danger mb-4">
+                    <div class="d-flex">
+                        <i class="bi bi-exclamation-circle-fill text-danger me-2 mt-1"></i>
+                        <div>
+                            <p class="mb-0 fw-medium">{{call $.T "profile" "data_to_delete"}}:</p>
+                            <ul class="mt-2 mb-0 ps-4">
+                                <li>{{call $.T "profile" "profile_info_data"}}</li>
+                                <li>{{call $.T "profile" "courses_content_data"}}</li>
+                                <li>{{call $.T "profile" "submission_history_data"}}</li>
+                                <li>{{call $.T "profile" "saved_progress_data"}}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="deleteAccountForm">
+                    <div class="mb-3">
+                        <label for="deletePassword" class="form-label fw-medium mb-2">{{call $.T "profile" "enter_password_confirm"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-key text-danger"></i>
+                            </span>
+                            <input type="password" class="form-control border-start-0 is-invalid" id="deletePassword" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "profile" "cancel"}}</button>
+                <button type="button" class="btn btn-danger px-4" id="confirmDeleteAccountBtn">{{call $.T "profile" "delete_account"}}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

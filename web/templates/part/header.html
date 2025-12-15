@@ -1,0 +1,9 @@
+{{ define "part/header" }}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">{{call $.T "part" "home"}}</a></li>
+        <li class="breadcrumb-item"><a href="/courses/{{ .Course.ID }}">{{ .Course.Title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ .Part.Title }}</li>
+    </ol>
+</nav>
+{{ end }}

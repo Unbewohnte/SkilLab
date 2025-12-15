@@ -1,0 +1,172 @@
+{{ define "profile/layout" }}
+{{ template "header" . }}
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+    
+    <main class="container my-5">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                {{ template "profile/header" . }}
+                {{ template "profile/mainContent" . }}
+            </div>
+            <div class="col-lg-4">
+                {{ template "profile/sidebar" . }}
+            </div>
+        </div>
+    </main>
+    
+    {{ if .IsOwnProfile }}
+        {{ template "profile/modals" . }}
+    {{ end }}
+    
+    {{ template "footer" . }}
+</body>
+</html>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const isOwnProfile = {{ .IsOwnProfile }};
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    
+    if (isOwnProfile) {
+        // Edit Profile
+        document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
+            const email = document.getElementById('email').value;
+            const isPremium = document.getElementById('isPremium').checked;
+            
+            try {
+                const response = await fetch('/api/v1/users/me', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        isPremium: isPremium
+                    })
+                });
+                
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    const error = await response.json();
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                }
+            } catch (error) {
+                alert('{{call $.T "profile" "update_failed"}}');
+            }
+        });
+        
+        // Change Password
+        document.getElementById('savePasswordBtn')?.addEventListener('click', async () => {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                alert('{{call $.T "profile" "passwords_mismatch"}}');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/v1/users/me/password', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('{{call $.T "profile" "password_changed_success"}}');
+                    document.getElementById('changePasswordForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'))?.hide();
+                } else {
+                    const error = await response.json();
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                }
+            } catch (error) {
+                alert('{{call $.T "profile" "password_change_failed"}}');
+            }
+        });
+        
+        // Update Email
+        document.getElementById('saveEmailBtn')?.addEventListener('click', async () => {
+            const newEmail = document.getElementById('newEmail').value;
+            const password = document.getElementById('emailPassword').value;
+            
+            try {
+                const response = await fetch('/api/v1/users/me/email', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        newEmail: newEmail,
+                        password: password
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('{{call $.T "profile" "email_updated_success"}}');
+                    document.getElementById('updateEmailForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('updateEmailModal'))?.hide();
+                    window.location.reload();
+                } else {
+                    const error = await response.json();
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                }
+            } catch (error) {
+                alert('{{call $.T "profile" "email_update_failed"}}');
+            }
+        });
+        
+        // Delete Account
+        document.getElementById('confirmDeleteAccountBtn')?.addEventListener('click', async () => {
+            const password = document.getElementById('deletePassword').value;
+            
+            try {
+                const response = await fetch('/api/v1/users/me', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        password: password
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('{{call $.T "profile" "account_deleted_success"}}');
+                    window.location.href = '/';
+                } else {
+                    const error = await response.json();
+                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                }
+            } catch (error) {
+                alert('{{call $.T "profile" "account_delete_failed"}}');
+            }
+        });
+    }
+});
+</script>
+
+<style>
+    .list-group-item a {
+        transition: color 0.2s;
+    }
+    .list-group-item a:hover {
+        color: #0d6efd;
+    }
+    .text-decoration-none.text-danger:hover {
+        color: #dc3545 !important;
+    }
+</style>
+{{ end }}

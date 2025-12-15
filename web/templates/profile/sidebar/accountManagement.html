@@ -1,0 +1,42 @@
+{{ define "profile/sidebar/accountManagement" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-gear text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "account_management"}}</h2>
+        </div>
+        
+        <div class="list-group list-group-flush">
+            <a href="#" class="list-group-item list-group-item-action py-3 d-flex align-items-center" 
+               data-bs-toggle="modal" 
+               data-bs-target="#changePasswordModal">
+                <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3" style="width: 36px; height: 36px;">
+                    <i class="bi bi-key text-primary"></i>
+                </div>
+                {{call $.T "profile" "change_password"}}
+                <i class="bi bi-chevron-right ms-auto text-muted"></i>
+            </a>
+            <a href="#" class="list-group-item list-group-item-action py-3 d-flex align-items-center" 
+               data-bs-toggle="modal" 
+               data-bs-target="#updateEmailModal">
+                <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3" style="width: 36px; height: 36px;">
+                    <i class="bi bi-envelope text-primary"></i>
+                </div>
+                {{call $.T "profile" "update_email"}}
+                <i class="bi bi-chevron-right ms-auto text-muted"></i>
+            </a>
+            <a href="#" class="list-group-item list-group-item-action py-3 d-flex align-items-center text-danger" 
+               data-bs-toggle="modal" 
+               data-bs-target="#deleteAccountModal">
+                <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-3" style="width: 36px; height: 36px;">
+                    <i class="bi bi-trash text-danger"></i>
+                </div>
+                {{call $.T "profile" "delete_account"}}
+                <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{{ end }}

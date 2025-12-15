@@ -1,0 +1,84 @@
+{{ define "courseEdit/sections/files" }}
+<!-- FILES -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-file-earmark text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "courseEdit" "course_files"}}</h2>
+            <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" data-bs-toggle="modal" data-bs-target="#addFileModal">
+                <i class="bi bi-plus-circle"></i> {{call $.T "courseEdit" "add_file"}}
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>{{call $.T "courseEdit" "file_name"}}</th>
+                        <th>{{call $.T "courseEdit" "size"}}</th>
+                        <th>{{call $.T "courseEdit" "visibility"}}</th>
+                        <th class="text-end">{{call $.T "courseEdit" "actions"}}</th>
+                    </tr>
+                </thead>
+                <tbody id="filesList">
+                    {{ range .Course.Files }}
+                    <tr data-id="{{ .ID }}">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-3 p-2 me-3" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-file-earmark-text text-primary"></i>
+                                </div>
+                                <span>{{ .Name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ formatFileSize .Size }}</td>
+                        <td>
+                            <span class="badge bg-{{ if eq .Visibility "public" }}success{{ else }}warning{{ end }} bg-opacity-10 
+                                  text-{{ if eq .Visibility "public" }}success{{ else }}warning{{ end }} 
+                                  px-3 py-2 fs-6">
+                                {{ if eq .Visibility "public" }}
+                                    <i class="bi bi-eye-fill me-1"></i> {{call $.T "courseEdit" "public"}}
+                                {{ else }}
+                                    <i class="bi bi-eye-slash-fill me-1"></i> {{call $.T "courseEdit" "private"}}
+                                {{ end }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="/courses/{{ $.Course.ID }}/files/{{ .ID }}" 
+                                   class="btn btn-sm btn-outline-primary" 
+                                   download>
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary edit-file" 
+                                        data-id="{{ .ID }}"
+                                        data-name="{{ .Name }}"
+                                        data-visibility="{{ .Visibility }}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger delete-file" data-id="{{ .ID }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {{ else }}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <div class="text-center">
+                                <i class="bi bi-file-earmark text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-3">{{call $.T "courseEdit" "no_files_uploaded"}}</p>
+                                <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addFileModal">
+                                    <i class="bi bi-plus-lg me-1"></i> {{call $.T "courseEdit" "upload_first_file"}}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{ end }}

@@ -1,0 +1,508 @@
+{{ define "courseEdit/layout" }}
+{{ template "header" . }}
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+    <main class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-8 col-lg-10">
+                {{ template "courseEdit/header" . }}
+                <form id="courseEditForm">
+                    {{ template "courseEdit/sections/information" . }}
+                    {{ template "courseEdit/sections/tags" . }}
+                    {{ template "courseEdit/sections/files" . }}
+                    {{ template "courseEdit/sections/parts" . }}
+                    
+                    <!-- Actions -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-4">
+                        <a href="/courses/{{ .Course.ID }}" class="btn btn-outline-secondary px-4 py-2 w-100 w-md-auto">
+                            <i class="bi bi-arrow-left me-2"></i> {{call $.T "courseEdit" "back_to_course"}}
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 w-100 w-md-auto d-flex align-items-center justify-content-center gap-2" id="submitBtn">
+                            <i class="bi bi-check-circle"></i> {{call $.T "courseEdit" "save_changes"}}
+                        </button>
+                    </div>
+                    <!-- Error Message -->
+                    <div id="errorMessage" class="alert alert-danger mt-4 d-none"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    {{ template "courseEdit/modals/addFile" . }}
+    {{ template "courseEdit/modals/editFile" . }}
+    
+    {{ template "footer" . }}
+</body>
+</html>
+
+<script>
+const courseId = "{{ .Course.ID }}";
+let partCounter = {{ len .Course.Parts }} + 1;
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+// Handle thumbnail preview
+document.getElementById('thumbnailFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const preview = document.getElementById('thumbnailPreview');
+        const img = preview.querySelector('img');
+        // Check file size (max 2MB)
+        if (file.size > 2 * 1024 * 1024) {
+            showError('{{call $.T "courseEdit" "thumbnail_size_error"}}');
+            e.target.value = ''; // Clear the file input
+            preview.classList.add('d-none');
+            return;
+        }
+        // Check if it's an image
+        if (!file.type.startsWith('image/')) {
+            showError('{{call $.T "courseEdit" "thumbnail_type_error"}}');
+            e.target.value = ''; // Clear the file input
+            preview.classList.add('d-none');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            preview.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Add new part
+function addNewPart() {
+    const template = `
+    <div class="card mb-3 part-item">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="h6 mb-0">Part <span class="part-number">${partCounter}</span></h3>
+            <button type="button" class="btn btn-sm btn-danger" onclick="removePart(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+        <div class="card-body">
+            <input type="hidden" class="part-id">
+            <div class="mb-3">
+                <label class="form-label">Part Title</label>
+                <input type="text" class="form-control part-title" required minlength="3">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Order</label>
+                <input type="number" class="form-control part-order" min="1" value="${partCounter}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Part Type</label>
+                <select class="form-select part-type">
+                    <option value="content">Content</option>
+                    <option value="coding">Coding Problem</option>
+                </select>
+            </div>
+        </div>
+    </div>`;
+    document.getElementById('partsContainer').insertAdjacentHTML('beforeend', template);
+    partCounter++;
+}
+
+// Remove part
+function removePart(button) {
+    button.closest('.part-item').remove();
+    updatePartNumbers();
+}
+
+// Update part numbers
+function updatePartNumbers() {
+    document.querySelectorAll('.part-item').forEach((part, index) => {
+        part.querySelector('.part-number').textContent = index + 1;
+        part.querySelector('.part-order').value = index + 1;
+    });
+}
+
+// Form submission
+document.getElementById('courseEditForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    const errorMsg = document.getElementById('errorMessage');
+    errorMsg.classList.add('d-none');
+    
+    // Get course data
+    const courseData = {
+        title: document.getElementById('courseName').value.trim(),
+        summary: document.getElementById('courseSummary').value.trim(),
+        public: document.getElementById('isPublic').checked,
+        tags: document.getElementById('courseTags').value
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(tag => tag !== ''),
+        parts: []
+    };
+    
+    // Validate course data
+    if (courseData.title.length < 3) {
+        showError('{{call $.T "courseEdit" "course_name_min_chars"}}');
+        return;
+    }
+    if (courseData.summary.length < 10) {
+        showError('{{call $.T "courseEdit" "course_summary_min_chars"}}');
+        return;
+    }
+    
+    // Get parts data
+    const parts = document.querySelectorAll('.part-item');
+    if (parts.length === 0) {
+        showError('{{call $.T "courseEdit" "add_at_least_one_part"}}');
+        return;
+    }
+    
+    let hasError = false;
+    parts.forEach(part => {
+        const id = part.querySelector('.part-id').value;
+        const title = part.querySelector('.part-title').value.trim();
+        const order = parseInt(part.querySelector('.part-order').value);
+        const type = part.querySelector('.part-type').value;
+        
+        if (!title || title.length < 3) {
+            showError('{{call $.T "courseEdit" "part_title_min_chars"}}');
+            hasError = true;
+            return;
+        }
+        
+        courseData.parts.push({
+            id: id || null, // Send null for new parts
+            title: title,
+            order: order,
+            type: type,
+        });
+    });
+    
+    if (hasError) return;
+    
+    // Update UI
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>  {{call $.T "courseEdit" "saving"}}';
+    
+    try {
+        const response = await fetch(`/api/v1/courses/${courseId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
+            credentials: 'include',
+            body: JSON.stringify(courseData)
+        });
+        
+        if (response.status === 401) {
+            showError('{{call $.T "courseEdit" "session_expired"}}');
+            setTimeout(() => window.location.href = '/login', 2000);
+            return;
+        }
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || '{{call $.T "courseEdit" "update_failed"}}');
+        }
+        
+        // Check if thumbnail file was selected
+        const thumbnailFileInput = document.getElementById('thumbnailFile');
+        const thumbnailSelected = thumbnailFileInput && thumbnailFileInput.files && thumbnailFileInput.files.length > 0;
+        
+        // Only update thumbnail if a new file was selected
+        if (thumbnailSelected) {
+            try {
+                // Update the thumbnail
+                await updateCourseThumbnail(courseId);
+            } catch (thumbnailError) {
+                // Show warning but don't prevent redirect
+                console.warn('Thumbnail update failed:', thumbnailError);
+                showError('Course updated successfully, but thumbnail could not be updated');
+                setTimeout(() => {
+                    window.location.href = `/courses/${courseId}`;
+                }, 3000);
+                return;
+            }
+        }
+        
+        window.location.href = `/courses/${courseId}`;
+    } catch (error) {
+        showError(error.message || '{{call $.T "courseEdit" "update_error"}}');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Save Changes';
+    }
+});
+
+async function updateCourseThumbnail(courseId) {
+    const fileInput = document.getElementById('thumbnailFile');
+    if (!fileInput.files.length) {
+        return; // No file selected
+    }
+    const formData = new FormData();
+    formData.append('thumbnail', fileInput.files[0]);
+    try {
+        const response = await fetch(`/api/v1/courses/${courseId}/thumbnail`, {
+            method: 'PUT',
+            body: formData,
+            credentials: 'include',
+            headers: {
+                'X-CSRF-Token': csrfToken
+            }
+        });
+        if (!response.ok) {
+            throw new Error('Failed to update thumbnail');
+        }
+    } catch (error) {
+        alert('{{call $.T "courseEdit" "thumbnail_update_error"}} ' + error.message);
+    }
+}
+
+// File edit handlers
+document.querySelectorAll('.edit-file').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const fileId = btn.dataset.id;
+        const fileName = btn.dataset.name;
+        const visibility = btn.dataset.visibility;
+        
+        // Populate edit modal
+        document.getElementById('editFileName').value = fileName;
+        document.querySelector(`input[name="editFileVisibility"][value="${visibility}"]`).checked = true;
+        document.getElementById('editFileForm').dataset.fileId = fileId;
+        
+        const editFileModal = new bootstrap.Modal(document.getElementById('editFileModal'));
+        editFileModal.show();
+    });
+});
+
+// Delete file
+document.querySelectorAll('.delete-file').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (confirm('{{call $.T "courseEdit" "delete_confirm"}}')) {
+            const fileId = btn.dataset.id;
+            deleteFile(fileId);
+        }
+    });
+});
+
+// Edit file form submission
+document.getElementById('editFileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fileId = e.target.dataset.fileId;
+    const updates = {
+        name: document.getElementById('editFileName').value,
+        visibility: document.querySelector('input[name="editFileVisibility"]:checked').value
+    };
+    
+    try {
+        const response = await fetch(`/api/v1/courses/${courseId}/files/${fileId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
+            credentials: 'include',
+            body: JSON.stringify(updates)
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || '{{call $.T "courseEdit" "update_file_failed"}}');
+        }
+        
+        updateFileInTable(fileId, updates);
+        const editFileModal = bootstrap.Modal.getInstance(document.getElementById('editFileModal'));
+        editFileModal.hide();
+    } catch (error) {
+        showError(error.message);
+    }
+});
+
+function formatFileSize(bytes) {
+    if (!bytes || isNaN(bytes)) return '0 B';
+    bytes = Number(bytes);
+    if (bytes < 1024) return bytes + ' B';
+    else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    else return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function addFileToTable(file) {
+    const row = `
+    <tr data-id="${file.ID}">
+        <td>
+            <div class="d-flex align-items-center">
+                <div class="bg-light rounded-3 p-2 me-3" style="width: 40px; height: 40px;">
+                    <i class="bi bi-file-earmark-text text-primary"></i>
+                </div>
+                <span>${file.Name || 'Untitled'}</span>
+            </div>
+        </td>
+        <td>${formatFileSize(file.Size || 0)}</td>
+        <td>
+            <span class="badge bg-${file.Visibility === 'public' ? 'success' : 'warning'} bg-opacity-10 
+                  text-${file.Visibility === 'public' ? 'success' : 'warning'} 
+                  px-3 py-2 fs-6">
+                ${file.Visibility === 'public' 
+                    ? '<i class="bi bi-eye-fill me-1"></i> ' + '{{call $.T "courseEdit" "public"}}'
+                    : '<i class="bi bi-eye-slash-fill me-1"></i> ' + '{{call $.T "courseEdit" "private"}}'
+                }
+            </span>
+        </td>
+        <td class="text-end">
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/courses/${courseId}/files/${file.ID}" 
+                   class="btn btn-sm btn-outline-primary" 
+                   download>
+                    <i class="bi bi-download"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary edit-file" 
+                        data-id="${file.ID}"
+                        data-name="${file.Name || ''}"
+                        data-visibility="${file.Visibility || 'private'}">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger delete-file" data-id="${file.ID}">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </td>
+    </tr>`;
+    
+    const filesList = document.getElementById('filesList');
+    const emptyRow = filesList.querySelector('tr:only-child');
+    if (emptyRow && emptyRow.querySelector('td[colspan]')) {
+        emptyRow.remove();
+    }
+    
+    filesList.insertAdjacentHTML('beforeend', row);
+    
+    // Reattach event listeners
+    const newRow = filesList.lastElementChild;
+    newRow.querySelector('.edit-file').addEventListener('click', () => {
+        const fileId = newRow.querySelector('.edit-file').dataset.id;
+        const fileName = newRow.querySelector('.edit-file').dataset.name;
+        const visibility = newRow.querySelector('.edit-file').dataset.visibility;
+        
+        document.getElementById('editFileName').value = fileName;
+        document.querySelector(`input[name="editFileVisibility"][value="${visibility}"]`).checked = true;
+        document.getElementById('editFileForm').dataset.fileId = fileId;
+        
+        const editFileModal = new bootstrap.Modal(document.getElementById('editFileModal'));
+        editFileModal.show();
+    });
+    
+    newRow.querySelector('.delete-file').addEventListener('click', () => {
+        if (confirm('{{call $.T "courseEdit" "delete_confirm"}}')) {
+            const fileId = newRow.querySelector('.delete-file').dataset.id;
+            deleteFile(fileId);
+        }
+    });
+}
+
+async function deleteFile(fileId) {
+    try {
+        const response = await fetch(`/api/v1/courses/${courseId}/files/${fileId}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                'X-CSRF-Token': csrfToken
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error('{{call $.T "courseEdit" "delete_failed"}}');
+        }
+        
+        const row = document.querySelector(`tr[data-id="${fileId}"]`);
+        row.remove();
+        
+        // Show empty state if no files remain
+        const filesList = document.getElementById('filesList');
+        if (filesList.children.length === 0) {
+            filesList.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center py-5">
+                    <div class="text-center">
+                        <i class="bi bi-file-earmark text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-3">{{call $.T "courseEdit" "no_files_uploaded"}}</p>
+                        <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addFileModal">
+                            <i class="bi bi-plus-lg me-1"></i> {{call $.T "courseEdit" "upload_first_file"}}
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+        }
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+function updateFileInTable(fileId, updates) {
+    const row = document.querySelector(`tr[data-id="${fileId}"]`);
+    row.querySelector('td:first-child span').textContent = updates.name;
+    
+    const badge = row.querySelector('.badge');
+    badge.innerHTML = updates.visibility === 'public' 
+        ? `<i class="bi bi-eye-fill me-1"></i> ${'{{call $.T "courseEdit" "public"}}'}`
+        : `<i class="bi bi-eye-slash-fill me-1"></i> ${'{{call $.T "courseEdit" "private"}}'}`;
+    
+    badge.className = `badge bg-${updates.visibility === 'public' ? 'success' : 'warning'} bg-opacity-10 
+                      text-${updates.visibility === 'public' ? 'success' : 'warning'} 
+                      px-3 py-2 fs-6`;
+    
+    const editBtn = row.querySelector('.edit-file');
+    editBtn.dataset.name = updates.name;
+    editBtn.dataset.visibility = updates.visibility;
+}
+
+// File upload form submission
+document.getElementById('addFileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    
+    try {
+        const response = await fetch(`/api/v1/courses/${courseId}/files`, {
+            method: 'POST',
+            body: formData,
+            credentials: 'include',
+            headers: {'X-CSRF-Token': csrfToken}
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || '{{call $.T "courseEdit" "upload_failed"}}');
+        }
+        
+        const file = await response.json();
+        addFileToTable(file);
+        
+        const addFileModal = bootstrap.Modal.getInstance(document.getElementById('addFileModal'));
+        addFileModal.hide();
+        e.target.reset();
+    } catch (error) {
+        showError(error.message);
+    }
+});
+</script>
+
+<style>
+    .part-item {
+        transition: all 0.3s ease;
+    }
+    .part-item:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+    }
+    #filesList td {
+        vertical-align: middle;
+    }
+    #filesList .btn {
+        min-width: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.25rem 0.5rem;
+    }
+    #filesList .btn i {
+        font-size: 0.9rem;
+    }
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.35em 0.65em;
+    }
+    #filesList td:nth-child(2) {
+        white-space: nowrap;
+    }
+</style>
+{{ end }}

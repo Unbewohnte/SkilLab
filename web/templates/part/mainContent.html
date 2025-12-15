@@ -1,0 +1,13 @@
+{{ define "part/mainContent" }}
+{{ template "part/mainContent/header" . }}
+{{ template "part/mainContent/content" . }}
+{{ if and .Part.Media .IsCreator }}
+    {{ template "part/mainContent/media" . }}
+{{ end }}
+{{ if and .IsAuthenticated (eq .Part.Type "coding") }}
+    {{ template "part/mainContent/codeSubmission" . }}
+{{ end }}
+{{ if eq .Part.Type "coding" }}
+    {{ template "part/mainContent/testResults" . }}
+{{ end }}
+{{ end }}

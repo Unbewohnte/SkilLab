@@ -1,0 +1,81 @@
+{{ define "courseCreation/partTemplate" }}
+<template id="partTemplate">
+    <div class="card border-0 shadow-sm mb-4 part-item">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4">
+                <div class="d-flex align-items-center">
+                    <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle me-3" 
+                          style="width: 32px; height: 32px; font-weight: 500;">
+                        <span class="part-number"></span>
+                    </span>
+                    <h3 class="h4 fw-bold mb-0">{{call $.T "courseCreation" "part"}} <span class="part-number"></span></h3>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-2 mt-2 mt-md-0" onclick="removePart(this)">
+                    <i class="bi bi-trash"></i> {{call $.T "courseCreation" "remove_part"}}
+                </button>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="mb-4">
+                        <label class="form-label fw-medium mb-2">{{call $.T "courseCreation" "part_title"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-type-h1 text-primary"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0 part-title" required minlength="3">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label fw-medium mb-2">{{call $.T "courseCreation" "order"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-123 text-primary"></i>
+                            </span>
+                            <input type="number" class="form-control border-start-0 part-order" min="1" value="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label fw-medium mb-2">{{call $.T "courseCreation" "content"}}</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0">
+                        <i class="bi bi-card-text text-primary"></i>
+                    </span>
+                    <textarea class="form-control border-start-0 part-content" rows="6" required minlength="10"></textarea>
+                </div>
+                <div class="form-text">{{call $.T "courseCreation" "use_markdown"}}</div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label fw-medium mb-2">{{call $.T "courseCreation" "part_type"}}</label>
+                <select class="form-select part-type" style="max-width: 350px;">
+                    <option value="content">{{call $.T "courseCreation" "content_type"}}</option>
+                    <option value="coding">{{call $.T "courseCreation" "coding_type"}}</option>
+                </select>
+            </div>
+            
+            <div class="test-cases-container mb-4 d-none">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3" style="width: 32px; height: 32px;">
+                        <i class="bi bi-clipboard2-check text-info"></i>
+                    </div>
+                    <h4 class="h5 fw-bold mb-0">{{call $.T "courseCreation" "test_cases"}}</h4>
+                    <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-flex align-items-center gap-2 add-test-case">
+                        <i class="bi bi-plus-circle"></i> {{call $.T "courseCreation" "add_test_case"}}
+                    </button>
+                </div>
+                
+                <div class="test-cases-list">
+                    <!-- Test cases will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+{{ end }}

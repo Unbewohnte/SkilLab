@@ -1,0 +1,471 @@
+{{ define "partEdit/layout" }}
+{{ template "header" . }}
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+    <main class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-8 col-lg-10">
+                {{ template "partEdit/header" . }}
+                <form id="partForm">
+                    <input type="hidden" id="partId" value="{{ .Part.ID }}">
+                    {{ template "partEdit/partInfo" . }}
+                    {{ template "partEdit/mediaSection" . }}
+                    {{ template "partEdit/testCasesSection" . }}
+                    {{ template "partEdit/actions" . }}
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    {{ template "partEdit/testCaseTemplate" . }}
+    {{ template "footer" . }}
+</body>
+</html>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    const courseId = "{{ .Course.ID }}";
+    const partId = "{{ .Part.ID }}";
+    const container = document.getElementById('testCasesContainer');
+    const partTypeSelect = document.getElementById('partType');
+    const testCasesSection = document.getElementById('testCasesSection');
+    const addTestCaseBtn = document.getElementById('addTestCaseBtn');
+    const pendingFilesMap = new Map();
+    
+    // Initialize part type visibility
+    updatePartTypeVisibility();
+    
+    // Add new test case
+    document.getElementById('addTestCaseBtn').addEventListener('click', () => {
+        const template = document.getElementById('testCaseTemplate');
+        const clone = template.content.cloneNode(true);
+        const newItem = clone.querySelector('.test-case-item');
+        container.appendChild(clone);
+        
+        // Initialize pending files array for new test case
+        const tempId = `temp_${Date.now()}`;
+        newItem.dataset.tempId = tempId;
+        pendingFilesMap.set(tempId, []);
+    });
+    
+    // Delete test case using event delegation
+    container.addEventListener('click', (e) => {
+        if (e.target.classList.contains('delete-test-case') || 
+            e.target.closest('.delete-test-case')) {
+            const item = e.target.closest('.test-case-item');
+            if (item) {
+                item.remove();
+            }
+        }
+    });
+    
+    // Handle part type changes
+    if (partTypeSelect) {
+        partTypeSelect.addEventListener('change', function() {
+            updatePartTypeVisibility();
+            // Warn about test case deletion
+            if (this.value === 'content') {
+                const testCaseItems = document.querySelectorAll('.test-case-item');
+                if (testCaseItems.length > 0) {
+                    if (!confirm('{{call $.T "partEdit" "switching_warning"}}')) {
+                        this.value = 'coding';
+                        updatePartTypeVisibility();
+                    } else {
+                        // Clear test cases and pending files
+                        container.innerHTML = '';
+                        pendingFilesMap.clear();
+                    }
+                }
+            }
+        });
+    }
+    
+    function updatePartTypeVisibility() {
+        const isCoding = partTypeSelect.value === 'coding';
+        if (testCasesSection) {
+            testCasesSection.style.display = isCoding ? 'block' : 'none';
+        }
+        if (addTestCaseBtn) {
+            addTestCaseBtn.style.display = isCoding ? 'block' : 'none';
+        }
+    }
+    
+    // Form submission
+    document.getElementById('partForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitBtn');
+        const errorMsg = document.getElementById('errorMessage');
+        errorMsg.classList.add('d-none');
+        
+        // Get part data
+        const partData = {
+            title: document.getElementById('partTitle').value.trim(),
+            content: document.getElementById('partContent').value.trim(),
+            type: document.getElementById('partType').value,
+            order: parseInt(document.getElementById('partOrder').value),
+            testCases: []
+        };
+        
+        // Only collect test cases for coding parts
+        if (partData.type === 'coding') {
+            const testCases = document.querySelectorAll('.test-case-item');
+            testCases.forEach((testCase, index) => {
+                const input = testCase.querySelector('.test-case-input').value.trim();
+                const output = testCase.querySelector('.test-case-output').value.trim();
+                const visible = testCase.querySelector('.test-case-visible').checked;
+                if (input && output) {
+                    const testCaseData = {
+                        id: testCase.dataset.id || null,
+                        input: input,
+                        expectedOutput: output,
+                        visible: visible
+                    };
+                    partData.testCases.push(testCaseData);
+                }
+            });
+        }
+        
+        // Validate part data
+        if (partData.title.length < 3) {
+            showError('{{call $.T "partEdit" "title_min_chars"}}');
+            return;
+        }
+        if (partData.content.length < 10) {
+            showError('{{call $.T "partEdit" "content_min_chars"}}');
+            return;
+        }
+        
+        // Update UI
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> {{call $.T "partEdit" "saving"}}';
+        
+        try {
+            // First: Save part and test cases (without files)
+            const response = await fetch(`/api/v1/parts/${partId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                credentials: 'include',
+                body: JSON.stringify(partData)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || '{{call $.T "partEdit" "update_failed"}}');
+            }
+            
+            // Redirect after all operations complete
+            window.location.href = `/courses/${courseId}/parts/${partId}`;
+        } catch (error) {
+            showError(error.message || '{{call $.T "partEdit" "update_error"}}');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i> {{call $.T "partEdit" "save_changes"}}';
+        }
+    });
+    
+    // Toggle file upload container when "Add Files" is clicked
+    const addFilesBtn = document.getElementById('addPartFilesBtn');
+    if (addFilesBtn) {
+        addFilesBtn.addEventListener('click', () => {
+            const fileUploadContainer = document.getElementById('fileUploadContainer');
+            fileUploadContainer.classList.remove('d-none');
+            document.getElementById('partFileUpload').focus();
+            // Hide the "no files" message if it exists
+            const noFilesMsg = document.querySelector('#partFilesSection > .text-center');
+            if (noFilesMsg) {
+                noFilesMsg.classList.add('d-none');
+            }
+        });
+    }
+    
+    // Handle file upload when "Upload Files" is clicked
+    document.getElementById('uploadPartFilesBtn')?.addEventListener('click', async () => {
+        const fileInput = document.getElementById('partFileUpload');
+        const btn = document.getElementById('uploadPartFilesBtn');
+        const errorDisplay = document.getElementById('fileUploadError');
+        
+        if (fileInput.files.length === 0) {
+            showFileError('{{call $.T "partEdit" "select_files_first"}}');
+            return;
+        }
+        
+        // Prepare UI
+        errorDisplay.classList.add('d-none');
+        btn.disabled = true;
+        btn.querySelector('.upload-text').classList.add('d-none');
+        btn.querySelector('.spinner-border').classList.remove('d-none');
+        
+        const formData = new FormData();
+        for (const file of fileInput.files) {
+            formData.append('files', file);
+        }
+        
+        try {
+            const response = await fetch(`/api/v1/parts/${partId}/files`, {
+                method: 'POST',
+                body: formData,
+                credentials: 'include',
+                headers: {
+                    'X-CSRF-Token': csrfToken,
+                }
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || '{{call $.T "partEdit" "upload_failed"}}');
+            }
+            
+            // Update UI with new files
+            const result = await response.json();
+            if (result.files && result.files.length > 0) {
+                const filesList = document.getElementById('partFilesList');
+                // If this is the first file being added, remove the "no files" message
+                const noFilesMsg = document.querySelector('#partFilesSection > .text-center');
+                if (noFilesMsg) {
+                    noFilesMsg.classList.add('d-none');
+                }
+                
+                // Create container if it doesn't exist
+                if (!filesList) {
+                    const container = document.createElement('div');
+                    container.id = 'partFilesList';
+                    container.className = 'file-list mb-2';
+                    document.getElementById('partFilesSection').appendChild(container);
+                }
+                
+                // Add new files to the list
+                result.files.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'card border-0 bg-light mb-3 file-item';
+                    fileItem.dataset.id = file.id;
+                    fileItem.innerHTML = `
+                        <div class="card-body p-3 d-flex align-items-center">
+                            <div class="bg-light rounded-3 p-2 me-3" style="width: 40px; height: 40px;">
+                                <i class="bi bi-file-earmark-text text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="fw-bold mb-0">${file.fileName}</h6>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="/api/v1/parts/${partId}/files/${file.id}/download" 
+                                class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger delete-part-file" data-id="${file.id}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('partFilesList').appendChild(fileItem);
+                });
+            }
+            
+            // Clear input and hide the upload container
+            fileInput.value = '';
+            document.getElementById('fileUploadContainer').classList.add('d-none');
+        } catch (error) {
+            showFileError(error.message);
+        } finally {
+            // Reset UI
+            btn.disabled = false;
+            btn.querySelector('.upload-text').classList.remove('d-none');
+            btn.querySelector('.spinner-border').classList.add('d-none');
+        }
+    });
+    
+    function showFileError(message) {
+        const errorDisplay = document.getElementById('fileUploadError');
+        errorDisplay.textContent = message;
+        errorDisplay.classList.remove('d-none');
+    }
+    
+    // Handle part file deletion
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('delete-part-file') || 
+            e.target.closest('.delete-part-file')) {
+            const deleteBtn = e.target.closest('.delete-part-file');
+            const fileId = deleteBtn.dataset.id;
+            const fileItem = e.target.closest('.file-item');
+            
+            fetch(`/api/v1/parts/${partId}/files/${fileId}`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: {
+                    'X-CSRF-Token': csrfToken,
+                }
+            })
+            .then(response => {
+                if (response.ok) fileItem.remove();
+                else alert('{{call $.T "partEdit" "delete_file_failed"}}');
+            })
+            .catch(error => {
+                console.error('Error deleting file:', error);
+                alert('{{call $.T "partEdit" "delete_file_failed"}}: ' + error.message);
+            });
+        }
+    });
+    
+    // Media upload functionality
+    document.getElementById('addMediaBtn')?.addEventListener('click', () => {
+        document.getElementById('mediaUploadContainer').classList.toggle('d-none');
+    });
+    
+    document.getElementById('uploadMediaBtn')?.addEventListener('click', async () => {
+        const fileInput = document.getElementById('mediaUpload');
+        if (fileInput.files.length === 0) {
+            alert('{{call $.T "partEdit" "select_media_file"}}');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('media', fileInput.files[0]);
+        
+        try {
+            const response = await fetch(`/api/v1/parts/${partId}/media`, {
+                method: 'POST',
+                body: formData,
+                credentials: 'include',
+                headers: {
+                    'X-CSRF-Token': csrfToken,
+                }
+            });
+            
+            if (response.ok) {
+                const media = await response.json();
+                addMediaToUI(media);
+                fileInput.value = '';
+                document.getElementById('mediaUploadContainer').classList.add('d-none');
+            } else {
+                throw new Error('{{call $.T "partEdit" "delete_media_failed"}}');
+            }
+        } catch (error) {
+            alert('{{call $.T "partEdit" "upload_media_failed"}}' + error.message);
+        }
+    });
+    
+    function addMediaToUI(media) {
+        const mediaList = document.getElementById('mediaList') || document.createElement('div');
+        mediaList.id = 'mediaList';
+        mediaList.className = 'row g-3';
+        
+        const mediaHtml = `
+            <div class="col-md-3">
+                <div class="card border-0 bg-light">
+                    <div class="card-body p-3">
+                        ${media.MediaType === 'image' ? 
+                            `<img src="/media/${media.ID}" alt="${media.FileName}" class="img-fluid rounded mb-2" style="height: 100px; object-fit: cover;">` :
+                        media.MediaType === 'video' ?
+                            `<div class="bg-dark rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                                <i class="bi bi-play-btn-fill text-white" style="font-size: 2rem;"></i>
+                            </div>` :
+                            `<div class="bg-secondary rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                                <i class="bi bi-music-note-beamed text-white" style="font-size: 2rem;"></i>
+                            </div>`
+                        }
+                        <h6 class="fw-bold mb-1 text-truncate">${media.FileName}</h6>
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">${media.CreatedAt}</small>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-media" data-id="${media.ID}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-embed mt-2" 
+                                    title="Copy embed tag to clipboard"
+                                    data-media-id="${media.ID}">
+                                📎 Embed
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        mediaList.innerHTML += mediaHtml;
+        if (!document.getElementById('mediaList')) {
+            document.querySelector('#mediaUploadContainer').after(mediaList);
+        }
+    }
+    
+    // Media deletion
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('delete-media') || e.target.closest('.delete-media')) {
+            const button = e.target.closest('.delete-media');
+            const mediaId = button.dataset.id;
+            
+            if (confirm('{{call $.T "partEdit" "delete_media_confirm"}}')) {
+                fetch(`/api/v1/media/${mediaId}`, {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: {
+                        'X-CSRF-Token': csrfToken,
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        button.closest('.col-md-3').remove();
+                    } else {
+                        alert('{{call $.T "partEdit" "delete_media_failed"}}');
+                    }
+                })
+                .catch(error => {
+                    alert('{{call $.T "partEdit" "delete_media_failed"}}');
+                });
+            }
+        }
+    });
+    
+    // Copy media tag button logic
+    document.addEventListener('click', async (e) => {
+        if (e.target.classList.contains('btn-embed') || e.target.closest('.btn-embed')) {
+            const btn = e.target.closest('.btn-embed');
+            const mediaId = btn.getAttribute('data-media-id');
+            const tag = `[media:${mediaId}]`;
+            
+            try {
+                await navigator.clipboard.writeText(tag);
+                alert(`✅ {{call $.T "partEdit" "copied"}}: ${tag}`);
+            } catch (err) {
+                alert('{{call $.T "partEdit" "copy_failed"}}');
+            }
+        }
+    });
+    
+    // Show error helper function
+    function showError(message) {
+        const errorMsg = document.getElementById('errorMessage');
+        if (errorMsg) {
+            errorMsg.textContent = message;
+            errorMsg.classList.remove('d-none');
+        } else {
+            console.error('Error:', message);
+        }
+    }
+});
+</script>
+
+<style>
+    .test-case-item {
+        border-left: 4px solid #0d6efd;
+    }
+    .delete-test-case {
+        opacity: 0.7;
+        transition: opacity 0.2s;
+    }
+    .delete-test-case:hover {
+        opacity: 1;
+    }
+    #partType[value="content"] {
+        border-left: 4px solid #0dcaf0;
+    }
+    #partType[value="coding"] {
+        border-left: 4px solid #198754;
+    }
+    .font-monospace {
+        font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+</style>
+{{ end }}

@@ -1,0 +1,69 @@
+{{ define "partEdit/mediaSection" }}
+<div class="alert alert-info mt-3">
+    <h6 class="fw-bold"><i class="bi bi-info-circle me-2"></i>{{call $.T "partEdit" "media_syntax"}}</h6>
+    <code>[media:{media-id}]</code>
+    <p class="mb-1">{{call $.T "partEdit" "media_syntax_description"}}</p>
+</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-images text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "media_files"}}</h2>
+            <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addMediaBtn">
+                <i class="bi bi-plus-circle"></i> {{call $.T "partEdit" "add_media"}}
+            </button>
+        </div>
+        <div id="mediaUploadContainer" class="mb-4 d-none">
+            <div class="input-group">
+                <input type="file" class="form-control" id="mediaUpload" accept="image/*,video/*,audio/*">
+                <button class="btn btn-success" id="uploadMediaBtn" type="button">
+                    <i class="bi bi-upload"></i> {{call $.T "partEdit" "upload"}}
+                </button>
+            </div>
+            <div class="form-text">{{call $.T "partEdit" "supported_formats"}}</div>
+        </div>
+        {{ if .Part.Media }}
+        <div class="row g-3" id="mediaList">
+            {{ range .Part.Media }}
+            <div class="col-md-3">
+                <div class="card border-0 bg-light">
+                    <div class="card-body p-3">
+                        {{ if eq .MediaType "image" }}
+                        <img src="/api/v1/media/{{ .ID }}" alt="{{ .FileName }}" class="img-fluid rounded mb-2" style="height: 100px; object-fit: cover;">
+                        {{ else if eq .MediaType "video" }}
+                        <div class="bg-dark rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                            <i class="bi bi-play-btn-fill text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        {{ else if eq .MediaType "audio" }}
+                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center mb-2" style="height: 100px;">
+                            <i class="bi bi-music-note-beamed text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        {{ end }}
+                        <h6 class="fw-bold mb-1 text-truncate">{{ .FileName }}</h6>
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">{{ .CreatedAt.Format "Jan 2" }}</small>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-media" data-id="{{ .ID }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-embed mt-2" 
+                                    title="Copy embed tag to clipboard"
+                                    data-media-id="{{ .ID }}">
+                                📎 Embed
+                            </button> 
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="text-center py-5 border rounded-3 bg-light">
+            <i class="bi bi-images text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-3">{{call $.T "partEdit" "no_media_files"}}</p>
+        </div>
+        {{ end }}
+    </div>
+</div>
+{{ end }}

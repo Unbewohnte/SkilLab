@@ -1,0 +1,52 @@
+{{ define "profile/mainContent/infoCard" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-person-badge text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "profile" "basic_information"}}</h2>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "email"}}</h6>
+                    <p class="fs-5 mb-0">{{ .ProfileUser.Email }}</p>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "account_status"}}</h6>
+                    <div>
+                        {{ if .ProfileUser.IsActive }}
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 fs-6">
+                            <i class="bi bi-check-circle-fill me-1"></i> {{call $.T "profile" "active"}}
+                        </span>
+                        {{ else }}
+                        <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 fs-6">
+                            <i class="bi bi-x-circle-fill me-1"></i> {{call $.T "profile" "inactive"}}
+                        </span>
+                        {{ end }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="mb-4">
+                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "member_since"}}</h6>
+                    <p class="fs-5 mb-0">{{ .ProfileUser.CreatedAt.Format "02.01.2006" }}</p>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div>
+                    <h6 class="text-muted fw-medium mb-1">{{call $.T "profile" "last_updated"}}</h6>
+                    <p class="fs-5 mb-0">{{ .ProfileUser.UpdatedAt.Format "02.01.2006" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

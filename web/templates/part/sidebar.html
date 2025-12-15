@@ -1,0 +1,10 @@
+{{ define "part/sidebar" }}
+{{ template "part/sidebar/info" . }}
+{{ if eq .Part.Type "coding" }}
+    {{ template "part/sidebar/testCases" . }}
+    {{ template "part/sidebar/files" . }}
+{{ end }}
+{{ if .IsCreator }}
+    {{ template "part/sidebar/completions" . }}
+{{ end }}
+{{ end }}

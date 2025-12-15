@@ -46,5 +46,14 @@
     "edit": "Editar",
     "delete": "Eliminar",
     "created": "Creado",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "browser_no_video": "Tu navegador no soporta la etiqueta de video.",
+    "browser_no_audio": "Tu navegador no soporta el elemento de audio.",
+    "score": "Puntuación",
+    "summary": "Resumen",
+    "details": "Detalles",
+    "passed": "Aprobado",
+    "failed": "Fallado",
+    "all_tests_passed": "¡Todas las pruebas aprobadas!",
+    "some_tests_failed": "Algunas pruebas fallaron"
 }

@@ -1,0 +1,13 @@
+{{ define "course/enrollment" }}
+<div class="d-flex justify-content-end mb-4">
+    {{ if .IsEnrolled }}
+    <button class="btn btn-danger" id="unenrollBtn">
+        <i class="bi bi-x-circle"></i> {{call $.T "course" "unenroll"}}
+    </button>
+    {{ else if not .IsCreator }}
+    <button class="btn btn-success" id="enrollBtn">
+        <i class="bi bi-check-circle"></i> {{call $.T "course" "enroll"}}
+    </button>
+    {{ end }}
+</div>
+{{ end }}

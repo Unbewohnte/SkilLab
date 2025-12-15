@@ -1,0 +1,59 @@
+{{ define "courseEdit/modals/addFile" }}
+<!-- Add File Modal -->
+<div class="modal fade" id="addFileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <form id="addFileForm" enctype="multipart/form-data">
+                <div class="modal-header bg-light border-0 pb-0">
+                    <h5 class="modal-title h4 fw-bold">{{call $.T "courseEdit" "add_file"}}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="mb-4">
+                        <label for="fileName" class="form-label fw-medium mb-2">{{call $.T "courseEdit" "file_name"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-file-earmark-text text-primary"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0" id="fileName" name="fileName" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="fileUpload" class="form-label fw-medium mb-2">{{call $.T "courseEdit" "file"}}</label>
+                        <div class="input-group">
+                            <input class="form-control border-0" type="file" id="fileUpload" name="file" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium mb-2">{{call $.T "courseEdit" "visibility"}}</label>
+                        <div class="card border-0 bg-light mb-2">
+                            <div class="card-body p-3">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="fileVisibility" 
+                                        id="fileVisibilityPrivate" value="private" checked>
+                                    <label class="form-check-label fw-medium" for="fileVisibilityPrivate">
+                                        {{call $.T "courseEdit" "private"}}
+                                    </label>
+                                    <p class="text-muted ms-4 mb-0">{{call $.T "courseEdit" "private_description"}}</p>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="fileVisibility" 
+                                        id="fileVisibilityPublic" value="public">
+                                    <label class="form-check-label fw-medium" for="fileVisibilityPublic">
+                                        {{call $.T "courseEdit" "public"}}
+                                    </label>
+                                    <p class="text-muted ms-4 mb-0">{{call $.T "courseEdit" "public_description"}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">{{call $.T "courseEdit" "cancel"}}</button>
+                    <button type="submit" class="btn btn-primary px-4">{{call $.T "courseEdit" "upload_file"}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{ end }}

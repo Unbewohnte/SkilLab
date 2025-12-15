@@ -1,0 +1,28 @@
+{{ define "courseCreation/courseParts" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-journal-text text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "courseCreation" "course_content"}}</h2>
+            <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" onclick="addNewPart()">
+                <i class="bi bi-plus-circle"></i> {{call $.T "courseCreation" "add_part"}}
+            </button>
+        </div>
+        
+        <div id="partsContainer" class="mt-4">
+            <!-- Parts will be added here dynamically -->
+        </div>
+        
+        <div class="text-center py-5 border rounded-3 bg-light mt-4 d-none" id="emptyPartsMessage">
+            <i class="bi bi-journal-text display-1 text-primary mb-4"></i>
+            <h3 class="h4 fw-bold mb-3">{{call $.T "courseCreation" "no_parts_added"}}</h3>
+            <p class="text-muted mb-4">{{call $.T "courseCreation" "start_building"}}</p>
+            <button type="button" class="btn btn-primary btn-lg px-5 py-3 d-flex align-items-center gap-2" onclick="addNewPart()">
+                <i class="bi bi-plus-lg"></i> {{call $.T "courseCreation" "add_first_part"}}
+            </button>
+        </div>
+    </div>
+</div>
+{{ end }}

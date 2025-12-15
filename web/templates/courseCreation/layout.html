@@ -1,0 +1,207 @@
+{{ define "courseCreation/layout" }}
+{{ template "header" . }}
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+    <main class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-8 col-lg-10">
+                {{ template "courseCreation/header" . }}
+                
+                <form id="courseForm" enctype="multipart/form-data" onsubmit="event.preventDefault(); createCourse();">
+                    {{ template "courseCreation/courseInfo" . }}
+                    {{ template "courseCreation/courseParts" . }}
+                    {{ template "courseCreation/actions" . }}
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    {{ template "footer" . }}
+    
+    <!-- Part Template (Hidden) -->
+    {{ template "courseCreation/partTemplate" . }}
+</body>
+</html>
+
+<script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    let partCounter = 1;
+    
+    function addNewPart() {
+        const template = document.getElementById('partTemplate');
+        const clone = template.content.firstElementChild.cloneNode(true);
+        
+        // Update part number
+        const partNumbers = clone.querySelectorAll('.part-number');
+        partNumbers.forEach(partNumber => {
+            partNumber.textContent = partCounter;
+        });
+        
+        // Set order value
+        const orderInput = clone.querySelector('.part-order');
+        orderInput.value = partCounter;
+        
+        // Add to container
+        const partsContainer = document.getElementById('partsContainer');
+        partsContainer.appendChild(clone);
+        
+        // Show/hide empty message
+        document.getElementById('emptyPartsMessage').classList.toggle('d-none', partCounter > 0);
+        partCounter++;
+    }
+    
+    function removePart(button) {
+        const partItem = button.closest('.part-item');
+        partItem.remove();
+        updatePartNumbers();
+    }
+    
+    function updatePartNumbers() {
+        const parts = document.querySelectorAll('#partsContainer .part-item');
+        parts.forEach((part, index) => {
+            const partNumbers = part.querySelectorAll('.part-number');
+            partNumbers.forEach(partNumber => {
+                partNumber.textContent = index + 1;
+            });
+            part.querySelector('.part-order').value = index + 1;
+        });
+        partCounter = parts.length + 1;
+        document.getElementById('emptyPartsMessage').classList.toggle('d-none', parts.length > 0);
+    }
+    
+    async function createCourse() {
+        const form = document.getElementById('courseForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const errorMsg = document.getElementById('errorMessage');
+        errorMsg.classList.add('d-none');
+        
+        // Validate parts exist
+        const parts = document.querySelectorAll('#partsContainer .part-item');
+        if (parts.length === 0) {
+            showError('{{call $.T "courseCreation" "add_at_least_one_part"}}');
+            return;
+        }
+        
+        // Collect parts data
+        const partsData = [];
+        let hasError = false;
+        
+        parts.forEach(part => {
+            const title = part.querySelector('.part-title').value.trim();
+            const content = part.querySelector('.part-content').value.trim();
+            const order = parseInt(part.querySelector('.part-order').value);
+            const type = part.querySelector('.part-type').value;
+            
+            if (!title || title.length < 3) {
+                showError('{{call $.T "courseCreation" "part_title_min_chars"}}');
+                hasError = true;
+                return;
+            }
+            
+            if (!content || content.length < 10) {
+                showError('{{call $.T "courseCreation" "part_content_min_chars"}}');
+                hasError = true;
+                return;
+            }
+            
+            partsData.push({
+                title,
+                content,
+                order,
+                type,
+                testCases: type === 'coding' ? 
+                    Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
+                        input: tc.querySelector('.test-case-input').value,
+                        expectedOutput: tc.querySelector('.test-case-output').value,
+                        visible: tc.querySelector('.test-case-visible').checked
+                    })) : []
+            });
+        });
+        
+        if (hasError) return;
+        
+        const formData = new FormData(form);
+        formData.append('parts', JSON.stringify(partsData));
+        
+        // Disable submit button
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> {{call $.T "courseCreation" "creating"}}';
+        
+        try {
+            const response = await fetch('/api/v1/courses', {
+                method: 'POST',
+                body: formData,
+                credentials: 'include',
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                }
+            });
+            
+            if (response.status === 401) {
+                showError('{{call $.T "courseCreation" "session_expired"}}');
+                setTimeout(() => window.location.href = '/login', 2000);
+                return;
+            }
+            
+            if (response.status === 403) {
+                const errorData = await response.json();
+                showError(errorData.message || '{{call $.T "courseCreation" "no_permission"}}');
+                return;
+            }
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || '{{call $.T "courseCreation" "create_failed"}}');
+            }
+            
+            const course = await response.json();
+            window.location.href = `/courses/${course.ID}`;
+        } catch (error) {
+            showError(error.message || '{{call $.T "courseCreation" "create_error"}}');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i> {{call $.T "courseCreation" "create_course"}}';
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        addNewPart();
+        
+        // Thumbnail preview
+        document.getElementById('thumbnailFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('thumbnailPreview');
+            const img = preview.querySelector('img');
+            
+            if (file) {
+                // Validate file
+                if (file.size > 2 * 1024 * 1024) {
+                    showError('{{call $.T "courseCreation" "thumbnail_size_error"}}');
+                    e.target.value = '';
+                    preview.classList.add('d-none');
+                    return;
+                }
+                
+                if (!file.type.startsWith('image/')) {
+                    showError('{{call $.T "courseCreation" "thumbnail_type_error"}}');
+                    e.target.value = '';
+                    preview.classList.add('d-none');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+</script>
+{{ end }}

@@ -46,5 +46,14 @@
     "edit": "Bearbeiten",
     "delete": "Löschen",
     "created": "Erstellt",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "browser_no_video": "Ihr Browser unterstützt das Video-Tag nicht.",
+    "browser_no_audio": "Ihr Browser unterstützt das Audio-Element nicht.",
+    "score": "Punktestand",
+    "summary": "Zusammenfassung",
+    "details": "Details",
+    "passed": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "all_tests_passed": "Alle Tests bestanden!",
+    "some_tests_failed": "Einige Tests fehlgeschlagen"
 }

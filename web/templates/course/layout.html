@@ -1,0 +1,130 @@
+{{ define "course/layout" }}
+{{ template "header" . }}
+<body class="w-100 h-100">
+    {{ template "navbar" . }}
+
+    <main class="container my-5">
+        {{ template "course/header" . }}
+        {{ template "course/progress" . }}
+        
+        {{ if .IsAuthenticated }}
+            {{ template "course/enrollment" . }}
+        {{ end }}
+        
+        <div class="row g-4">
+            <div class="col-lg-8">
+                {{ template "course/content" . }}
+            </div>
+            <div class="col-lg-4">
+                {{ template "course/sidebar" . }}
+            </div>
+        </div>
+    </main>
+
+    {{ template "footer" . }}
+</body>
+</html>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const courseId = "{{ .Course.ID }}";
+    const isCreator = {{ .IsCreator }};
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+    // Edit course button
+    if (isCreator) {
+        const editCourseBtn = document.getElementById('editCourseBtn');
+        const deleteCourseBtn = document.getElementById('deleteCourseBtn');
+        
+        editCourseBtn?.addEventListener('click', () => {
+            window.location.replace("/courses/" + courseId + "/edit");
+        });
+
+        // Delete course
+        deleteCourseBtn?.addEventListener('click', async () => {
+            if (confirm('{{call $.T "course" "delete_confirm"}}')) {
+                try {
+                    const response = await fetch(`/api/v1/courses/${courseId}`, {
+                        method: 'DELETE',
+                        credentials: 'include',
+                        headers: {
+                            'X-CSRF-Token': csrfToken
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        window.location.href = '/';
+                    } else {
+                        const errorData = await response.json();
+                        showError(errorData.message || '{{call $.T "course" "delete_failed"}}');
+                    }
+                } catch (error) {
+                    showError('{{call $.T "course" "network_error"}}');
+                }
+            }
+        });
+    }
+
+    // Enroll button
+    document.getElementById('enrollBtn')?.addEventListener('click', async () => {
+        try {
+            const response = await fetch(`/api/v1/courses/${courseId}/enroll`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                }
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const errorData = await response.json();
+                showError(errorData.message || '{{call $.T "course" "enroll_failed"}}');
+            }
+        } catch (error) {
+            showError('{{call $.T "course" "network_error"}}');
+        }
+    });
+
+    // Unenroll button
+    document.getElementById('unenrollBtn')?.addEventListener('click', async () => {
+        if (confirm('{{call $.T "course" "unenroll_confirm"}}')) {
+            try {
+                const response = await fetch(`/api/v1/courses/${courseId}/unenroll`, {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: {
+                        'X-CSRF-Token': csrfToken
+                    }
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    const errorData = await response.json();
+                    showError(errorData.message || '{{call $.T "course" "unenroll_failed"}}');
+                }
+            } catch (error) {
+                showError('{{call $.T "course" "network_error"}}');
+            }
+        }
+    });
+});
+</script>
+
+<style>
+    .list-group-item-action:hover {
+        background-color: #f8f9fa;
+    }
+    .list-group-item h5 {
+        color: #0d6efd;
+    }
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{{ end }}
