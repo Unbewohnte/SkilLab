@@ -342,6 +342,8 @@ func NewRouter(
 			),
 			services.UserService,
 			service.NewRoleService(repository.NewRoleRepository(db)),
+			services.CourseService,
+			services.EnrollmentService,
 		)
 
 		adminGroup.GET("/", handlers.pageHandler.AdminPanel)
@@ -351,6 +353,10 @@ func NewRouter(
 		{
 			adminAPI.PUT("/users/:id", adminHandler.UpdateUser)
 			adminAPI.DELETE("/users/:id", adminHandler.DeleteUser)
+
+			adminAPI.PUT("/courses/:id/basic-info", adminHandler.UpdateCourseBasicInfo)
+			adminAPI.DELETE("/courses/:id", adminHandler.DeleteCourse)
+			adminAPI.GET("/courses/:id/details", adminHandler.GetCourseDetails)
 		}
 	}
 

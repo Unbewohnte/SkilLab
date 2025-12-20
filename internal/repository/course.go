@@ -13,6 +13,7 @@ import (
 type CourseRepository interface {
 	Create(ctx context.Context, course *domain.Course) error
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.Course, error)
+	GetAll(ctx context.Context) ([]domain.Course, error)
 	GetAllPublic(ctx context.Context) ([]domain.Course, error)
 	GetByCreator(ctx context.Context, creatorID uuid.UUID) ([]domain.Course, error)
 	Update(ctx context.Context, course *domain.Course) error
@@ -75,6 +76,17 @@ func (r *courseRepository) GetAllPublic(ctx context.Context) ([]domain.Course, e
 		Preload("Parts").
 		Preload("Tags").
 		Find(&courses).Error
+	return courses, err
+}
+
+func (r *courseRepository) GetAll(ctx context.Context) ([]domain.Course, error) {
+	var courses []domain.Course
+	err := r.db.WithContext(ctx).
+		Preload("Parts").
+		Preload("Tags").
+		Order("created_at DESC").
+		Find(&courses).Error
+
 	return courses, err
 }
 

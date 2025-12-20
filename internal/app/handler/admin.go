@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"time"
 
+	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -11,16 +12,26 @@ import (
 )
 
 type AdminHandler struct {
-	adminService *service.AdminService
-	userService  *service.UserService
-	roleService  *service.RoleService
+	adminService      *service.AdminService
+	userService       *service.UserService
+	courseService     *service.CourseService
+	roleService       *service.RoleService
+	enrollmentService *service.EnrollmentService
 }
 
-func NewAdminHandler(adminService *service.AdminService, userService *service.UserService, roleService *service.RoleService) *AdminHandler {
+func NewAdminHandler(
+	adminService *service.AdminService,
+	userService *service.UserService,
+	roleService *service.RoleService,
+	courseService *service.CourseService,
+	enrollmentService *service.EnrollmentService,
+) *AdminHandler {
 	return &AdminHandler{
-		adminService: adminService,
-		userService:  userService,
-		roleService:  roleService,
+		adminService:      adminService,
+		userService:       userService,
+		roleService:       roleService,
+		courseService:     courseService,
+		enrollmentService: enrollmentService,
 	}
 }
 
@@ -110,4 +121,104 @@ func (h *AdminHandler) DeleteUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"success": true})
+}
+
+func (h *AdminHandler) UpdateCourseBasicInfo(c *gin.Context) {
+	var req domain.UpdateCourseBasicInfoRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	courseID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid course ID"})
+		return
+	}
+
+	err = h.courseService.UpdateCourseBasicInfo(c.Request.Context(), courseID, req)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update course basic information: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "Course basic information updated successfully",
+	})
+}
+
+func (h *AdminHandler) DeleteCourse(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid course ID"})
+		return
+	}
+
+	// Check if course exists
+	_, err = h.courseService.GetCourse(c.Request.Context(), courseID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "course not found"})
+		return
+	}
+
+	// Delete course (this should handle cascading deletes)
+	err = h.courseService.DeleteCourse(c.Request.Context(), courseID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete course"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true})
+}
+
+func (h *AdminHandler) GetCourseDetails(c *gin.Context) {
+	courseID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid course ID"})
+		return
+	}
+
+	course, err := h.courseService.GetCourse(c.Request.Context(), courseID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "course not found"})
+		return
+	}
+
+	// Get creator name
+	creator, err := h.userService.GetByID(c.Request.Context(), course.CreatorID)
+	creatorName := "Unknown"
+	if err == nil && creator != nil {
+		creatorName = creator.Email
+	}
+
+	// Get enrollment count
+	enrollmentStats, err := h.enrollmentService.GetEnrollmentStats(c.Request.Context(), courseID)
+	if err != nil {
+		enrollmentStats = &domain.EnrollmentStats{
+			TotalEnrollments: 0,
+		}
+	}
+
+	// Get tags
+	tagNames := make([]string, 0, len(course.Tags))
+	for _, tag := range course.Tags {
+		tagNames = append(tagNames, tag.Name)
+	}
+
+	// Get parts count
+	partsCount := len(course.Parts)
+
+	c.JSON(http.StatusOK, gin.H{
+		"id":          course.ID,
+		"title":       course.Title,
+		"creatorName": creatorName,
+		"summary":     course.Summary,
+		"public":      course.Public,
+		"createdAt":   course.CreatedAt,
+		"tags":        tagNames,
+		"enrollments": enrollmentStats.TotalEnrollments,
+		"partsCount":  partsCount,
+	})
 }

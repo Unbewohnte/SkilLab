@@ -90,10 +90,10 @@
                             <td>{{ .CreatorName }}</td>
                             <td>{{ .CreatedAt.Format "Jan 2, 2006" }}</td>
                             <td>
-                                {{ if .IsActive }}
-                                    <span class="badge bg-success">{{call $.T "admin" "active"}}</span>
+                                {{ if .Public }}
+                                    <span class="badge bg-success">{{call $.T "admin" "public"}}</span>
                                 {{ else }}
-                                    <span class="badge bg-secondary">{{call $.T "admin" "inactive"}}</span>
+                                    <span class="badge bg-secondary">{{call $.T "admin" "private"}}</span>
                                 {{ end }}
                             </td>
                             <td>{{ .Enrollments }}</td>
@@ -103,8 +103,7 @@
                                         data-bs-target="#editCourseModal"
                                         data-course-id="{{ .ID }}"
                                         data-title="{{ .Title }}"
-                                        data-is-active="{{ .IsActive }}"
-                                        data-difficulty="{{ .Difficulty }}">
+                                        data-public="{{ .Public }}">
                                     <i class="bi bi-pencil"></i> {{call $.T "admin" "edit"}}
                                 </button>
                                 <button class="btn btn-sm btn-info ms-1 view-course-details"
@@ -146,20 +145,12 @@
                         <input type="text" class="form-control" id="editCourseTitle" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">{{call $.T "admin" "difficulty"}}</label>
-                        <select class="form-select" id="editCourseDifficulty">
-                            <option value="beginner">{{call $.T "admin" "beginner"}}</option>
-                            <option value="intermediate">{{call $.T "admin" "intermediate"}}</option>
-                            <option value="advanced">{{call $.T "admin" "advanced"}}</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
                         <label class="form-label">{{call $.T "admin" "description"}}</label>
                         <textarea class="form-control" id="editCourseDescription" rows="3" required></textarea>
                     </div>
                     <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="editCourseActive" checked>
-                        <label class="form-check-label">{{call $.T "admin" "active_status"}}</label>
+                        <input type="checkbox" class="form-check-input" id="editCoursePublic" checked>
+                        <label class="form-check-label">{{call $.T "admin" "public_status"}}</label>
                     </div>
                 </div>
                 <div class="modal-footer">

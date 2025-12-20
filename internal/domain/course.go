@@ -68,6 +68,13 @@ type UpdateCourseRequest struct {
 	Tags    []string  `json:"tags"`
 }
 
+type UpdateCourseBasicInfoRequest struct {
+	Title   string   `json:"title"`
+	Summary string   `json:"summary"`
+	Public  bool     `json:"public"`
+	Tags    []string `json:"tags,omitempty"` // Optional field
+}
+
 type CoursePagination struct {
 	Courses    []Course
 	Total      int64

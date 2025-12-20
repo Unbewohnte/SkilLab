@@ -136,7 +136,7 @@ func main() {
 
 	adminRepo := repository.NewAdminRepository(gormDB)
 	adminService := service.NewAdminService(adminRepo, userRepo)
-	adminHandler := handler.NewAdminHandler(adminService, userService, roleService)
+	adminHandler := handler.NewAdminHandler(adminService, userService, roleService, courseService, enrollmentService)
 	partHandler := handler.NewPartHandler(partService)
 
 	localesPath := filepath.Join(exeDir, cfg.Locales.Path)

@@ -489,7 +489,6 @@ func (h *PageHandler) AdminPanel(c *gin.Context) {
 	userGrowth, err := h.adminService.GetUserGrowth(ctx, 30)
 	if err != nil {
 		log.Printf("Failed to get user growth data: %s", err)
-		// Don't fail completely if this fails, just log the error
 		userGrowth = []domain.GrowthData{}
 	}
 	stats.UserGrowth = userGrowth
@@ -519,6 +518,40 @@ func (h *PageHandler) AdminPanel(c *gin.Context) {
 		stats.PopularCourses = []domain.PopularCourse{}
 	}
 
+	// Get ALL courses for admin panel (not just public or user-specific)
+	allCourses, err := h.courseService.GetAll(ctx)
+	if err != nil {
+		log.Printf("Failed to get all courses: %s", err)
+		allCourses = []domain.Course{}
+	}
+
+	// Enhance courses with additional data needed for admin view
+	coursesForTemplate := make([]map[string]interface{}, len(allCourses))
+	for i, course := range allCourses {
+		// Get creator name
+		creator, err := h.userRepo.GetByID(ctx, course.CreatorID)
+		creatorName := "Unknown"
+		if err == nil && creator != nil {
+			creatorName = creator.Email
+		}
+
+		// Get enrollment count
+		enrollmentStats, err := h.enrollmentService.GetEnrollmentStats(ctx, course.ID)
+		if err != nil {
+			enrollmentStats = &domain.EnrollmentStats{
+				TotalEnrollments: 0,
+			}
+		}
+
+		coursesForTemplate[i] = map[string]interface{}{
+			"ID":          course.ID,
+			"Title":       course.Title,
+			"CreatorName": creatorName,
+			"CreatedAt":   course.CreatedAt,
+			"Enrollments": enrollmentStats.TotalEnrollments,
+		}
+	}
+
 	// Convert users to JSON for JavaScript usage
 	usersJSON, err := json.Marshal(users)
 	if err != nil {
@@ -533,6 +566,8 @@ func (h *PageHandler) AdminPanel(c *gin.Context) {
 	templateCtx["Users"] = users
 	templateCtx["AllRoles"] = roles
 	templateCtx["UsersJSON"] = string(usersJSON)
+	templateCtx["Courses"] = coursesForTemplate
+	templateCtx["PopularCourses"] = stats.PopularCourses
 
 	c.HTML(http.StatusOK, "admin", templateCtx)
 }

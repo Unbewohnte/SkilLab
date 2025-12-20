@@ -364,3 +364,50 @@ func (s *CourseService) UpdateCourseThumbnail(ctx context.Context, courseID uuid
 		return s.courseRepo.AddThumbnail(ctx, courseID, thumbnail)
 	}
 }
+
+func (s *CourseService) GetAll(ctx context.Context) ([]domain.Course, error) {
+	return s.courseRepo.GetAll(ctx)
+}
+
+func (s *CourseService) UpdateCourseBasicInfo(ctx context.Context, courseID uuid.UUID, req domain.UpdateCourseBasicInfoRequest) error {
+	// Get existing course to ensure it exists
+	_, err := s.courseRepo.GetByID(ctx, courseID)
+	if err != nil {
+		return err
+	}
+
+	// Prepare updates for basic info
+	updates := map[string]interface{}{
+		"title":      req.Title,
+		"summary":    req.Summary,
+		"public":     req.Public,
+		"updated_at": time.Now(),
+	}
+
+	// Update course basic info
+	if err := s.courseRepo.UpdatePartial(ctx, courseID, updates); err != nil {
+		return err
+	}
+
+	// Handle tags if provided
+	if req.Tags != nil {
+		// Upsert tags first
+		tags, err := s.courseRepo.UpsertTags(ctx, req.Tags)
+		if err != nil {
+			return err
+		}
+
+		// Get course again (after update)
+		course, err := s.courseRepo.GetByID(ctx, courseID)
+		if err != nil {
+			return err
+		}
+
+		// Replace tags
+		if err := s.courseRepo.ReplaceTags(ctx, course, tags); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}

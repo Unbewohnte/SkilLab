@@ -35,10 +35,22 @@
                         {{ end }}
                     </td>
                     <td>
-                        <button class="btn btn-sm btn-warning edit-user-btn" data-bs-toggle="modal" data-bs-target="#editUserModal" data-user-id="{{ .ID }}" data-user-email="{{ .Email }}" data-user-is-active="{{ .IsActive }}" data-user-is-premium="{{ .IsPremium }}" data-user-is-verified="{{ .IsVerified }}" data-user-last-login="{{ .LastLogin.Format "2006-01-02T15:04" }}">
+                        <button class="btn btn-sm btn-warning edit-user-btn" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#editUserModal" 
+                                data-user-id="{{ .ID }}"
+                                data-user-email="{{ .Email }}"
+                                data-user-is-active="{{ .IsActive }}"
+                                data-user-is-premium="{{ .IsPremium }}"
+                                data-user-is-verified="{{ .IsVerified }}"
+                                data-user-roles='{{ range .Roles }}{{ .ID }},{{ end }}'>
                             <i class="bi bi-pencil"></i> {{call $.T "admin" "edit"}}
                         </button>
-                        <button class="btn btn-sm btn-danger ms-1 delete-user-btn" data-bs-toggle="modal" data-bs-target="#deleteUserModal" data-user-id="{{ .ID }}" data-user-email="{{ .Email }}">
+                        <button class="btn btn-sm btn-danger ms-1 delete-user-btn" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#deleteUserModal" 
+                                data-user-id="{{ .ID }}" 
+                                data-user-email="{{ .Email }}">
                             <i class="bi bi-trash"></i> {{call $.T "admin" "delete"}}
                         </button>
                     </td>
