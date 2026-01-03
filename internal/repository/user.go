@@ -30,6 +30,7 @@ type UserRepository interface {
 	DeleteUnverifiedAccountsOlderThan(ctx context.Context, cutoffTime time.Time) (int64, error)
 	GetAllUsers(ctx context.Context) ([]domain.User, error)
 	ClearUserRoles(ctx context.Context, userID uuid.UUID) error
+	WithRole(ctx context.Context, roleName string, users *[]domain.User) error
 }
 
 type userRepository struct {
@@ -257,4 +258,14 @@ func (r *userRepository) GetAllUsers(ctx context.Context) ([]domain.User, error)
 func (r *userRepository) ClearUserRoles(ctx context.Context, userID uuid.UUID) error {
 	// This will clear all role associations for a user
 	return r.db.WithContext(ctx).Model(&domain.User{ID: userID}).Association("Roles").Clear()
+}
+
+// WithRole gets all users who have a specific role
+func (r *userRepository) WithRole(ctx context.Context, roleName string, users *[]domain.User) error {
+	return r.db.WithContext(ctx).
+		Preload("Roles").
+		Joins("JOIN user_roles ur ON ur.user_id = users.id").
+		Joins("JOIN roles r ON r.id = ur.role_id").
+		Where("r.name = ?", roleName).
+		Find(users).Error
 }

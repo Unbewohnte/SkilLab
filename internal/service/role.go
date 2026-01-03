@@ -33,3 +33,15 @@ func (s *RoleService) CreateRole(ctx context.Context, name string, permissions [
 func (s *RoleService) GetRoleByID(ctx context.Context, id uuid.UUID) (*domain.Role, error) {
 	return s.roleRepo.GetByID(ctx, id)
 }
+
+func (s *RoleService) GetByName(ctx context.Context, name string) (*domain.Role, error) {
+	return s.roleRepo.GetByName(ctx, name)
+}
+
+func (s *RoleService) Save(ctx context.Context, role domain.Role) error {
+	return s.roleRepo.Save(ctx, role)
+}
+
+func (s *RoleService) Create(ctx context.Context, role domain.Role) (*domain.Role, error) {
+	return s.roleRepo.Create(ctx, role)
+}

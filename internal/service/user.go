@@ -26,7 +26,6 @@ type UserService struct {
 	EmailConfig      domain.EmailConfig
 }
 
-// Update the NewUserService function
 func NewUserService(
 	UserRepo repository.UserRepository,
 	roleRepo repository.RoleRepository,

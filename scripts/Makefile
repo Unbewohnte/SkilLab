@@ -1,4 +1,4 @@
-all: clean
+all: clean admin_cli_tool
 	mkdir -p bin
 	go build -o bin/SkilLab ../cmd
 	cp -r ../web bin
@@ -6,7 +6,9 @@ all: clean
 
 clean:
 	rm -rf bin
-	
+
+admin_cli_tool:
+	go build -o bin/admin_tool ../cmd/admin
 
 docker:
 	@echo "Building Docker images..."
