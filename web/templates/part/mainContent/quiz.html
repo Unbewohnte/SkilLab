@@ -1,0 +1,84 @@
+{{ define "part/mainContent/quiz" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-question-circle text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "part" "quiz"}}</h2>
+        </div>
+
+        {{ if .IsAuthenticated }}
+        <div id="quizContainer" class="mb-4">
+            {{ if .QuizQuestions }}
+            <form id="quizForm">
+                {{ range $index, $question := .QuizQuestions }}
+                <div class="card mb-3 quiz-question" data-question-id="{{ $question.ID }}">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">{{call $.T "part" "question"}} {{add $index 1}}: {{ $question.Question }}</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ if eq $question.Type "multiple_choice" }}
+                        <div class="options-container">
+                            {{ range $optIndex, $option := $question.Options }}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input option-radio" type="radio"
+                                    name="question_{{ $question.ID }}" id="option_{{ $question.ID }}_{{ $optIndex }}"
+                                    value="{{ $option.Text }}" required>
+                                <label class="form-check-label" for="option_{{ $question.ID }}_{{ $optIndex }}">
+                                    {{ $option.Text }}
+                                </label>
+                            </div>
+                            {{ end }}
+                        </div>
+                        {{ else if eq $question.Type "text" }}
+                        <div class="mb-3">
+                            <label for="answer_{{ $question.ID }}" class="form-label">{{call $.T "part"
+                                "your_answer"}}</label>
+                            <input type="text" class="form-control" id="answer_{{ $question.ID }}"
+                                name="question_{{ $question.ID }}" required>
+                        </div>
+                        {{ end }}
+                    </div>
+                </div>
+                {{ end }}
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-circle me-2"></i>{{call $.T "part" "submit_quiz"}}
+                    </button>
+                </div>
+            </form>
+
+            <!-- Container for results will be inserted here by JavaScript -->
+            <div id="quizResultsContainer" class="mt-4"></div>
+
+            <div id="submissionHistory" class="mt-5 {{ if not .QuizSubmissions }}d-none{{ end }}">
+                <h4 class="mb-3">{{call $.T "part" "previous_attempts"}}</h4>
+                {{ range .QuizSubmissions }}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold">{{ .CreatedAt.Format "Jan 2, 2006 15:04" }}</span>
+                            <span class="badge bg-{{ if .Passed }}success{{ else }}danger{{ end }}">
+                                {{ if .Passed }}{{call $.T "part" "passed"}}{{ else }}{{call $.T "part" "failed"}}{{ end }}
+                            </span>
+                        </div>
+                        <p class="mb-0">{{call $.T "part" "score"}}: {{ .Score }}/{{ $.TotalQuestions }}</p>
+                    </div>
+                </div>
+                {{ end }}
+            </div>
+            {{ else }}
+            <div class="alert alert-warning">
+                {{call $.T "part" "no_quiz_questions"}}
+            </div>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="alert alert-info">
+            {{call $.T "part" "login_to_take_quiz"}}
+        </div>
+        {{ end }}
+    </div>
+</div>
+{{ end }}

@@ -28,6 +28,14 @@ type PartRepository interface {
 	DeletePartFile(ctx context.Context, fileID uuid.UUID) error
 	GetWithFiles(ctx context.Context, partID uuid.UUID) (*domain.Part, error)
 	GetPartFile(ctx context.Context, fileID uuid.UUID) (*domain.PartFile, error)
+	GetQuizQuestions(ctx context.Context, partID uuid.UUID) ([]domain.QuizQuestion, error)
+	CreateQuizQuestion(ctx context.Context, question *domain.QuizQuestion) error
+	UpdateQuizQuestion(ctx context.Context, question *domain.QuizQuestion) error
+	DeleteQuizQuestion(ctx context.Context, questionID uuid.UUID) error
+	DeleteAllQuizQuestions(ctx context.Context, partID uuid.UUID) error
+	CreateQuizSubmission(ctx context.Context, submission *domain.QuizSubmission, answers []domain.QuizAnswer) error
+	GetUserQuizSubmissions(ctx context.Context, userID, partID uuid.UUID, limit int) ([]domain.QuizSubmission, error)
+	GetQuizSubmissionDetails(ctx context.Context, submissionID uuid.UUID) (*domain.QuizSubmission, []domain.QuizAnswer, error)
 }
 
 type partRepository struct {
@@ -390,4 +398,187 @@ func (r *partRepository) GetPartFile(
 		return nil, err
 	}
 	return &file, nil
+}
+
+func (r *partRepository) GetQuizQuestions(ctx context.Context, partID uuid.UUID) ([]domain.QuizQuestion, error) {
+	var questions []domain.QuizQuestion
+	err := r.db.WithContext(ctx).
+		Preload("Options").
+		Where("part_id = ?", partID).
+		Order("created_at ASC").
+		Find(&questions).Error
+	return questions, err
+}
+
+func (r *partRepository) CreateQuizQuestion(ctx context.Context, question *domain.QuizQuestion) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		question.ID = uuid.New()
+		question.CreatedAt = time.Now()
+		question.UpdatedAt = time.Now()
+
+		if err := tx.Create(question).Error; err != nil {
+			return err
+		}
+
+		// Create options if they exist
+		for i := range question.Options {
+			question.Options[i].ID = uuid.New()
+			question.Options[i].QuestionID = question.ID
+			question.Options[i].CreatedAt = time.Now()
+			if err := tx.Create(&question.Options[i]).Error; err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+}
+
+func (r *partRepository) UpdateQuizQuestion(ctx context.Context, question *domain.QuizQuestion) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		// Update question metadata
+		question.UpdatedAt = time.Now()
+		if err := tx.Model(&domain.QuizQuestion{}).
+			Where("id = ?", question.ID).
+			Updates(map[string]interface{}{
+				"question":   question.Question,
+				"type":       question.Type,
+				"updated_at": question.UpdatedAt,
+			}).Error; err != nil {
+			return err
+		}
+
+		// Get existing options
+		var existingOptions []domain.QuizOption
+		if err := tx.Where("question_id = ?", question.ID).Find(&existingOptions).Error; err != nil {
+			return err
+		}
+
+		existingMap := make(map[uuid.UUID]domain.QuizOption)
+		for _, opt := range existingOptions {
+			existingMap[opt.ID] = opt
+		}
+
+		// Update or create new options
+		for i := range question.Options {
+			if question.Options[i].ID != uuid.Nil {
+				// Update existing option
+				if _, exists := existingMap[question.Options[i].ID]; exists {
+					if err := tx.Model(&domain.QuizOption{}).
+						Where("id = ?", question.Options[i].ID).
+						Updates(map[string]interface{}{
+							"text":       question.Options[i].Text,
+							"is_correct": question.Options[i].IsCorrect,
+							"order":      question.Options[i].Order,
+						}).Error; err != nil {
+						return err
+					}
+					delete(existingMap, question.Options[i].ID)
+				}
+			} else {
+				// Create new option
+				question.Options[i].ID = uuid.New()
+				question.Options[i].QuestionID = question.ID
+				question.Options[i].CreatedAt = time.Now()
+				if err := tx.Create(&question.Options[i]).Error; err != nil {
+					return err
+				}
+			}
+		}
+
+		// Delete options that no longer exist
+		for id := range existingMap {
+			if err := tx.Delete(&domain.QuizOption{}, "id = ?", id).Error; err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+}
+
+func (r *partRepository) DeleteQuizQuestion(ctx context.Context, questionID uuid.UUID) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		// Delete options first (CASCADE should handle this but being explicit)
+		if err := tx.Where("question_id = ?", questionID).
+			Delete(&domain.QuizOption{}).Error; err != nil {
+			return err
+		}
+
+		// Delete question
+		return tx.Delete(&domain.QuizQuestion{}, "id = ?", questionID).Error
+	})
+}
+
+func (r *partRepository) DeleteAllQuizQuestions(ctx context.Context, partID uuid.UUID) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		// Get all question IDs for this part
+		var questionIDs []uuid.UUID
+		if err := tx.Model(&domain.QuizQuestion{}).
+			Where("part_id = ?", partID).
+			Pluck("id", &questionIDs).Error; err != nil {
+			return err
+		}
+
+		if len(questionIDs) > 0 {
+			// Delete all options for these questions
+			if err := tx.Where("question_id IN ?", questionIDs).
+				Delete(&domain.QuizOption{}).Error; err != nil {
+				return err
+			}
+		}
+
+		// Delete all questions
+		return tx.Where("part_id = ?", partID).
+			Delete(&domain.QuizQuestion{}).Error
+	})
+}
+
+func (r *partRepository) CreateQuizSubmission(ctx context.Context, submission *domain.QuizSubmission, answers []domain.QuizAnswer) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		submission.ID = uuid.New()
+		submission.CreatedAt = time.Now()
+
+		if err := tx.Create(submission).Error; err != nil {
+			return err
+		}
+
+		// Create answers
+		for i := range answers {
+			answers[i].ID = uuid.New()
+			answers[i].SubmissionID = submission.ID
+			if err := tx.Create(&answers[i]).Error; err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+}
+
+func (r *partRepository) GetUserQuizSubmissions(ctx context.Context, userID, partID uuid.UUID, limit int) ([]domain.QuizSubmission, error) {
+	var submissions []domain.QuizSubmission
+	err := r.db.WithContext(ctx).
+		Where("user_id = ? AND part_id = ?", userID, partID).
+		Order("created_at DESC").
+		Limit(limit).
+		Find(&submissions).Error
+	return submissions, err
+}
+
+func (r *partRepository) GetQuizSubmissionDetails(ctx context.Context, submissionID uuid.UUID) (*domain.QuizSubmission, []domain.QuizAnswer, error) {
+	var submission domain.QuizSubmission
+	if err := r.db.WithContext(ctx).
+		First(&submission, "id = ?", submissionID).Error; err != nil {
+		return nil, nil, err
+	}
+
+	var answers []domain.QuizAnswer
+	if err := r.db.WithContext(ctx).
+		Where("submission_id = ?", submissionID).
+		Find(&answers).Error; err != nil {
+		return nil, nil, err
+	}
+
+	return &submission, answers, nil
 }

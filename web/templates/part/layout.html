@@ -27,7 +27,6 @@
     {{ template "footer" . }}
 </body>
 </html>
-
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const courseId = "{{ .Course.ID }}";
@@ -92,7 +91,58 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    // Display test results
+    // Form submission for quiz parts
+    const quizForm = document.getElementById('quizForm');
+    if (quizForm && isAuthenticated && partType === 'quiz') {
+        quizForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = quizForm.querySelector('button[type="submit"]');
+            const answers = {};
+            
+            // Collect answers
+            document.querySelectorAll('.quiz-question').forEach(question => {
+                const questionId = question.dataset.questionId;
+                const answer = document.querySelector(`input[name="question_${questionId}"]:checked`)?.value || 
+                    document.querySelector(`input[name="question_${questionId}"]`)?.value;
+                if (answer) {
+                    answers[questionId] = answer;
+                }
+            });
+            
+            // Disable button and show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> ${'{{call $.T "part" "submitting_quiz"}}'}`;
+            
+            try {
+                const response = await fetch(`/api/v1/parts/${partId}/quiz/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ answers: answers })
+                });
+                
+                const responseData = await response.json();
+                if (!response.ok) {
+                    throw new Error(responseData.message || '{{call $.T "part" "quiz_failed"}}');
+                }
+                
+                displayQuizResults(responseData);
+                
+                // Refresh submission history
+                refreshSubmissionHistory();
+            } catch (error) {
+                alert(`{{call $.T "part" "error"}}: ${error.message}`);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="bi bi-check-circle me-2"></i>${'{{call $.T "part" "submit_quiz"}}'}`;
+            }
+        });
+    }
+    
+    // Display test results for coding parts
     function displayTestResults(responseData) {
         const container = document.getElementById('resultsContainer');
         if (!container) return;
@@ -193,6 +243,179 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     
+    // Display quiz results
+    function displayQuizResults(responseData) {
+        if (!responseData || !responseData.result) {
+            console.error("No quiz results received");
+            return;
+        }
+        
+        const result = responseData.result;
+        
+        // Create or get results container
+        let resultsContainer = document.getElementById('quizResultsContainer');
+        if (!resultsContainer) {
+            resultsContainer = document.createElement('div');
+            resultsContainer.id = 'quizResultsContainer';
+            document.getElementById('quizContainer').appendChild(resultsContainer);
+        }
+        
+        // Build results HTML with explicit null handling
+        const passedText = result.passed ? 
+            (result.summaryMessage || '{{call $.T "part" "quiz_passed"}}') : 
+            (result.statusMessage || '{{call $.T "part" "quiz_failed"}}');
+            
+        let resultsHTML = `
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="bi bi-clipboard-check text-primary" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h2 class="h3 fw-bold mb-0">${'{{call $.T "part" "quiz_results"}}'}</h2>
+                </div>
+                <div class="alert alert-${result.passed ? 'success' : 'danger'}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-${result.passed ? 'check' : 'x'}-circle me-2"></i>
+                            <strong>${passedText}</strong>
+                        </div>
+                        <span>${'{{call $.T "part" "score"}}'}: ${result.score || 0}/${result.total || 0}</span>
+                    </div>
+                </div>
+        `;
+        
+        // Add question details
+        if (result.questions && result.questions.length > 0) {
+            resultsHTML += `<div class="mt-4"><h5>${'{{call $.T "part" "question_details"}}'}:</h5>`;
+            
+            result.questions.forEach((question, index) => {
+                // Handle undefined values safely
+                const questionText = question.question || '{{call $.T "part" "unknown_question"}}';
+                const userAnswer = question.userAnswer || '{{call $.T "part" "no_answer"}}';
+                const correctAnswer = question.correctAnswer || '';
+                
+                resultsHTML += `
+                <div class="card mb-2">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>${'{{call $.T "part" "question"}}'} #${index + 1}: ${questionText}</span>
+                        <span class="badge bg-${question.correct ? 'success' : 'danger'}">
+                            ${question.correct ? '{{call $.T "part" "correct"}}' : '{{call $.T "part" "incorrect"}}'}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong>${'{{call $.T "part" "your_answer"}}'}:</strong> ${userAnswer}
+                        </div>
+                        ${!question.correct && correctAnswer ? `
+                        <div class="mb-2">
+                            <strong>${'{{call $.T "part" "correct_answer"}}'}:</strong> ${correctAnswer}
+                        </div>` : ''}
+                    </div>
+                </div>
+                `;
+            });
+            
+            resultsHTML += `</div>`;
+        }
+        
+        resultsHTML += `</div></div>`;
+        resultsContainer.innerHTML = resultsHTML;
+        
+        // Scroll to results
+        resultsContainer.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+        });
+        
+        // Hide the quiz form after submission
+        const quizForm = document.getElementById('quizForm');
+        if (quizForm) {
+            quizForm.style.display = 'none';
+        }
+    }
+
+    // Refresh submission history with proper date handling
+    function refreshSubmissionHistory() {
+        fetch(`/api/v1/parts/${partId}/quiz/submissions?limit=5`, {
+            headers: { 
+                'X-CSRF-Token': csrfToken,
+                'Accept': 'application/json'
+            },
+            credentials: 'include'
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(submissions => {
+            const historyContainer = document.getElementById('submissionHistory');
+            if (!historyContainer) return;
+            
+            if (submissions && submissions.length > 0) {
+                historyContainer.classList.remove('d-none');
+                let html = `<h4 class="mb-3">${'{{call $.T "part" "previous_attempts"}}'}</h4>`;
+                
+                submissions.forEach(sub => {
+                    // Parse date safely
+                    let dateStr = '{{call $.T "part" "unknown_date"}}';
+                    try {
+                        const dateObj = new Date(sub.created_at || sub.createdAt);
+                        if (!isNaN(dateObj.getTime())) {
+                            dateStr = dateObj.toLocaleString();
+                        }
+                    } catch (e) {
+                        console.error('Date parsing error:', e);
+                    }
+                    
+                    // Safely get values with defaults
+                    const score = sub.score || 0;
+                    const total = sub.total || sub.total_questions || 1;
+                    const passed = sub.passed || false;
+                    
+                    html += `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold">${dateStr}</span>
+                                <span class="badge bg-${passed ? 'success' : 'danger'}">
+                                    ${passed ? '{{call $.T "part" "passed"}}' : '{{call $.T "part" "failed"}}'}
+                                </span>
+                            </div>
+                            <p class="mb-0">${'{{call $.T "part" "score"}}'}: ${score}/${total}</p>
+                        </div>
+                    </div>
+                    `;
+                });
+                
+                historyContainer.innerHTML = html;
+            } else {
+                historyContainer.classList.add('d-none');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to refresh submission history:', error);
+            // Show error to user
+            const historyContainer = document.getElementById('submissionHistory');
+            if (historyContainer) {
+                historyContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        ${'{{call $.T "part" "failed_to_load_history"}}'}
+                    </div>
+                `;
+                historyContainer.classList.remove('d-none');
+            }
+        });
+    }
+
+    // Initial load of submission history
+    if (partType === 'quiz' && isAuthenticated) {
+        // Small delay to ensure DOM is fully loaded
+        setTimeout(refreshSubmissionHistory, 100);
+    }
     // Delete part functionality
     const confirmDeletePartBtn = document.getElementById('confirmDeletePartBtn');
     if (confirmDeletePartBtn && isCreator) {
@@ -273,6 +496,14 @@ document.addEventListener('DOMContentLoaded', () => {
     object-fit: cover;
     width: 100%;
     height: 200px;
+}
+
+/* Quiz specific styles */
+.quiz-question {
+    border-left: 4px solid #0d6efd;
+}
+.option-radio {
+    margin-top: 3px;
 }
 </style>
 {{ end }}

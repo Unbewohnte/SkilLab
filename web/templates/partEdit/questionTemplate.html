@@ -1,0 +1,75 @@
+{{ define "partEdit/questionTemplate" }}
+<template id="questionTemplate">
+    <div class="card border-0 bg-light mb-3 quiz-question-item">
+        <div class="card-header bg-transparent border-bottom">
+            <h5 class="mb-0">{{call $.T "partEdit" "question"}} 1</h5>
+        </div>
+        <div class="card-body p-3">
+            <div class="mb-3">
+                <label class="form-label fw-medium mb-2">{{call $.T "partEdit" "question_text"}}</label>
+                <textarea class="form-control question-text" name="new-question-text" rows="3" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-medium mb-2">{{call $.T "partEdit" "question_type"}}</label>
+                <select class="form-select question-type" name="new-question-type" required>
+                    <option value="multiple_choice" selected>{{call $.T "partEdit" "multiple_choice"}}</option>
+                    <option value="text">{{call $.T "partEdit" "text_answer"}}</option>
+                </select>
+            </div>
+
+            <div class="options-container">
+                <h6 class="fw-bold mb-3">{{call $.T "partEdit" "answer_options"}}</h6>
+                <div class="options-list mb-3">
+                    <div class="input-group mb-2 option-item">
+                        <input type="text" class="form-control option-text" name="new-option-text-1" placeholder='{{call $.T "partEdit" "option_placeholder" }}' required>
+                        <div class="input-group-text">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input option-correct" type="checkbox" name="new-option-correct-1">
+                                <label class="form-check-label">{{call $.T "partEdit" "correct"}}</label>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline-danger delete-option" type="button">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    <div class="input-group mb-2 option-item">
+                        <input type="text" class="form-control option-text" name="new-option-text-2" placeholder='{{call $.T "partEdit" "option_placeholder" }}' required>
+                        <div class="input-group-text">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input option-correct" type="checkbox" name="new-option-correct-2">
+                                <label class="form-check-label">{{call $.T "partEdit" "correct"}}</label>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline-danger delete-option" type="button">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-grid">
+                    <button class="btn btn-outline-primary add-option" type="button">
+                        <i class="bi bi-plus-circle me-1"></i> {{call $.T "partEdit" "add_option"}}
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-answer-container" style="display: none;">
+                <h6 class="fw-bold mb-3">{{call $.T "partEdit" "correct_answer"}}</h6>
+                <div class="input-group mb-2 correct-answer-item">
+                    <input type="text" class="form-control correct-answer-text" name="new-correct-answer-text" placeholder='{{call $.T "partEdit" "correct_answer_placeholder" }}'>
+                    <div class="input-group-text">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input correct-answer-checkbox" type="checkbox" checked disabled>
+                            <label class="form-check-label">{{call $.T "partEdit" "correct"}}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline-danger delete-question mt-3" type="button">
+                <i class="bi bi-trash me-1"></i> {{call $.T "partEdit" "delete_question"}}
+            </button>
+        </div>
+    </div>
+</template>
+{{ end }}

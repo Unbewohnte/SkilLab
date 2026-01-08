@@ -251,17 +251,17 @@ type TestCaseRequest struct {
 }
 
 type PartUpdateRequest struct {
-	Title     string            `json:"title"`
-	Content   string            `json:"content"`
-	Order     int               `json:"order"`
-	Type      string            `json:"type"`
-	TestCases []TestCaseRequest `json:"testCases"`
+	Title     string                `json:"title"`
+	Content   string                `json:"content"`
+	Order     int                   `json:"order"`
+	Type      string                `json:"type"`
+	TestCases []TestCaseRequest     `json:"testCases"`
+	Questions []QuizQuestionRequest `json:"questions,omitempty"`
 }
 
 func (h *CourseHandler) UpdatePart(c *gin.Context) {
 	partIDStr := c.Param("partId")
 	log.Printf("Received request to update part with ID: %s", partIDStr)
-
 	partID, err := uuid.Parse(partIDStr)
 	if err != nil {
 		log.Printf("Invalid part ID format: %s, error: %v", partIDStr, err)
@@ -276,8 +276,8 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 		return
 	}
 
-	log.Printf("Successfully parsed request for part update. Title: %s, Type: %s, Order: %d, TestCasesCount: %d",
-		req.Title, req.Type, req.Order, len(req.TestCases))
+	log.Printf("Successfully parsed request for part update. Title: %s, Type: %s, Order: %d, TestCasesCount: %d, QuestionsCount: %d",
+		req.Title, req.Type, req.Order, len(req.TestCases), len(req.Questions))
 
 	var testCases []domain.TestCase
 	for _, tc := range req.TestCases {
@@ -291,6 +291,46 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 
 	log.Printf("Converted %d test cases for part update", len(testCases))
 
+	// Convert questions if present
+	var quizQuestions []domain.QuizQuestion
+	if req.Type == "quiz" && req.Questions != nil {
+		for _, q := range req.Questions {
+			question := domain.QuizQuestion{
+				Question: q.Question,
+				Type:     domain.QuestionType(q.Type),
+			}
+
+			if q.ID != "" {
+				id, err := uuid.Parse(q.ID)
+				if err != nil {
+					log.Printf("Invalid question ID: %s", q.ID)
+				} else {
+					question.ID = id
+				}
+			}
+
+			for _, opt := range q.Options {
+				option := domain.QuizOption{
+					Text:      opt.Text,
+					IsCorrect: opt.IsCorrect,
+				}
+
+				if opt.ID != "" {
+					id, err := uuid.Parse(opt.ID)
+					if err != nil {
+						log.Printf("Invalid option ID: %s", opt.ID)
+					} else {
+						option.ID = id
+					}
+				}
+
+				question.Options = append(question.Options, option)
+			}
+
+			quizQuestions = append(quizQuestions, question)
+		}
+	}
+
 	if err := h.partService.UpdatePart(
 		c.Request.Context(),
 		partID,
@@ -299,6 +339,7 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 		domain.PartType(req.Type),
 		req.Order,
 		testCases,
+		quizQuestions, // Pass the quiz questions
 	); err != nil {
 		log.Printf("Failed to update part in service: partID=%s, error=%v", partID, err)
 		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_course", "failed_to_update_part")
@@ -306,12 +347,21 @@ func (h *CourseHandler) UpdatePart(c *gin.Context) {
 	}
 
 	log.Printf("Successfully updated part: %s", partID)
-
 	updatedPart, err := h.partService.GetWithTestCasesAndFiles(c.Request.Context(), partID)
 	if err != nil {
 		log.Printf("Failed to fetch updated part after update: partID=%s, error=%v", partID, err)
 		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_course", "failed_to_get_updated_part")
 		return
+	}
+
+	// If it's a quiz part, get the questions as well
+	if updatedPart.Type == domain.PartTypeQuiz {
+		questions, err := h.partService.GetQuizQuestions(c.Request.Context(), partID)
+		if err != nil {
+			log.Printf("Failed to get quiz questions after update: %v", err)
+		} else {
+			updatedPart.QuizQuestions = questions
+		}
 	}
 
 	log.Printf("Successfully fetched updated part with test cases and files: %s", partID)

@@ -26,7 +26,55 @@ type PartType string
 const (
 	PartTypeContent PartType = "content"
 	PartTypeCoding  PartType = "coding"
+	PartTypeQuiz    PartType = "quiz"
 )
+
+type QuestionType string
+
+const (
+	QuestionTypeMultipleChoice QuestionType = "multiple_choice"
+	QuestionTypeText           QuestionType = "text"
+)
+
+// QuizQuestion represents a single question in a quiz
+type QuizQuestion struct {
+	ID        uuid.UUID    `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	PartID    uuid.UUID    `gorm:"type:uuid;not null"` // Foreign key to Part
+	Question  string       `gorm:"type:text;not null"`
+	Type      QuestionType `gorm:"type:varchar(20);not null"`
+	Options   []QuizOption `gorm:"foreignKey:QuestionID;constraint:OnDelete:CASCADE"`
+	CreatedAt time.Time    `gorm:"not null"`
+	UpdatedAt time.Time    `gorm:"not null"`
+}
+
+// QuizOption represents a possible answer for a question
+type QuizOption struct {
+	ID         uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	QuestionID uuid.UUID `gorm:"type:uuid;not null"`
+	Text       string    `gorm:"type:text;not null"`
+	IsCorrect  bool      `gorm:"not null;default:false"`
+	Order      int       `gorm:"not null;default:0"`
+	CreatedAt  time.Time `gorm:"not null"`
+}
+
+// QuizSubmission represents a user's submission for a quiz
+type QuizSubmission struct {
+	ID        uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	UserID    uuid.UUID `gorm:"type:uuid;not null"`
+	PartID    uuid.UUID `gorm:"type:uuid;not null"`
+	Score     int       `gorm:"not null"`
+	Passed    bool      `gorm:"not null"`
+	CreatedAt time.Time `gorm:"not null"`
+}
+
+// QuizAnswer records a specific answer given by a user
+type QuizAnswer struct {
+	ID           uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	SubmissionID uuid.UUID `gorm:"type:uuid;not null"` // Foreign key to QuizSubmission
+	QuestionID   uuid.UUID `gorm:"type:uuid;not null"`
+	Answer       string    `gorm:"type:text;not null"`
+	IsCorrect    bool      `gorm:"not null"`
+}
 
 type MediaType string
 
@@ -47,18 +95,19 @@ type PartMedia struct {
 }
 
 type Part struct {
-	ID          uuid.UUID   `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
-	CourseID    uuid.UUID   `gorm:"type:uuid;not null"` // Foreign key to Course
-	Title       string      `gorm:"size:255;not null"`
-	Content     string      `gorm:"type:text;not null"` // Markdown content
-	Order       int         `gorm:"not null"`           // Order in the course
-	TestCases   []TestCase  `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
-	CreatedAt   time.Time   `gorm:"not null"`
-	UpdatedAt   time.Time   `gorm:"not null"`
-	Files       []PartFile  `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
-	IsCompleted bool        `gorm:"-" json:"isCompleted"` // Computed field
-	Type        PartType    `gorm:"type:varchar(20);not null;default:'content'" json:"type"`
-	Media       []PartMedia `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
+	ID            uuid.UUID      `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	CourseID      uuid.UUID      `gorm:"type:uuid;not null"` // Foreign key to Course
+	Title         string         `gorm:"size:255;not null"`
+	Content       string         `gorm:"type:text;not null"` // Markdown content
+	Order         int            `gorm:"not null"`           // Order in the course
+	TestCases     []TestCase     `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
+	CreatedAt     time.Time      `gorm:"not null"`
+	UpdatedAt     time.Time      `gorm:"not null"`
+	Files         []PartFile     `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
+	IsCompleted   bool           `gorm:"-" json:"isCompleted"` // Computed field
+	Type          PartType       `gorm:"type:varchar(20);not null;default:'content'" json:"type"`
+	Media         []PartMedia    `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
+	QuizQuestions []QuizQuestion `gorm:"foreignKey:PartID;constraint:OnDelete:CASCADE"`
 }
 
 type Completion struct {

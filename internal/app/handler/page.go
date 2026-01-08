@@ -359,6 +359,28 @@ func (h *PageHandler) Part(c *gin.Context) {
 		return
 	}
 
+	// Get quiz questions if this is a quiz part
+	var quizQuestions []domain.QuizQuestion
+	if part.Type == domain.PartTypeQuiz {
+		quizQuestions, err = h.partService.GetQuizQuestions(c.Request.Context(), partID)
+		if err != nil {
+			log.Printf("Failed to get quiz questions for part %s: %v", partID, err)
+			// Don't fail the whole page, just continue without questions
+		}
+	}
+
+	// Get quiz submissions if user is authenticated and this is a quiz part
+	var quizSubmissions []domain.QuizSubmission
+	var totalQuestions int
+	if currentUser != nil && part.Type == domain.PartTypeQuiz {
+		quizSubmissions, err = h.partService.GetUserQuizSubmissions(c.Request.Context(), currentUser.ID, partID, 5)
+		if err != nil {
+			log.Printf("Failed to get quiz submissions for part %s: %v", partID, err)
+			// Don't fail the whole page, just continue without submissions
+		}
+		totalQuestions = len(quizQuestions)
+	}
+
 	mediaMap := make(map[string]utils.MediaInfo)
 	for _, media := range part.Media {
 		mediaMap[media.ID.String()] = utils.MediaInfo{
@@ -394,7 +416,7 @@ func (h *PageHandler) Part(c *gin.Context) {
 	}
 
 	ctx := h.baseContext(c)
-	ctx["Title"] = part.Title // Keep dynamic
+	ctx["Title"] = part.Title
 	ctx["Course"] = course
 	ctx["Part"] = part
 	ctx["IsCreator"] = isCreator
@@ -402,17 +424,21 @@ func (h *PageHandler) Part(c *gin.Context) {
 	ctx["CompletedCount"] = completedCount
 	ctx["TotalUsers"] = totalUsers
 	ctx["RecentCompletions"] = recentCompletions
+	ctx["QuizQuestions"] = quizQuestions
+	ctx["QuizSubmissions"] = quizSubmissions
+	ctx["TotalQuestions"] = totalQuestions
 
 	isEnrolled := false
 	if currentUser != nil {
 		isEnrolled, _ = h.enrollmentService.IsEnrolled(
-			c.Request.Context(), // Use proper context
+			c.Request.Context(),
 			currentUser.ID,
 			courseID,
 		)
 	}
 	ctx["IsEnrolled"] = isEnrolled
 
+	// Render the part template
 	c.HTML(http.StatusOK, "part", ctx)
 }
 

@@ -4,6 +4,9 @@
     {{ template "part/sidebar/testCases" . }}
     {{ template "part/sidebar/files" . }}
 {{ end }}
+{{ if eq .Part.Type "quiz" }}
+    {{ template "part/sidebar/quizStats" . }}
+{{ end }}
 {{ if .IsCreator }}
     {{ template "part/sidebar/completions" . }}
 {{ end }}

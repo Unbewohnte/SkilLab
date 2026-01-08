@@ -1,0 +1,92 @@
+{{ define "partEdit/quizSection" }}
+<div class="card border-0 shadow-sm mb-4" id="quizSection" {{ if ne .Part.Type "quiz" }}style="display: none;" {{ end }}>
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-question-circle text-info" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "quiz_questions"}}</h2>
+            <button type="button" class="btn btn-primary ms-auto d-flex align-items-center gap-2 px-3 py-2" id="addQuestionBtn">
+                <i class="bi bi-plus-circle"></i> {{call $.T "partEdit" "add_question"}}
+            </button>
+        </div>
+
+        <div id="quizQuestionsContainer">
+            {{ if eq .Part.Type "quiz" }}
+            {{ $questions := .Part.QuizQuestions }}
+            {{ if $questions }}
+            {{ range $index, $question := $questions }}
+            <div class="card border-0 bg-light mb-3 quiz-question-item" data-id="{{ $question.ID }}" data-type="{{ $question.Type }}">
+                <div class="card-header bg-transparent border-bottom">
+                    <h5 class="mb-0">{{call $.T "partEdit" "question"}} {{add $index 1}}</h5>
+                </div>
+                <div class="card-body p-3">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium mb-2">{{call $.T "partEdit" "question_text"}}</label>
+                        <textarea class="form-control question-text" name="question-{{ $question.ID }}-text" rows="3" required>{{ $question.Question }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium mb-2">{{call $.T "partEdit" "question_type"}}</label>
+                        <select class="form-select question-type" name="question-{{ $question.ID }}-type" required>
+                            <option value="multiple_choice" {{ if eq $question.Type "multiple_choice" }}selected{{ end }}>{{call $.T "partEdit" "multiple_choice"}}</option>
+                            <option value="text" {{ if eq $question.Type "text" }}selected{{ end }}>{{call $.T "partEdit" "text_answer"}}</option>
+                        </select>
+                    </div>
+
+                    <div class="options-container" {{ if ne $question.Type "multiple_choice" }}style="display: none;" {{ end }}>
+                        <h6 class="fw-bold mb-3">{{call $.T "partEdit" "answer_options"}}</h6>
+                        <div class="options-list mb-3">
+                            {{ range $optIndex, $option := $question.Options }}
+                            <div class="input-group mb-2 option-item" data-id="{{ $option.ID }}">
+                                <input type="text" class="form-control option-text" name="option-{{ $option.ID }}-text" placeholder='{{call $.T "partEdit" "option_placeholder" }}' value="{{ $option.Text }}" required>
+                                <div class="input-group-text">
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input option-correct" type="checkbox" name="option-{{ $option.ID }}-correct" {{ if $option.IsCorrect }}checked{{ end }}>
+                                        <label class="form-check-label">{{call $.T "partEdit" "correct"}}</label>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline-danger delete-option" type="button">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            {{ end }}
+                        </div>
+                        <div class="d-grid">
+                            <button class="btn btn-outline-primary add-option" type="button">
+                                <i class="bi bi-plus-circle me-1"></i> {{call $.T "partEdit" "add_option"}}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-answer-container" {{ if ne $question.Type "text" }}style="display: none;" {{ end }}>
+                        <h6 class="fw-bold mb-3">{{call $.T "partEdit" "correct_answer"}}</h6>
+                        <div class="input-group mb-2 correct-answer-item">
+                            <input type="text" class="form-control correct-answer-text" name="correct-answer-{{ $question.ID }}-text" placeholder='{{call $.T "partEdit" "correct_answer_placeholder" }}' value="{{ if $question.Options }}{{ (index $question.Options 0).Text }}{{ end }}">
+                            <div class="input-group-text">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input correct-answer-checkbox" type="checkbox" checked disabled>
+                                    <label class="form-check-label">{{call $.T "partEdit" "correct"}}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-outline-danger delete-question mt-3" type="button">
+                        <i class="bi bi-trash me-1"></i> {{call $.T "partEdit" "delete_question"}}
+                    </button>
+                </div>
+            </div>
+            {{ end }}
+            {{ else }}
+            <div class="text-center py-5 border rounded-3 bg-light" id="emptyQuestionsMessage">
+                <i class="bi bi-question-circle display-1 text-info mb-4"></i>
+                <h3 class="h4 fw-bold mb-3">{{call $.T "partEdit" "no_questions"}}</h3>
+                <p class="text-muted mb-4">{{call $.T "partEdit" "add_questions_description"}}</p>
+            </div>
+            {{ end }}
+            {{ end }}
+        </div>
+    </div>
+</div>
+{{ end }}

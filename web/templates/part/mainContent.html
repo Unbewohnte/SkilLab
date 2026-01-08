@@ -4,6 +4,9 @@
 {{ if and .Part.Media .IsCreator }}
     {{ template "part/mainContent/media" . }}
 {{ end }}
+    {{ if eq .Part.Type "quiz" }}
+    {{ template "part/mainContent/quiz" . }}
+{{ end }}
 {{ if and .IsAuthenticated (eq .Part.Type "coding") }}
     {{ template "part/mainContent/codeSubmission" . }}
 {{ end }}

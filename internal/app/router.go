@@ -286,6 +286,10 @@ func NewRouter(
 		authAPI.GET("/courses/:courseId/enrollments/count", handlers.enrollmentHandler.GetEnrollmentCount)
 		authAPI.GET("/courses/:courseId/enrollments/users", handlers.enrollmentHandler.GetEnrolledUsers)
 		authAPI.GET("/courses/:courseId/enrollments/stats", handlers.enrollmentHandler.GetEnrollmentStats)
+
+		authAPI.GET("/parts/:partId/quiz/questions", handlers.partHandler.GetQuizQuestions)
+		authAPI.POST("/parts/:partId/quiz/submit", handlers.partHandler.SubmitQuiz)
+		authAPI.GET("/parts/:partId/quiz/submissions", handlers.partHandler.GetUserQuizSubmissions)
 	}
 
 	// Public page routes

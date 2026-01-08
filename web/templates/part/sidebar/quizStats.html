@@ -1,0 +1,48 @@
+{{ define "part/sidebar/quizStats" }}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-graph-up text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h3 fw-bold mb-0">{{call $.T "part" "quiz_statistics"}}</h2>
+        </div>
+        {{ if .CompletionStats }}
+        <div class="mb-3">
+            <p class="text-muted mb-1">{{call $.T "part" "completion_rate"}}:</p>
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar" role="progressbar" style="width: {{ .CompletionStats.CompletionRate }}%"
+                    aria-valuenow="{{ .CompletionStats.CompletionRate }}" aria-valuemin="0" aria-valuemax="100">
+                    {{ printf "%.1f" .CompletionStats.CompletionRate }}%
+                </div>
+            </div>
+            <p class="text-muted mt-2 mb-0">{{ .CompletionStats.CompletedCount }}/{{ .CompletionStats.TotalUsers }}
+                {{call $.T "part" "users_completed"}}</p>
+        </div>
+        {{ if .RecentCompletions }}
+        <div class="mt-4">
+            <h5 class="mb-3">{{call $.T "part" "recent_completions"}}</h5>
+            <ul class="list-group list-group-flush">
+                {{ range .RecentCompletions }}
+                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-light rounded-circle p-2 me-2">
+                            <i class="bi bi-person text-muted"></i>
+                        </div>
+                        <span>{{ .User.Email }}</span>
+                    </div>
+                    <span class="text-muted small">{{ .CompletedAt.Format "Jan 2" }}</span>
+                </li>
+                {{ end }}
+            </ul>
+        </div>
+        {{ end }}
+        {{ else }}
+        <div class="text-center py-4">
+            <i class="bi bi-bar-chart text-muted" style="font-size: 2rem;"></i>
+            <p class="text-muted mt-2 mb-0">{{call $.T "part" "no_quiz_stats"}}</p>
+        </div>
+        {{ end }}
+    </div>
+</div>
+{{ end }}

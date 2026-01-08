@@ -73,6 +73,10 @@ func main() {
 		&domain.AdminAction{},
 		&domain.Thumbnail{},
 		&domain.VerificationToken{},
+		&domain.QuizAnswer{},
+		&domain.QuizQuestion{},
+		&domain.QuizOption{},
+		&domain.QuizSubmission{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {
