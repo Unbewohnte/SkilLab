@@ -45,6 +45,9 @@
         const partsContainer = document.getElementById('partsContainer');
         partsContainer.appendChild(clone);
         
+        // Setup part type change handler
+        setupPartTypeHandler(clone);
+        
         // Show/hide empty message
         document.getElementById('emptyPartsMessage').classList.toggle('d-none', partCounter > 0);
         partCounter++;
@@ -67,6 +70,26 @@
         });
         partCounter = parts.length + 1;
         document.getElementById('emptyPartsMessage').classList.toggle('d-none', parts.length > 0);
+    }
+    
+    function setupPartTypeHandler(partElement) {
+        const typeSelect = partElement.querySelector('.part-type');
+        const specialFieldsContainer = partElement.querySelector('.special-fields-container');
+        
+        typeSelect.addEventListener('change', function() {
+            // Always hide special fields container
+            specialFieldsContainer.classList.add('d-none');
+            
+            // Show informational message for all special part types
+            if (this.value === 'coding' || this.value === 'quiz') {
+                specialFieldsContainer.classList.remove('d-none');
+            }
+        });
+        
+        // Initialize based on default value
+        if (typeSelect.value === 'coding' || typeSelect.value === 'quiz') {
+            specialFieldsContainer.classList.remove('d-none');
+        }
     }
     
     async function createCourse() {
@@ -114,12 +137,7 @@
                 content,
                 order,
                 type,
-                testCases: type === 'coding' ? 
-                    Array.from(part.querySelectorAll('.test-case-item')).map(tc => ({
-                        input: tc.querySelector('.test-case-input').value,
-                        expectedOutput: tc.querySelector('.test-case-output').value,
-                        visible: tc.querySelector('.test-case-visible').checked
-                    })) : []
+                testCases: [] // Will be configured in part edit page
             });
         });
         
@@ -204,4 +222,5 @@
         });
     });
 </script>
+
 {{ end }}

@@ -37,6 +37,8 @@
     "create_error": "Beim Erstellen des Kurses ist ein Fehler aufgetreten",
     "thumbnail_size_error": "Das Vorschaubild muss kleiner als 2 MB sein",
     "thumbnail_type_error": "Bitte wählen Sie eine Bilddatei aus",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "quiz_type": "Quiz-Frage",
+    "configure_in_part_edit": "Die detaillierte Konfiguration ist nach der Kurs-Erstellung in der Bearbeitungsansicht des Lernabschnitts verfügbar."
 }
 

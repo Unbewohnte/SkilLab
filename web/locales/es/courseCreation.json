@@ -37,5 +37,7 @@
     "create_error": "Ocurrió un error al crear el curso",
     "thumbnail_size_error": "La miniatura debe ser menor de 2 MB",
     "thumbnail_type_error": "Por favor, selecciona un archivo de imagen",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "quiz_type": "Pregunta de cuestionario",
+    "configure_in_part_edit": "La configuración detallada estará disponible tras la creación del curso en la interfaz de edición de la parte."
 }

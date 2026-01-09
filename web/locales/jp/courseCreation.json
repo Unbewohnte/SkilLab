@@ -37,5 +37,7 @@
     "create_error": "コース作成中にエラーが発生しました",
     "thumbnail_size_error": "サムネイルは2MB未満である必要があります",
     "thumbnail_type_error": "画像ファイルを選択してください",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "quiz_type": "クイズ問題",
+    "configure_in_part_edit": "詳細設定はコース作成後に、パート編集インターフェースで行えます。"
 }

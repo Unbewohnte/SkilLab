@@ -57,22 +57,14 @@
                 <select class="form-select part-type" style="max-width: 350px;">
                     <option value="content">{{call $.T "courseCreation" "content_type"}}</option>
                     <option value="coding">{{call $.T "courseCreation" "coding_type"}}</option>
+                    <option value="quiz">{{call $.T "courseCreation" "quiz_type"}}</option>
                 </select>
             </div>
             
-            <div class="test-cases-container mb-4 d-none">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3" style="width: 32px; height: 32px;">
-                        <i class="bi bi-clipboard2-check text-info"></i>
-                    </div>
-                    <h4 class="h5 fw-bold mb-0">{{call $.T "courseCreation" "test_cases"}}</h4>
-                    <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-flex align-items-center gap-2 add-test-case">
-                        <i class="bi bi-plus-circle"></i> {{call $.T "courseCreation" "add_test_case"}}
-                    </button>
-                </div>
-                
-                <div class="test-cases-list">
-                    <!-- Test cases will be added here -->
+            <div class="special-fields-container mb-4 d-none">
+                <!-- Special fields will be loaded dynamically based on part type -->
+                <div class="alert alert-info">
+                    {{call $.T "courseCreation" "configure_in_part_edit"}}
                 </div>
             </div>
         </div>

@@ -37,5 +37,7 @@
     "create_error": "An error occurred while creating the course",
     "thumbnail_size_error": "Thumbnail must be less than 2MB",
     "thumbnail_type_error": "Please select an image file",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "quiz_type": "Quiz Question",
+    "configure_in_part_edit": "Detailed configuration will be available after course creation in the part editing interface."
 }
