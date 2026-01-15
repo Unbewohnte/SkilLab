@@ -183,21 +183,19 @@ func (s *PartService) UpdatePart(
 
 	// Only after updating the part type, handle quiz questions
 	if partType == domain.PartTypeQuiz {
-		// Delete ALL existing questions first to prevent duplicates
+		// Delete ALL existing questions first
 		if err := s.repo.DeleteAllQuizQuestions(ctx, partID); err != nil {
 			return err
 		}
 
-		// Create new questions - clear IDs to ensure fresh creation
 		for i := range questions {
 			// Reset question ID to create new record
 			questions[i].ID = uuid.Nil
 			questions[i].PartID = partID
 
-			// Reset option IDs to ensure fresh creation
+			// Only reset option IDs, NOT QuestionID
 			for j := range questions[i].Options {
 				questions[i].Options[j].ID = uuid.Nil
-				questions[i].Options[j].QuestionID = uuid.Nil
 			}
 
 			if err := s.CreateQuizQuestion(ctx, partID, questions[i]); err != nil {

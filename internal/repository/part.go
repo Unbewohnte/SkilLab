@@ -3,7 +3,6 @@ package repository
 import (
 	"Unbewohnte/SkilLab/internal/domain"
 	"context"
-	"log"
 	"time"
 
 	"github.com/google/uuid"
@@ -292,50 +291,6 @@ func (r *partRepository) DeleteAllTestCases(ctx context.Context, partID uuid.UUI
 		Delete(&domain.TestCase{}).Error
 }
 
-func (r *partRepository) updateTestCases(ctx context.Context, partID uuid.UUID, testCases []domain.TestCaseDTO) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
-		// Delete existing test cases not in the update
-		updatedIDs := make([]uuid.UUID, 0, len(testCases))
-		for _, tc := range testCases {
-			if tc.ID != uuid.Nil {
-				updatedIDs = append(updatedIDs, tc.ID)
-			}
-		}
-
-		if len(updatedIDs) > 0 {
-			if err := tx.Where("part_id = ? AND id NOT IN ?", partID, updatedIDs).
-				Delete(&domain.TestCase{}).Error; err != nil {
-				return err
-			}
-		} else {
-			if err := tx.Where("part_id = ?", partID).
-				Delete(&domain.TestCase{}).Error; err != nil {
-				return err
-			}
-		}
-
-		// Update or create test cases
-		for _, tc := range testCases {
-			// Create new test case
-			newTestCase := domain.TestCase{
-				ID:             uuid.New(),
-				PartID:         partID,
-				Input:          tc.Input,
-				ExpectedOutput: tc.ExpectedOutput,
-				Visible:        tc.Visible,
-			}
-			log.Printf("AFTER: %+v", newTestCase)
-			if err := tx.Create(&newTestCase).Error; err != nil {
-				log.Printf("ERRRRR: %s", err)
-				return err
-			}
-			// Set the new ID for frontend reference
-			tc.ID = newTestCase.ID
-		}
-		return nil
-	})
-}
-
 func (r *partRepository) AddPartFiles(
 	ctx context.Context,
 	partID uuid.UUID,
@@ -416,11 +371,12 @@ func (r *partRepository) CreateQuizQuestion(ctx context.Context, question *domai
 		question.CreatedAt = time.Now()
 		question.UpdatedAt = time.Now()
 
-		if err := tx.Create(question).Error; err != nil {
+		// Omit Options to prevent automatic saving
+		if err := tx.Omit("Options").Create(question).Error; err != nil {
 			return err
 		}
 
-		// Create options if they exist
+		// Now manually create options
 		for i := range question.Options {
 			question.Options[i].ID = uuid.New()
 			question.Options[i].QuestionID = question.ID
@@ -512,7 +468,7 @@ func (r *partRepository) DeleteQuizQuestion(ctx context.Context, questionID uuid
 
 func (r *partRepository) DeleteAllQuizQuestions(ctx context.Context, partID uuid.UUID) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
-		// Get all question IDs for this part
+		// 1. Get all question IDs for this part
 		var questionIDs []uuid.UUID
 		if err := tx.Model(&domain.QuizQuestion{}).
 			Where("part_id = ?", partID).
@@ -520,17 +476,15 @@ func (r *partRepository) DeleteAllQuizQuestions(ctx context.Context, partID uuid
 			return err
 		}
 
+		// 2. Delete all options for these questions
 		if len(questionIDs) > 0 {
-			// Delete all options for these questions
-			if err := tx.Where("question_id IN ?", questionIDs).
-				Delete(&domain.QuizOption{}).Error; err != nil {
+			if err := tx.Where("question_id IN ?", questionIDs).Delete(&domain.QuizOption{}).Error; err != nil {
 				return err
 			}
 		}
 
-		// Delete all questions
-		return tx.Where("part_id = ?", partID).
-			Delete(&domain.QuizQuestion{}).Error
+		// 3. Delete the questions themselves
+		return tx.Where("part_id = ?", partID).Delete(&domain.QuizQuestion{}).Error
 	})
 }
 
