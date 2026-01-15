@@ -5,6 +5,7 @@ import (
 	"Unbewohnte/SkilLab/internal/pkg/sandbox"
 	"Unbewohnte/SkilLab/internal/repository"
 	"context"
+	"encoding/json"
 	"errors"
 	"log"
 	"strings"
@@ -413,41 +414,69 @@ func (s *PartService) SubmitQuiz(
 
 		correct := false
 		correctAnswer := ""
+		userAnswers := []string{}
 
-		switch q.Type {
-		case domain.QuestionTypeMultipleChoice:
-			// Find the selected option and check if it's correct
-			for _, opt := range q.Options {
-				if opt.Text == userAnswer {
-					correct = opt.IsCorrect
-					break
-				}
-			}
-
-			// Get correct answer text for feedback
+		// Parse multiple answers safely using JSON
+		if len(q.Options) > 0 {
+			// Count correct options
+			correctOptions := make([]string, 0)
 			for _, opt := range q.Options {
 				if opt.IsCorrect {
-					correctAnswer = opt.Text
-					break
+					correctOptions = append(correctOptions, opt.Text)
 				}
 			}
 
-		case domain.QuestionTypeText:
-			// For text questions, case-insensitive exact match
-			userLower := strings.ToLower(strings.TrimSpace(userAnswer))
-			for _, opt := range q.Options {
-				if opt.IsCorrect && strings.ToLower(strings.TrimSpace(opt.Text)) == userLower {
-					correct = true
-					break
+			if len(correctOptions) == 1 {
+				// Single correct answer question
+				for _, opt := range q.Options {
+					if opt.Text == userAnswer {
+						correct = opt.IsCorrect
+						break
+					}
 				}
-			}
+				correctAnswer = correctOptions[0]
+			} else {
+				// Multiple correct answers question
+				// Parse JSON array safely
+				err := json.Unmarshal([]byte(userAnswer), &userAnswers)
+				if err != nil {
+					log.Printf("Error parsing multiple answers for question %s: %v", q.ID, err)
+					userAnswers = []string{} // Default to empty array
+				}
 
-			// Get correct answer text for feedback
-			for _, opt := range q.Options {
-				if opt.IsCorrect {
-					correctAnswer = opt.Text
-					break
+				// Create maps for efficient checking
+				userAnswerMap := make(map[string]bool)
+				for _, ans := range userAnswers {
+					userAnswerMap[ans] = true
 				}
+
+				correctOptionMap := make(map[string]bool)
+				for _, opt := range correctOptions {
+					correctOptionMap[opt] = true
+				}
+
+				// Check if all selected answers are correct and all correct answers are selected
+				correct = true
+
+				// 1. Check if any selected answer is incorrect
+				for ans := range userAnswerMap {
+					if !correctOptionMap[ans] {
+						correct = false
+						break
+					}
+				}
+
+				// 2. Check if any correct answer is not selected
+				if correct {
+					for opt := range correctOptionMap {
+						if !userAnswerMap[opt] {
+							correct = false
+							break
+						}
+					}
+				}
+
+				correctAnswer = strings.Join(correctOptions, ", ")
 			}
 		}
 
@@ -455,11 +484,17 @@ func (s *PartService) SubmitQuiz(
 			score++
 		}
 
+		// Format user answer for display
+		displayAnswer := userAnswer
+		if len(userAnswers) > 0 {
+			displayAnswer = strings.Join(userAnswers, ", ")
+		}
+
 		questionResults = append(questionResults, QuizQuestionResult{
 			QuestionID:    q.ID,
 			Question:      q.Question,
 			Type:          q.Type,
-			UserAnswer:    userAnswer,
+			UserAnswer:    displayAnswer,
 			Correct:       correct,
 			CorrectAnswer: correctAnswer,
 		})

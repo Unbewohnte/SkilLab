@@ -66,7 +66,7 @@
     "quiz_statistics": "Статистика теста",
     "no_quiz_stats": "Статистика теста еще недоступна.",
     "submitting_quiz": "Отправка...",
-    "quiz_failed": "Не удалось отправить тест",
+    "quiz_failed": "Не удалось выполнить тест",
     "quiz_results": "Результаты теста",
     "question_details": "Детали вопроса",
     "unknown_question": "Неизвестный вопрос",
@@ -80,5 +80,9 @@
     "quiz_passed": "Тест пройден!",
     "actual_output": "Фактический результат",
     "execution_time": "Время выполнения",
-    "memory_usage": "Использование памяти"
+    "memory_usage": "Использование памяти",
+    "text_answer_instruction": "Введите свой ответ ниже",
+    "select_one_answer": "Выберите один ответ",
+    "select_all_correct_answers": "Выберите все правильные ответы",
+    "please_answer_all_questions": "Пожалуйста, ответьте на все вопросы перед отправкой"
 }

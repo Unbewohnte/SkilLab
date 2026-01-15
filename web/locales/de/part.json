@@ -80,5 +80,9 @@
     "quiz_passed": "Quiz bestanden!",
     "actual_output": "Tatsächliche Ausgabe",
     "execution_time": "Ausführungszeit",
-    "memory_usage": "Speicherverbrauch"
+    "memory_usage": "Speicherverbrauch",
+    "text_answer_instruction": "Geben Sie Ihre Antwort unten ein",
+    "select_one_answer": "Wählen Sie eine Antwort aus",
+    "select_all_correct_answers": "Wählen Sie alle richtigen Antworten aus",
+    "please_answer_all_questions": "Bitte beantworten Sie alle Fragen, bevor Sie absenden"
 }

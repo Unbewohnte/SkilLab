@@ -80,5 +80,9 @@
     "quiz_passed": "¡Cuestionario aprobado!",
     "actual_output": "Salida real",
     "execution_time": "Tiempo de ejecución",
-    "memory_usage": "Uso de memoria"
+    "memory_usage": "Uso de memoria",
+    "text_answer_instruction": "Escribe tu respuesta a continuación",
+    "select_one_answer": "Selecciona una respuesta",
+    "select_all_correct_answers": "Selecciona todas las respuestas correctas",
+    "please_answer_all_questions": "Por favor, responde a todas las preguntas antes de enviar"
 }

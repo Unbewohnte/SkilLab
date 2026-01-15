@@ -99,15 +99,57 @@ document.addEventListener('DOMContentLoaded', () => {
             const submitBtn = quizForm.querySelector('button[type="submit"]');
             const answers = {};
             
-            // Collect answers
+            // Collect answers for each question
             document.querySelectorAll('.quiz-question').forEach(question => {
                 const questionId = question.dataset.questionId;
-                const answer = document.querySelector(`input[name="question_${questionId}"]:checked`)?.value || 
-                    document.querySelector(`input[name="question_${questionId}"]`)?.value;
-                if (answer) {
-                    answers[questionId] = answer;
+                const questionType = question.dataset.questionType; // Add this attribute in template
+                
+                if (questionType === 'text') {
+                    // Text input question
+                    const answerInput = question.querySelector(`input[name="question_${questionId}"]`);
+                    const answer = answerInput?.value.trim() || '';
+                    if (answer) {
+                        answers[questionId] = answer;
+                    }
+                } else {
+                    // Multiple choice question
+                    const correctCount = parseInt(question.dataset.correctCount);
+                    
+                    if (correctCount === 1) {
+                        // Single answer question (radio buttons)
+                        const answer = document.querySelector(`input[name="question_${questionId}"]:checked`)?.value;
+                        if (answer) {
+                            answers[questionId] = answer;
+                        }
+                    } else {
+                        // Multiple answer question (checkboxes) - use JSON encoding
+                        const selectedOptions = Array.from(
+                            question.querySelectorAll(`input[name="question_${questionId}[]"]:checked`)
+                        ).map(checkbox => checkbox.value);
+                        
+                        // Store as JSON string for backend processing
+                        if (selectedOptions.length > 0) {
+                            answers[questionId] = JSON.stringify(selectedOptions);
+                        }
+                        // Don't set empty array for validation purposes
+                    }
                 }
             });
+            
+            // Validate all questions have answers
+            const allQuestions = document.querySelectorAll('.quiz-question');
+            if (Object.keys(answers).length < allQuestions.length) {
+                // Highlight unanswered questions
+                allQuestions.forEach(question => {
+                    const questionId = question.dataset.questionId;
+                    if (!answers[questionId]) {
+                        question.classList.add('border', 'border-danger');
+                        setTimeout(() => question.classList.remove('border', 'border-danger'), 3000);
+                    }
+                });
+                alert('{{call $.T "part" "please_answer_all_questions"}}');
+                return;
+            }
             
             // Disable button and show loading state
             submitBtn.disabled = true;
@@ -142,105 +184,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    // Display test results for coding parts
-    function displayTestResults(responseData) {
-        const container = document.getElementById('resultsContainer');
-        if (!container) return;
-        
-        container.innerHTML = '';
-        
-        if (responseData.error) {
-            container.innerHTML = `
-                <div class="alert alert-danger">
-                    <i class="bi bi-exclamation-circle me-2"></i>${responseData.error}
-                </div>
-            `;
-        } else {
-            const result = responseData.result || responseData;
-            const passed = result.Passed;
-            const score = result.Score || 0;
-            const totalCount = result.Details?.length || 0;
-            const passedCount = result.Details?.filter(t => t.Passed).length || 0;
-            
-            let resultsHTML = `
-                <div class="alert alert-${passed ? 'success' : 'danger'}">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <i class="bi bi-${passed ? 'check' : 'x'}-circle me-2"></i>
-                            <strong>${passed ? (result.SummaryMessage || '{{call $.T "part" "all_tests_passed"}}') 
-                                : (result.StatusMessage || '{{call $.T "part" "some_tests_failed"}}')}</strong>
-                        </div>
-                        <span>{{call $.T "part" "score"}}: ${score}/${totalCount}</span>
-                    </div>
-                </div>
-                
-                <div class="mt-3">
-                    <h5>{{call $.T "part" "summary"}}:</h5>
-                    <ul class="list-group">
-                        <li class="list-group-item d-flex justify-content-between">
-                            <span>{{call $.T "part" "test_cases"}}:</span>
-                            <span>${passedCount}/${totalCount}</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <span>{{call $.T "part" "execution_time"}}:</span>
-                            <span>${result.ExecutionTime || 0} ms</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <span>{{call $.T "part" "memory_usage"}}:</span>
-                            <span>${result.MemoryUsage || 0} MB</span>
-                        </li>
-                    </ul>
-                </div>
-            `;
-            
-            if (result.Details && result.Details.length > 0) {
-                resultsHTML += `<div class="mt-4"><h5>{{call $.T "part" "details"}}:</h5>`;
-                
-                result.Details.forEach((test, index) => {
-                    resultsHTML += `
-                        <div class="card mb-2">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <span>{{call $.T "part" "test_case"}} #${index + 1}</span>
-                                <span class="badge bg-${test.Passed ? 'success' : 'danger'}">
-                                    ${test.Passed ? '{{call $.T "part" "passed"}}' : '{{call $.T "part" "failed"}}'}
-                                </span>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <h6>{{call $.T "part" "input"}}:</h6>
-                                        <pre class="bg-light p-2">${test.Input || ''}</pre>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <h6>{{call $.T "part" "expected_output"}}:</h6>
-                                        <pre class="bg-light p-2">${test.Expected || ''}</pre>
-                                    </div>
-                                </div>
-                                ${test.Passed ? '' : `
-                                <div class="mt-2">
-                                    <h6>{{call $.T "part" "actual_output"}}:</h6>
-                                    <pre class="bg-light p-2 text-danger">${test.Actual || ''}</pre>
-                                </div>
-                                `}
-                            </div>
-                        </div>
-                    `;
-                });
-                
-                resultsHTML += `</div>`;
-            }
-            
-            container.innerHTML = resultsHTML;
-        }
-        
-        const testResults = document.getElementById('testResults');
-        if (testResults) {
-            testResults.classList.remove('d-none');
-            testResults.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'start' 
-            });
-        }
+    // Helper function to escape HTML to prevent XSS
+    function escapeHtml(unsafe) {
+        if (typeof unsafe !== 'string') return '';
+        return unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
     
     // Display quiz results
@@ -295,21 +247,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 const userAnswer = question.userAnswer || '{{call $.T "part" "no_answer"}}';
                 const correctAnswer = question.correctAnswer || '';
                 
+                // Parse JSON for multiple answers if needed
+                let formattedUserAnswer = userAnswer;
+                try {
+                    const parsed = JSON.parse(userAnswer);
+                    if (Array.isArray(parsed)) {
+                        formattedUserAnswer = parsed.map(a => `<span class="badge bg-primary me-1">${escapeHtml(a)}</span>`).join('');
+                    }
+                } catch (e) {
+                    formattedUserAnswer = escapeHtml(userAnswer);
+                }
+                
+                // Format correct answer for multiple choice
+                let formattedCorrectAnswer = escapeHtml(correctAnswer);
+                if (correctAnswer.includes(',')) {
+                    const answers = correctAnswer.split(',').map(a => a.trim());
+                    formattedCorrectAnswer = answers.map(a => `<span class="badge bg-success me-1">${escapeHtml(a)}</span>`).join('');
+                }
+
                 resultsHTML += `
                 <div class="card mb-2">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <span>${'{{call $.T "part" "question"}}'} #${index + 1}: ${questionText}</span>
+                        <span>${'{{call $.T "part" "question"}}'} #${index + 1}: ${escapeHtml(questionText)}</span>
                         <span class="badge bg-${question.correct ? 'success' : 'danger'}">
                             ${question.correct ? '{{call $.T "part" "correct"}}' : '{{call $.T "part" "incorrect"}}'}
                         </span>
                     </div>
                     <div class="card-body">
                         <div class="mb-2">
-                            <strong>${'{{call $.T "part" "your_answer"}}'}:</strong> ${userAnswer}
+                            <strong>${'{{call $.T "part" "your_answer"}}'}:</strong> ${formattedUserAnswer || '{{call $.T "part" "no_answer"}}'}
                         </div>
-                        ${!question.correct && correctAnswer ? `
+                        ${!question.correct && formattedCorrectAnswer ? `
                         <div class="mb-2">
-                            <strong>${'{{call $.T "part" "correct_answer"}}'}:</strong> ${correctAnswer}
+                            <strong>${'{{call $.T "part" "correct_answer"}}'}:</strong> ${formattedCorrectAnswer}
                         </div>` : ''}
                     </div>
                 </div>
@@ -416,6 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Small delay to ensure DOM is fully loaded
         setTimeout(refreshSubmissionHistory, 100);
     }
+    
     // Delete part functionality
     const confirmDeletePartBtn = document.getElementById('confirmDeletePartBtn');
     if (confirmDeletePartBtn && isCreator) {

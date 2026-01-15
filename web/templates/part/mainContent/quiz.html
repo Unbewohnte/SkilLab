@@ -13,13 +13,22 @@
             {{ if .QuizQuestions }}
             <form id="quizForm">
                 {{ range $index, $question := .QuizQuestions }}
-                <div class="card mb-3 quiz-question" data-question-id="{{ $question.ID }}">
+                {{ $correctCount := 0 }}
+                {{ range $option := $question.Options }}
+                    {{ if $option.IsCorrect }}
+                        {{ $correctCount = add $correctCount 1 }}
+                    {{ end }}
+                {{ end }}
+                <div class="card mb-3 quiz-question" data-question-id="{{ $question.ID }}" data-correct-count="{{ $correctCount }}" data-question-type="{{ $question.Type }}">
                     <div class="card-header bg-light">
                         <h5 class="mb-0">{{call $.T "part" "question"}} {{add $index 1}}: {{ $question.Question }}</h5>
+                        <small class="text-muted question-instruction" id="instruction-{{ $question.ID }}"></small>
                     </div>
                     <div class="card-body">
                         {{ if eq $question.Type "multiple_choice" }}
                         <div class="options-container">
+                            {{ if eq $correctCount 1 }}
+                            <!-- Single answer question: radio buttons -->
                             {{ range $optIndex, $option := $question.Options }}
                             <div class="form-check mb-2">
                                 <input class="form-check-input option-radio" type="radio"
@@ -30,11 +39,24 @@
                                 </label>
                             </div>
                             {{ end }}
+                            {{ else }}
+                            <!-- Multiple answer question: checkboxes -->
+                            <p class="text-muted mb-3">{{call $.T "part" "select_all_correct_answers"}}</p>
+                            {{ range $optIndex, $option := $question.Options }}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input option-checkbox" type="checkbox"
+                                    name="question_{{ $question.ID }}[]" id="option_{{ $question.ID }}_{{ $optIndex }}"
+                                    value="{{ $option.Text }}" data-option-index="{{ $optIndex }}">
+                                <label class="form-check-label" for="option_{{ $question.ID }}_{{ $optIndex }}">
+                                    {{ $option.Text }}
+                                </label>
+                            </div>
+                            {{ end }}
+                            {{ end }}
                         </div>
                         {{ else if eq $question.Type "text" }}
                         <div class="mb-3">
-                            <label for="answer_{{ $question.ID }}" class="form-label">{{call $.T "part"
-                                "your_answer"}}</label>
+                            <label for="answer_{{ $question.ID }}" class="form-label">{{call $.T "part" "your_answer"}}</label>
                             <input type="text" class="form-control" id="answer_{{ $question.ID }}"
                                 name="question_{{ $question.ID }}" required>
                         </div>
@@ -81,4 +103,28 @@
         {{ end }}
     </div>
 </div>
+
+<!-- Add initialization script for question instructions -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set question instructions based on number of correct answers
+    document.querySelectorAll('.quiz-question').forEach(question => {
+        const questionId = question.dataset.questionId;
+        const correctCount = parseInt(question.dataset.correctCount);
+        const questionType = question.dataset.questionType;
+        const instructionElement = question.querySelector(`#instruction-${questionId}`);
+        
+        if (questionType === 'text') {
+            instructionElement.textContent = '{{call $.T "part" "text_answer_instruction"}}';
+            instructionElement.classList.add('text-info');
+        } else if (correctCount === 1) {
+            instructionElement.textContent = '{{call $.T "part" "select_one_answer"}}';
+            instructionElement.classList.add('text-info');
+        } else if (correctCount > 1) {
+            instructionElement.textContent = '{{call $.T "part" "select_all_correct_answers"}}';
+            instructionElement.classList.add('text-warning');
+        }
+    });
+});
+</script>
 {{ end }}

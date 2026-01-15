@@ -80,5 +80,9 @@
     "quiz_passed": "クイズに合格しました！",
     "actual_output": "実際の出力",
     "execution_time": "実行時間",
-    "memory_usage": "メモリ使用量"
+    "memory_usage": "メモリ使用量",
+    "text_answer_instruction": "以下に回答を入力してください",
+    "select_one_answer": "1つの回答を選択してください",
+    "select_all_correct_answers": "すべての正しい回答を選択してください",
+    "please_answer_all_questions": "送信前にすべての質問に回答してください"
 }
