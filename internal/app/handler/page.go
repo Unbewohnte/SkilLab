@@ -359,6 +359,29 @@ func (h *PageHandler) Part(c *gin.Context) {
 		return
 	}
 
+	// Get all parts for this course ordered by position
+	allParts, err := h.partService.GetPartsByCourseID(c.Request.Context(), courseID)
+	if err != nil {
+		log.Printf("Failed to get parts for course %s: %v", courseID, err)
+		// Don't fail the whole request, just continue without previous/next navigation
+		allParts = nil
+	}
+
+	// Determine previous and next parts
+	var previousPart, nextPart *domain.Part
+	// Find current part's position (will not enter loop if allParts is nil - so it's safe)
+	for i, p := range allParts {
+		if p.ID == partID {
+			if i > 0 {
+				previousPart = &allParts[i-1]
+			}
+			if i < len(allParts)-1 {
+				nextPart = &allParts[i+1]
+			}
+			break
+		}
+	}
+
 	// Get quiz questions if this is a quiz part
 	var quizQuestions []domain.QuizQuestion
 	if part.Type == domain.PartTypeQuiz {
@@ -427,6 +450,8 @@ func (h *PageHandler) Part(c *gin.Context) {
 	ctx["QuizQuestions"] = quizQuestions
 	ctx["QuizSubmissions"] = quizSubmissions
 	ctx["TotalQuestions"] = totalQuestions
+	ctx["PreviousPart"] = previousPart
+	ctx["NextPart"] = nextPart
 
 	isEnrolled := false
 	if currentUser != nil {

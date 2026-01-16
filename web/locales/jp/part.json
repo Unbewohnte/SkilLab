@@ -84,5 +84,7 @@
     "text_answer_instruction": "以下に回答を入力してください",
     "select_one_answer": "1つの回答を選択してください",
     "select_all_correct_answers": "すべての正しい回答を選択してください",
-    "please_answer_all_questions": "送信前にすべての質問に回答してください"
+    "please_answer_all_questions": "送信前にすべての質問に回答してください",
+    "previous_part": "前のパート",
+    "next_part": "次のパート"
 }

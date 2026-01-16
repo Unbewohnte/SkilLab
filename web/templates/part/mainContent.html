@@ -13,4 +13,7 @@
 {{ if eq .Part.Type "coding" }}
     {{ template "part/mainContent/testResults" . }}
 {{ end }}
+
+{{ template "part/mainContent/neighboringParts" . }}
+
 {{ end }}

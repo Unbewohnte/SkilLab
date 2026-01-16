@@ -35,6 +35,7 @@ type PartRepository interface {
 	CreateQuizSubmission(ctx context.Context, submission *domain.QuizSubmission, answers []domain.QuizAnswer) error
 	GetUserQuizSubmissions(ctx context.Context, userID, partID uuid.UUID, limit int) ([]domain.QuizSubmission, error)
 	GetQuizSubmissionDetails(ctx context.Context, submissionID uuid.UUID) (*domain.QuizSubmission, []domain.QuizAnswer, error)
+	GetPartsByCourseID(ctx context.Context, courseID uuid.UUID) ([]domain.Part, error)
 }
 
 type partRepository struct {
@@ -535,4 +536,19 @@ func (r *partRepository) GetQuizSubmissionDetails(ctx context.Context, submissio
 	}
 
 	return &submission, answers, nil
+}
+
+func (r *partRepository) GetPartsByCourseID(ctx context.Context, courseID uuid.UUID) ([]domain.Part, error) {
+	var parts []domain.Part
+
+	err := r.db.WithContext(ctx).
+		Where("course_id = ?", courseID).
+		Order(r.db.Statement.Quote("order") + "ASC").
+		Find(&parts).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return parts, nil
 }

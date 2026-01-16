@@ -1,0 +1,19 @@
+{{ define "part/mainContent/neighboringParts" }}
+<div class="mt-4 pt-3 border-top d-flex justify-content-between">
+    {{ if .PreviousPart }}
+        <a href="/courses/{{ .Course.ID }}/parts/{{ .PreviousPart.ID }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> {{ call $.T "part" "previous_part" }}
+        </a>
+    {{ else }}
+        <span></span>
+    {{ end }}
+    
+    {{ if .NextPart }}
+        <a href="/courses/{{ .Course.ID }}/parts/{{ .NextPart.ID }}" class="btn btn-outline-secondary">
+            {{ call $.T "part" "next_part" }} <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    {{ else }}
+        <span></span>
+    {{ end }}
+</div>
+{{ end }}

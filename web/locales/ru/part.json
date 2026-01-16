@@ -84,5 +84,7 @@
     "text_answer_instruction": "Введите свой ответ ниже",
     "select_one_answer": "Выберите один ответ",
     "select_all_correct_answers": "Выберите все правильные ответы",
-    "please_answer_all_questions": "Пожалуйста, ответьте на все вопросы перед отправкой"
+    "please_answer_all_questions": "Пожалуйста, ответьте на все вопросы перед отправкой",
+    "previous_part": "Предыдущая часть",
+    "next_part": "Следующая часть"
 }

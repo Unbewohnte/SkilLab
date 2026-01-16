@@ -66,5 +66,7 @@
     "question_needs_options": "Question needs at least two answer options",
     "question_needs_answer": "Question needs a correct answer",
     "quiz": "Quiz",
-    "quiz_description": "Interactive assessment with questions and answers"
+    "quiz_description": "Interactive assessment with questions and answers",
+    "previous_part": "Previous Part",
+    "next_part": "Next Part"
 }

@@ -574,3 +574,7 @@ func (s *PartService) GetUserQuizSubmissions(ctx context.Context, userID, partID
 func (s *PartService) GetQuizSubmissionDetails(ctx context.Context, submissionID uuid.UUID) (*domain.QuizSubmission, []domain.QuizAnswer, error) {
 	return s.repo.GetQuizSubmissionDetails(ctx, submissionID)
 }
+
+func (s *PartService) GetPartsByCourseID(ctx context.Context, courseID uuid.UUID) ([]domain.Part, error) {
+	return s.repo.GetPartsByCourseID(ctx, courseID)
+}
