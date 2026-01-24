@@ -58,5 +58,7 @@
     "upload_failed": "Upload failed",
     "home": "Home",
     "cancel": "Cancel",
-    "remove_part": "Delete part"
+    "remove_part": "Delete part",
+    "part": "Part",
+    "quiz_type": "Quiz"
 }

@@ -58,5 +58,7 @@
     "upload_failed": "La carga falló",
     "home": "Inicio",
     "cancel": "Cancelar",
-    "remove_part": "Eliminar parte"
+    "remove_part": "Eliminar parte",
+    "part": "Parte",
+    "quiz_type": "Cuestionario"
 }

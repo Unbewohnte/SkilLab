@@ -58,5 +58,7 @@
     "upload_failed": "Hochladen fehlgeschlagen",
     "home": "Startseite",
     "cancel": "Abbrechen",
-    "remove_part": "Teil löschen"
+    "remove_part": "Teil löschen",
+    "part": "Teil",
+    "quiz_type": "Quiz"
 }

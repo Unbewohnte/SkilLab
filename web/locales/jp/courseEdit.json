@@ -58,5 +58,7 @@
     "upload_failed": "アップロードに失敗しました",
     "home": "ホーム",
     "cancel": "キャンセル",
-    "remove_part": "パートを削除"
+    "remove_part": "パートを削除",
+    "part": "パート",
+    "quiz_type": "クイズ"
 }
