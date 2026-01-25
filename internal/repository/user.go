@@ -31,6 +31,9 @@ type UserRepository interface {
 	GetAllUsers(ctx context.Context) ([]domain.User, error)
 	ClearUserRoles(ctx context.Context, userID uuid.UUID) error
 	WithRole(ctx context.Context, roleName string, users *[]domain.User) error
+	GetByUsername(ctx context.Context, username string) (*domain.User, error)
+	UsernameExists(ctx context.Context, username string) (bool, error)
+	GetUsersWithoutUsernames(ctx context.Context) ([]domain.User, error)
 }
 
 type userRepository struct {
@@ -268,4 +271,39 @@ func (r *userRepository) WithRole(ctx context.Context, roleName string, users *[
 		Joins("JOIN roles r ON r.id = ur.role_id").
 		Where("r.name = ?", roleName).
 		Find(users).Error
+}
+
+func (r *userRepository) GetByUsername(ctx context.Context, username string) (*domain.User, error) {
+	var user domain.User
+	err := r.db.WithContext(ctx).Preload("Roles").Where("LOWER(username) = LOWER(?)", username).First(&user).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *userRepository) UsernameExists(ctx context.Context, username string) (bool, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&domain.User{}).
+		Where("LOWER(username) = LOWER(?)", username).
+		Count(&count).Error
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
+func (r *userRepository) GetUsersWithoutUsernames(ctx context.Context) ([]domain.User, error) {
+	var users []domain.User
+	err := r.db.WithContext(ctx).
+		Where("username IS NULL").
+		Find(&users).Error
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
 }

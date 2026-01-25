@@ -52,5 +52,21 @@
     "password_min_length": "Password must be at least 8 characters long",
     "confirm_password": "Confirm New Password",
     "passwords_mismatch": "New passwords do not match",
-    "view_login_history": "View login history"
+    "view_login_history": "View login history",
+    "username": "Username",
+    "enter_username": "Enter your username",
+    "username_requirements": "3–40 characters. Letters, numbers, underscores, hyphens, and Unicode allowed.",
+    "checking_availability": "Checking availability...",
+    "username_available": "Available!",
+    "username_taken": "Already taken",
+    "check_later": "Try again later",
+    "not_set": "Not set",
+    "account_information": "Account Information",
+    "standard_member": "Standard Member",
+    "validation_username_length": "Username must be 3–40 characters long.",
+    "validation_username_unavailable": "This username is not available.",
+    "profile_updated_success": "Your profile has been updated successfully.",
+    "member_type": "Member Type",
+    "verified_status": "Verified",
+    "not_verified_status": "Not Verified"
 }

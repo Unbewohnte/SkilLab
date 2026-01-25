@@ -32,5 +32,8 @@
     "unenroll_failed": "Не удалось отписаться",
     "network_error": "Ошибка сети",
     "course_thumbnail_alt": "Изображение курса",
-    "home": "Главная"
+    "home": "Главная",
+    "recent_enrollees": "Недавние участники",
+    "no_recent_enrollees": "Пока нет недавних участников",
+    "premium": "Премиум"
 }

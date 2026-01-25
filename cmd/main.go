@@ -230,6 +230,13 @@ func main() {
 		}
 	}()
 
+	// Generate usernames for existing users without one
+	ctx = context.Background()
+	if err := userService.GenerateUsernamesForExistingUsers(ctx); err != nil {
+		log.Printf("Warning: Failed to generate usernames for existing users: %v", err)
+		// Don't panic, continue startup
+	}
+
 	// Start server
 	port := fmt.Sprintf(":%d", cfg.Server.Port)
 	fmt.Printf("Server running on port %s\n", port)

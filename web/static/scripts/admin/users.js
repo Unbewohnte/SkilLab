@@ -24,6 +24,7 @@ function setupUserEditButtons() {
         button.addEventListener('click', function() {
             const userId = this.getAttribute('data-user-id');
             const userEmail = this.getAttribute('data-user-email');
+            const userUsername = this.getAttribute('data-user-username');
             const isActive = this.getAttribute('data-user-is-active') === 'true';
             const isPremium = this.getAttribute('data-user-is-premium') === 'true';
             const isVerified = this.getAttribute('data-user-is-verified') === 'true';
@@ -32,6 +33,19 @@ function setupUserEditButtons() {
             // Set form values
             document.getElementById('editUserId').value = userId;
             document.getElementById('editUserEmail').value = userEmail;
+            
+            // Set username display (if available)
+            const usernameDisplay = document.getElementById('editUserUsernameDisplay');
+            if (usernameDisplay) {
+                if (userUsername) {
+                    usernameDisplay.textContent = userUsername;
+                    usernameDisplay.classList.remove('text-muted');
+                } else {
+                    usernameDisplay.textContent = '{{call $.T "admin" "not_set"}}';
+                    usernameDisplay.classList.add('text-muted');
+                }
+            }
+            
             document.getElementById('editUserActive').checked = isActive;
             document.getElementById('editUserPremium').checked = isPremium;
             document.getElementById('editUserVerified').checked = isVerified;
@@ -51,9 +65,11 @@ function setupUserDeleteButtons() {
     document.querySelectorAll('.delete-user-btn').forEach(button => {
         button.addEventListener('click', function() {
             const userEmail = this.getAttribute('data-user-email');
+            const userUsername = this.getAttribute('data-user-username');
             const userId = this.getAttribute('data-user-id');
             
-            document.getElementById('deleteUserEmail').textContent = userEmail;
+            const displayName = userUsername || userEmail;
+            document.getElementById('deleteUserEmail').textContent = displayName;
             document.getElementById('deleteUserId').value = userId;
         });
     });
@@ -79,6 +95,10 @@ function setupUserFormSubmission() {
                 roles: selectedRoles
             };
             
+            // Get display name for success message
+            const usernameDisplay = document.getElementById('editUserUsernameDisplay');
+            const displayName = usernameDisplay?.textContent || document.getElementById('editUserEmail').value;
+            
             fetch(`/admin/api/users/${userId}`, {
                 method: 'PUT',
                 headers: {
@@ -97,7 +117,7 @@ function setupUserFormSubmission() {
                     alertDiv.innerHTML = `
                         <div class="d-flex align-items-center">
                             <i class="bi bi-check-circle-fill me-2"></i>
-                            <div>User updated successfully!</div>
+                            <div>{{call $.T "admin" "user_updated_success"}}: ${displayName}</div>
                             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     `;
@@ -113,7 +133,7 @@ function setupUserFormSubmission() {
                         location.reload();
                     }, 1500);
                 } else {
-                    throw new Error(data.error || 'Unknown error occurred');
+                    throw new Error(data.error || '{{call $.T "admin" "update_failed"}}');
                 }
             })
             .catch(error => {
@@ -142,6 +162,7 @@ function setupUserFormSubmission() {
     if (deleteBtn) {
         deleteBtn.addEventListener('click', function() {
             const userId = document.getElementById('deleteUserId').value;
+            const displayName = document.getElementById('deleteUserEmail').textContent;
             
             fetch(`/admin/api/users/${userId}`, {
                 method: 'DELETE',
@@ -163,7 +184,7 @@ function setupUserFormSubmission() {
                     alertDiv.innerHTML = `
                         <div class="d-flex align-items-center">
                             <i class="bi bi-check-circle-fill me-2"></i>
-                            <div>User deleted successfully!</div>
+                            <div>${{call $.T "admin" "user_deleted_success"}}: ${displayName}</div>
                             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     `;
@@ -179,7 +200,7 @@ function setupUserFormSubmission() {
                         location.reload();
                     }, 1500);
                 } else {
-                    throw new Error(data.error || 'Unknown error occurred');
+                    throw new Error(data.error || '{{call $.T "admin" "deletion_failed"}}');
                 }
             })
             .catch(error => {

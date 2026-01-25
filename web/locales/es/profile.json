@@ -52,5 +52,21 @@
     "password_min_length": "La contraseña debe tener al menos 8 caracteres",
     "confirm_password": "Confirmar nueva contraseña",
     "passwords_mismatch": "Las nuevas contraseñas no coinciden",
-    "view_login_history": "Ver historial de inicio de sesión"
+    "view_login_history": "Ver historial de inicio de sesión",
+    "username": "Nombre de usuario",
+    "enter_username": "Introduce tu nombre de usuario",
+    "username_requirements": "3 a 40 caracteres. Se permiten letras, números, guiones bajos, guiones y caracteres Unicode.",
+    "checking_availability": "Comprobando disponibilidad...",
+    "username_available": "¡Disponible!",
+    "username_taken": "Ya en uso",
+    "check_later": "Inténtalo más tarde",
+    "not_set": "No establecido",
+    "account_information": "Información de la cuenta",
+    "standard_member": "Miembro estándar",
+    "validation_username_length": "El nombre de usuario debe tener entre 3 y 40 caracteres.",
+    "validation_username_unavailable": "Este nombre de usuario no está disponible.",
+    "profile_updated_success": "Tu perfil se ha actualizado correctamente.",
+    "member_type": "Tipo de miembro",
+    "verified_status": "Verificado",
+    "not_verified_status": "No verificado"
 }

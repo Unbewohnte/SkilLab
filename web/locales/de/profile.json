@@ -52,5 +52,21 @@
     "password_min_length": "Das Passwort muss mindestens 8 Zeichen lang sein",
     "confirm_password": "Neues Passwort bestätigen",
     "passwords_mismatch": "Die neuen Passwörter stimmen nicht überein",
-    "view_login_history": "Anmeldeverlauf anzeigen"
+    "view_login_history": "Anmeldeverlauf anzeigen",
+    "username": "Benutzername",
+    "enter_username": "Geben Sie Ihren Benutzernamen ein",
+    "username_requirements": "3–40 Zeichen. Buchstaben, Zahlen, Unterstriche, Bindestriche und Unicode-Zeichen erlaubt.",
+    "checking_availability": "Verfügbarkeit wird geprüft...",
+    "username_available": "Verfügbar!",
+    "username_taken": "Bereits vergeben",
+    "check_later": "Später erneut versuchen",
+    "not_set": "Nicht festgelegt",
+    "account_information": "Kontoinformationen",
+    "standard_member": "Standardmitglied",
+    "validation_username_length": "Der Benutzername muss 3–40 Zeichen lang sein.",
+    "validation_username_unavailable": "Dieser Benutzername ist nicht verfügbar.",
+    "profile_updated_success": "Ihr Profil wurde erfolgreich aktualisiert.",
+    "member_type": "Mitgliedstyp",
+    "verified_status": "Verifiziert",
+    "not_verified_status": "Nicht verifiziert"
 }

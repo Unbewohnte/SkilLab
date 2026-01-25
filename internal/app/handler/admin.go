@@ -38,32 +38,71 @@ func NewAdminHandler(
 func (h *AdminHandler) UpdateUser(c *gin.Context) {
 	var req struct {
 		Email      string    `json:"email"`
+		Username   *string   `json:"username"`
 		IsActive   bool      `json:"is_active"`
 		IsPremium  bool      `json:"is_premium"`
 		IsVerified bool      `json:"is_verified"`
 		Roles      []string  `json:"roles"`
 		LastLogin  time.Time `json:"last_login"`
 	}
-
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_admin", "invalid_request_data")
 		return
 	}
 
 	userID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user ID"})
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_admin", "invalid_user_id")
 		return
 	}
 
 	// 1. Fetch existing user to preserve fields not in request
 	existingUser, err := h.userService.GetByID(c.Request.Context(), userID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+		ErrorResponseTranslated(c, http.StatusNotFound, "backend_admin", "user_not_found")
 		return
 	}
 
-	// 2. Update only the fields provided in request
+	// 2. Update username if provided and changed
+	if req.Username != nil && (existingUser.Username == nil || *req.Username != *existingUser.Username) {
+		if *req.Username != "" {
+			// Validate new username
+			if err := h.userService.ValidateUsername(*req.Username); err != nil {
+				ErrorResponseTranslated(c, http.StatusBadRequest, "backend_admin", "invalid_username_format")
+				return
+			}
+
+			// Check if username is available (allow same user to keep their username)
+			available, err := h.userService.IsUsernameAvailable(c.Request.Context(), *req.Username)
+			if err != nil {
+				ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "username_check_failed")
+				return
+			}
+
+			if !available {
+				// Check if the username belongs to this same user
+				userWithUsername, err := h.userService.UserRepo.GetByUsername(c.Request.Context(), *req.Username)
+				if err != nil || userWithUsername == nil || userWithUsername.ID != userID {
+					ErrorResponseTranslated(c, http.StatusConflict, "backend_admin", "username_already_taken")
+					return
+				}
+			}
+
+			existingUser.Username = req.Username
+		} else {
+			// Clear username - generate a new one based on email
+			generated := h.userService.GenerateDefaultUsername(req.Email)
+			uniqueUsername, err := h.userService.GenerateUniqueUsername(c.Request.Context(), generated)
+			if err != nil {
+				ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "failed_to_generate_username")
+				return
+			}
+			usernamePtr := &uniqueUsername
+			existingUser.Username = usernamePtr
+		}
+	}
+
+	// Update other fields
 	existingUser.Email = req.Email
 	existingUser.IsActive = req.IsActive
 	existingUser.IsPremium = req.IsPremium
@@ -73,31 +112,30 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 	// 3. Save updated user
 	_, err = h.userService.UpdateUser(c.Request.Context(), *existingUser)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update user: " + err.Error()})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "failed_to_update_user")
 		return
 	}
 
-	// 4. Convert role IDs to UUIDs
+	// 4. Convert role IDs to UUIDs and update roles
 	roleUUIDs := make([]uuid.UUID, 0, len(req.Roles))
 	for _, roleID := range req.Roles {
 		id, err := uuid.Parse(roleID)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid role ID"})
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_admin", "invalid_role_id")
 			return
 		}
 		roleUUIDs = append(roleUUIDs, id)
 	}
 
-	// 5. Update user roles
 	if err := h.userService.SetUserRoles(c.Request.Context(), userID, roleUUIDs); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update user roles: " + err.Error()})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "failed_to_update_user_roles")
 		return
 	}
 
-	// 6. Return fully updated user with roles
+	// 5. Return fully updated user with roles
 	updatedUserWithRoles, err := h.userService.GetWithRoles(c.Request.Context(), userID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load updated user: " + err.Error()})
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_admin", "failed_to_load_updated_user")
 		return
 	}
 

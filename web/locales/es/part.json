@@ -56,7 +56,7 @@
     "failed": "Fallado",
     "all_tests_passed": "¡Todas las pruebas aprobadas!",
     "some_tests_failed": "Algunas pruebas fallaron",
-        "quiz": "Cuestionario",
+    "quiz": "Cuestionario",
     "question": "Pregunta",
     "your_answer": "Tu respuesta",
     "submit_quiz": "Enviar cuestionario",
@@ -86,5 +86,7 @@
     "select_all_correct_answers": "Selecciona todas las respuestas correctas",
     "please_answer_all_questions": "Por favor, responde a todas las preguntas antes de enviar",
     "previous_part": "Parte anterior",
-    "next_part": "Parte siguiente"
+    "next_part": "Parte siguiente",
+    "premium_member": "Miembro Premium",
+    "anonymous_user": "Usuario anónimo"
 }

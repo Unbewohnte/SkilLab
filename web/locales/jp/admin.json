@@ -78,5 +78,14 @@
     "edit_content": "コンテンツを編集",
     "delete_content": "コンテンツを削除",
     "delete_content_confirm": "コンテンツを削除してもよろしいですか",
-    "all_courses": "すべてのコース"
+    "all_courses": "すべてのコース",
+    "username_email": "ユーザー名/メールアドレス",
+    "username": "ユーザー名",
+    "not_set": "未設定",
+    "premium": "プレミアム",
+    "username_info": "ユーザー名はユーザーのプロフィールまたはAPIから変更できます",
+    "user_updated_success": "ユーザーを正常に更新しました",
+    "user_deleted_success": "ユーザーを正常に削除しました",
+    "update_failed": "ユーザーの更新に失敗しました",
+    "deletion_failed": "ユーザーの削除に失敗しました"
 }

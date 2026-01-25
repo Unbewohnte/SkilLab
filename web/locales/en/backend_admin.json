@@ -2,5 +2,8 @@
     "failed_to_get_statistics": "Failed to get statistics",
     "failed_to_get_activities": "Failed to get activities",
     "invalid_request": "Invalid request",
-    "failed_to_log": "Failed to log action"
+    "failed_to_log": "Failed to log action",
+    "invalid_username_format": "Invalid username format",
+    "username_already_taken": "Username is already taken by another user",
+    "failed_to_generate_username": "Failed to generate a unique username"
 }

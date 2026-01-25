@@ -6,7 +6,12 @@ import (
 	"fmt"
 	"log"
 	"net/mail"
+	"regexp"
+	"strconv"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/email"
@@ -44,6 +49,17 @@ func NewUserService(
 	}
 }
 
+var reservedUsernames = map[string]bool{
+	"admin":     true,
+	"moderator": true,
+	"system":    true,
+	"support":   true,
+	"api":       true,
+	"auth":      true,
+	"login":     true,
+	"register":  true,
+}
+
 func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest) (*domain.User, error) {
 	log.Printf("Starting registration for email: %s", req.Email)
 
@@ -71,9 +87,43 @@ func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest)
 		return nil, err
 	}
 
+	var username *string
+	if req.Username != nil && *req.Username != "" {
+		// Validate provided username
+		if err := s.ValidateUsername(*req.Username); err != nil {
+			log.Printf("Invalid username format: %s", *req.Username)
+			return nil, err
+		}
+
+		// Check if username is available
+		available, err := s.IsUsernameAvailable(ctx, *req.Username)
+		if err != nil {
+			log.Printf("Error checking username availability: %v", err)
+			return nil, err
+		}
+		if !available {
+			log.Printf("Username already taken: %s", *req.Username)
+			return nil, domain.ErrUsernameTaken
+		}
+
+		username = req.Username
+	} else {
+		// Generate username from email
+		generated := s.GenerateDefaultUsername(req.Email)
+		uniqueUsername, err := s.GenerateUniqueUsername(ctx, generated)
+		if err != nil {
+			log.Printf("Error generating unique username: %v", err)
+			return nil, err
+		}
+
+		username = &uniqueUsername
+		log.Printf("Generated username for user: %s", *username)
+	}
+
 	user := &domain.User{
 		ID:           uuid.New(),
 		Email:        req.Email,
+		Username:     username,
 		PasswordHash: string(hashedPassword),
 		CreatedAt:    time.Now(),
 		UpdatedAt:    time.Now(),
@@ -117,7 +167,7 @@ func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest)
 		return nil, fmt.Errorf("failed to send verification email: %w", err)
 	}
 
-	log.Printf("Registration completed successfully for: %s", user.Email)
+	log.Printf("Registration completed successfully for: %s with username: %s", user.Email, *user.Username)
 	return user, nil
 }
 
@@ -341,4 +391,207 @@ func (s *UserService) GetWithRoles(ctx context.Context, id uuid.UUID) (*domain.U
 
 func (s *UserService) UpdateUser(ctx context.Context, user domain.User) (*domain.User, error) {
 	return s.UserRepo.Update(ctx, user)
+}
+
+func (s *UserService) GenerateDefaultUsername(email string) string {
+	base := strings.Split(strings.ToLower(email), "@")[0]
+
+	// Sanitize to keep only allowed characters but preserve Unicode letters
+	var sanitized strings.Builder
+	for _, r := range base {
+		if unicode.IsLetter(r) || unicode.IsNumber(r) || r == '_' || r == '-' {
+			sanitized.WriteRune(r)
+		} else if r == '.' || r == '+' {
+			sanitized.WriteRune('_')
+		}
+	}
+
+	cleanName := sanitized.String()
+	if cleanName == "" || utf8.RuneCountInString(cleanName) < domain.MinUsernameLength {
+		cleanName = "user_" + cleanName
+	}
+
+	return cleanName
+}
+
+func (s *UserService) NormalizeUsername(username string) string {
+	// Trim whitespace and normalize spaces
+	trimmed := strings.TrimSpace(username)
+	normalized := regexp.MustCompile(`\s+`).ReplaceAllString(trimmed, " ")
+	return normalized
+}
+
+func (s *UserService) ValidateUsername(username string) error {
+	// Trim whitespace from both ends
+	username = strings.TrimSpace(username)
+
+	// Check length using runes for Unicode support
+	runeCount := utf8.RuneCountInString(username)
+	if runeCount < domain.MinUsernameLength || runeCount > domain.MaxUsernameLength {
+		return domain.ErrInvalidUsername
+	}
+
+	// Normalize spaces: replace multiple consecutive spaces with single space
+	username = regexp.MustCompile(`\s+`).ReplaceAllString(username, " ")
+
+	// Check for reserved usernames (case-insensitive)
+	lowerUsername := strings.ToLower(username)
+	if reserved, exists := reservedUsernames[lowerUsername]; exists && reserved {
+		return domain.ErrReservedUsername
+	}
+
+	// Allow Unicode letters, numbers, underscores, hyphens, AND SPACES
+	if !regexp.MustCompile(`^[\p{L}\p{N}_\- ]+$`).MatchString(username) {
+		return domain.ErrInvalidUsername
+	}
+
+	// Prevent usernames that are just spaces
+	if strings.TrimSpace(username) == "" {
+		return domain.ErrInvalidUsername
+	}
+
+	// Prevent usernames with leading/trailing spaces after normalization
+	if username != strings.TrimSpace(username) {
+		return domain.ErrInvalidUsername
+	}
+
+	return nil
+}
+
+func (s *UserService) IsUsernameAvailable(ctx context.Context, username string) (bool, error) {
+	// Normalize username before checking
+	normalizedUsername := s.NormalizeUsername(username)
+
+	// First validate the username format
+	if err := s.ValidateUsername(normalizedUsername); err != nil {
+		return false, err
+	}
+
+	// Check if username exists in database
+	exists, err := s.UserRepo.UsernameExists(ctx, normalizedUsername)
+	if err != nil {
+		return false, err
+	}
+
+	// Username is available if it does NOT exist in database
+	return !exists, nil
+}
+
+func (s *UserService) GenerateUniqueUsername(ctx context.Context, baseUsername string) (string, error) {
+	// Sanitize the base username
+	baseUsername = regexp.MustCompile(`[^\p{L}\p{N}_\-]`).ReplaceAllString(baseUsername, "_")
+
+	// Ensure minimum length
+	if utf8.RuneCountInString(baseUsername) < domain.MinUsernameLength {
+		baseUsername = "user_" + baseUsername
+	}
+
+	// Trim to max length if needed
+	if utf8.RuneCountInString(baseUsername) > domain.MaxUsernameLength {
+		runes := []rune(baseUsername)
+		baseUsername = string(runes[:domain.MaxUsernameLength])
+	}
+
+	username := baseUsername
+	counter := 1
+	for {
+		available, err := s.UserRepo.UsernameExists(ctx, username)
+		if err != nil {
+			return "", err
+		}
+		if !available {
+			break
+		}
+		counter++
+
+		// Create suffix that fits within max length
+		suffix := "_" + strconv.Itoa(counter)
+		maxBaseLength := domain.MaxUsernameLength - utf8.RuneCountInString(suffix)
+		if maxBaseLength < domain.MinUsernameLength {
+			maxBaseLength = domain.MinUsernameLength
+		}
+
+		baseRunes := []rune(baseUsername)
+		if len(baseRunes) > maxBaseLength {
+			baseUsername = string(baseRunes[:maxBaseLength])
+		}
+
+		username = baseUsername + suffix
+
+		// Fail-safe to prevent infinite loops
+		if counter > 1000 {
+			return "", errors.New("failed to generate unique username")
+		}
+	}
+
+	return username, nil
+}
+
+func (s *UserService) SetUsername(ctx context.Context, userID uuid.UUID, newUsername string) error {
+	// Normalize username first
+	normalizedUsername := s.NormalizeUsername(newUsername)
+
+	// Validate normalized username
+	if err := s.ValidateUsername(normalizedUsername); err != nil {
+		return err
+	}
+
+	// Check if username is available
+	available, err := s.IsUsernameAvailable(ctx, normalizedUsername)
+	if err != nil {
+		return err
+	}
+	if !available {
+		return domain.ErrUsernameTaken
+	}
+
+	// Get user
+	user, err := s.UserRepo.GetByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+
+	// Update username with normalized version
+	usernamePtr := &normalizedUsername
+	user.Username = usernamePtr
+
+	// Save changes
+	_, err = s.UserRepo.Update(ctx, *user)
+	return err
+}
+
+func (s *UserService) GenerateUsernamesForExistingUsers(ctx context.Context) error {
+	// Get all users without usernames through repository method
+	users, err := s.UserRepo.GetUsersWithoutUsernames(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to fetch users without usernames: %w", err)
+	}
+
+	log.Printf("Found %d users without usernames. Generating usernames...", len(users))
+
+	for _, user := range users {
+		generated := s.GenerateDefaultUsername(user.Email)
+		uniqueUsername, err := s.GenerateUniqueUsername(ctx, generated)
+		if err != nil {
+			log.Printf("Error generating unique username for user %s: %v", user.Email, err)
+			continue
+		}
+
+		// Update the user's username
+		usernamePtr := &uniqueUsername
+		updatedUser := user
+		updatedUser.Username = usernamePtr
+
+		// Save changes using repository method
+		_, err = s.UserRepo.Update(ctx, updatedUser)
+		if err != nil {
+			log.Printf("Error updating username for user %s: %v", user.Email, err)
+			continue
+		}
+
+		log.Printf("Generated username %s for user %s", uniqueUsername, user.Email)
+	}
+
+	log.Printf("Completed generating usernames for existing users")
+	return nil
 }

@@ -32,5 +32,10 @@
   "failed_to_update_email": "メールアドレスの更新に失敗しました",
   "email_updated": "メールアドレスを正常に更新しました",
   "email_test_failed": "メールテストに失敗しました",
-  "test_email_sent": "テストメールを正常に送信しました"
+  "test_email_sent": "テストメールを正常に送信しました",
+  "invalid_username_format": "ユーザー名は3～40文字で、英数字、アンダースコア、ハイフン、およびUnicode文字のみ使用できます。",
+  "username_already_taken": "このユーザー名はすでに使用されています。別のものを選択してください。",
+  "username_updated": "ユーザー名が正常に更新されました。",
+  "username_check_failed": "ユーザー名の利用可否を確認できませんでした。後でもう一度お試しください。",
+  "username_required": "ユーザー名は必須です。"
 }

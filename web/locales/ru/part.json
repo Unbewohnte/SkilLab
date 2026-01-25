@@ -56,7 +56,7 @@
     "failed": "Не пройдено",
     "all_tests_passed": "Все тесты пройдены!",
     "some_tests_failed": "Некоторые тесты не пройдены",
-        "quiz": "Тест",
+    "quiz": "Тест",
     "question": "Вопрос",
     "your_answer": "Ваш ответ",
     "submit_quiz": "Отправить тест",
@@ -86,5 +86,7 @@
     "select_all_correct_answers": "Выберите все правильные ответы",
     "please_answer_all_questions": "Пожалуйста, ответьте на все вопросы перед отправкой",
     "previous_part": "Предыдущая часть",
-    "next_part": "Следующая часть"
+    "next_part": "Следующая часть",
+    "premium_member": "Премиум-участник",
+    "anonymous_user": "Анонимный пользователь"
 }

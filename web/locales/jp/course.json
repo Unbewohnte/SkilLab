@@ -32,5 +32,8 @@
     "unenroll_failed": "登録解除に失敗しました",
     "network_error": "ネットワークエラー",
     "course_thumbnail_alt": "コースのサムネイル",
-    "home": "ホーム"
+    "home": "ホーム",
+    "recent_enrollees": "最近の受講者",
+    "no_recent_enrollees": "最近の受講者はまだいません",
+    "premium": "プレミアム"
 }

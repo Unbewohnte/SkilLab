@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"net/url"
 
 	"Unbewohnte/SkilLab/internal/domain"
 	"Unbewohnte/SkilLab/internal/pkg/email"
@@ -88,13 +89,22 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	if err != nil {
 		if errors.Is(err, domain.ErrUserAlreadyExists) {
 			ErrorResponseTranslated(c, http.StatusConflict, "backend_auth", "user_already_exists")
+		} else if errors.Is(err, domain.ErrUsernameTaken) {
+			ErrorResponseTranslated(c, http.StatusConflict, "backend_auth", "username_already_taken")
+		} else if errors.Is(err, domain.ErrInvalidUsername) {
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_username_format")
 		} else {
 			ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "registration_failed")
 		}
 		return
 	}
 
-	SuccessResponseTranslated(c, gin.H{"user_id": user.ID}, "backend_auth", "registration_successful")
+	response := gin.H{"user_id": user.ID}
+	if user.Username != nil {
+		response["username"] = *user.Username
+	}
+
+	SuccessResponseTranslated(c, response, "backend_auth", "registration_successful")
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
@@ -136,22 +146,90 @@ func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
+	response := gin.H{
 		"email": user.Email,
-	})
+	}
+
+	if user.Username != nil {
+		response["username"] = *user.Username
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (h *AuthHandler) UpdateUsername(c *gin.Context) {
+	currentUser := c.MustGet("user").(*domain.User)
+
+	var updateData struct {
+		Username string `json:"username" binding:"required"`
+	}
+
+	if err := c.ShouldBindJSON(&updateData); err != nil {
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request_data")
+		return
+	}
+
+	// Validate username format
+	if err := h.userService.ValidateUsername(updateData.Username); err != nil {
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_username_format")
+		return
+	}
+
+	// Check if username is available
+	available, err := h.userService.IsUsernameAvailable(c.Request.Context(), updateData.Username)
+	if err != nil {
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "username_check_failed")
+		return
+	}
+	if !available {
+		ErrorResponseTranslated(c, http.StatusConflict, "backend_auth", "username_already_taken")
+		return
+	}
+
+	// Update username
+	if err := h.userService.SetUsername(c.Request.Context(), currentUser.ID, updateData.Username); err != nil {
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "failed_to_update_username")
+		return
+	}
+
+	SuccessResponseTranslated(c, gin.H{"username": updateData.Username}, "backend_auth", "username_updated")
 }
 
 func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 	currentUser := c.MustGet("user").(*domain.User)
 
 	var updateData struct {
-		Email     string `json:"email"`
-		IsPremium bool   `json:"isPremium"`
+		Email     string  `json:"email"`
+		Username  *string `json:"username"`
+		IsPremium bool    `json:"isPremium"`
 	}
 
 	if err := c.ShouldBindJSON(&updateData); err != nil {
 		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request_data")
 		return
+	}
+
+	// Handle username update if provided and changed
+	if updateData.Username != nil && (currentUser.Username == nil || *updateData.Username != *currentUser.Username) {
+		// Validate username format
+		if err := h.userService.ValidateUsername(*updateData.Username); err != nil {
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_username_format")
+			return
+		}
+
+		// Check availability
+		available, err := h.userService.IsUsernameAvailable(c.Request.Context(), *updateData.Username)
+		if err != nil {
+			ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "username_check_failed")
+			return
+		}
+		if !available {
+			ErrorResponseTranslated(c, http.StatusConflict, "backend_auth", "username_already_taken")
+			return
+		}
+
+		// Update username
+		currentUser.Username = updateData.Username
 	}
 
 	// Update user
@@ -277,4 +355,35 @@ func (h *AuthHandler) TestEmail(c *gin.Context) {
 	}
 
 	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "test_email_sent")
+}
+
+func (h *AuthHandler) CheckUsernameAvailability(c *gin.Context) {
+	username := c.Param("username")
+	if username == "" {
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "username_required")
+		return
+	}
+
+	// Decode URL-encoded username (spaces will be encoded as %20 or +)
+	decodedUsername, err := url.QueryUnescape(username)
+	if err != nil {
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_username_format")
+		return
+	}
+
+	available, err := h.userService.IsUsernameAvailable(c.Request.Context(), decodedUsername)
+	if err != nil {
+		if errors.Is(err, domain.ErrInvalidUsername) {
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_username_format")
+		} else {
+			ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "username_check_failed")
+		}
+		return
+	}
+
+	if available {
+		c.Status(http.StatusNoContent) // 204 No Content = available
+	} else {
+		c.Status(http.StatusConflict) // 409 Conflict = taken
+	}
 }

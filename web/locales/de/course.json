@@ -32,5 +32,8 @@
     "unenroll_failed": "Abmeldung fehlgeschlagen",
     "network_error": "Netzwerkfehler",
     "course_thumbnail_alt": "Kurs-Vorschaubild",
-    "home": "Startseite"
+    "home": "Startseite",
+    "recent_enrollees": "Neue Teilnehmer",
+    "no_recent_enrollees": "Noch keine neuen Teilnehmer",
+    "premium": "Premium"
 }

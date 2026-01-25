@@ -1,0 +1,9 @@
+{
+  "failed_to_get_statistics": "統計情報を取得できませんでした",
+  "failed_to_get_activities": "アクティビティを取得できませんでした",
+  "invalid_request": "無効なリクエストです",
+  "failed_to_log": "操作のログ記録に失敗しました",
+  "invalid_username_format": "ユーザー名の形式が無効です",
+  "username_already_taken": "このユーザー名は他のユーザーによってすでに使用されています",
+  "failed_to_generate_username": "一意なユーザー名を生成できませんでした"
+}

@@ -10,6 +10,23 @@
             <div class="modal-body py-4">
                 <form id="editProfileForm">
                     <div class="mb-4">
+                        <label for="username" class="form-label fw-medium mb-2">{{call $.T "profile" "username"}}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-person text-primary"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0" id="username" 
+                                   value="{{ if .ProfileUser.Username }}{{ .ProfileUser.Username }}{{ end }}" 
+                                   placeholder="{{call $.T "profile" "enter_username"}}"
+                                   minlength="3" maxlength="40">
+                        </div>
+                        <div class="form-text">
+                            <span id="usernameHelp">{{call $.T "profile" "username_requirements"}}</span>
+                            <span id="usernameStatus" class="ms-2"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
                         <label for="email" class="form-label fw-medium mb-2">{{call $.T "profile" "email_address"}}</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0">

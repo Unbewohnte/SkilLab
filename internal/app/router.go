@@ -218,6 +218,7 @@ func NewRouter(
 		publicAPI.GET("/verify-email", handlers.authHandler.VerifyEmail)
 		publicAPI.POST("/resend-verification", handlers.authHandler.ResendVerificationEmail)
 		publicAPI.GET("/test-email", handlers.authHandler.TestEmail)
+		publicAPI.HEAD("/username/:username", handlers.authHandler.CheckUsernameAvailability)
 	}
 
 	// Protected API routes
@@ -225,6 +226,7 @@ func NewRouter(
 	authAPI.Use(authMiddleware.JWTAuthorization(), csrfMiddleware)
 	{
 		authAPI.GET("/current-user", handlers.authHandler.GetCurrentUser)
+		authAPI.PATCH("/users/me/username", handlers.authHandler.UpdateUsername)
 
 		authAPI.POST("/courses",
 			authMiddleware.Authorization("courses.create"),

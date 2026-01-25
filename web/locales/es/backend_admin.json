@@ -1,0 +1,9 @@
+{
+  "failed_to_get_statistics": "No se pudieron obtener las estadísticas",
+  "failed_to_get_activities": "No se pudieron obtener las actividades",
+  "invalid_request": "Solicitud no válida",
+  "failed_to_log": "No se pudo registrar la acción",
+  "invalid_username_format": "Formato de nombre de usuario no válido",
+  "username_already_taken": "El nombre de usuario ya está en uso por otro usuario",
+  "failed_to_generate_username": "No se pudo generar un nombre de usuario único"
+}

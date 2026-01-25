@@ -26,14 +26,505 @@
 
     <div id="usersData" class="d-none">{{ .UsersJSON }}</div>
     
-    <!-- External JavaScript -->
-    <script src="/static/scripts/admin/main.js"></script>
-    <script src="/static/scripts/admin/dashboard.js"></script>
-    <script src="/static/scripts/admin/users.js"></script>
-    
     <!-- External CSS -->
     <link rel="stylesheet" href="/static/styles/admin/main.css">
     <link rel="stylesheet" href="/static/styles/admin/dashboard.css">
     <link rel="stylesheet" href="/static/styles/admin/users.css">
 </body>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Global admin functionality
+    setupSidebarToggle();
+    
+    // Set up tab navigation
+    setupTabNavigation();
+    
+    // Set up CSRF token for all fetch requests
+    setupCSRFToken();
+});
+
+function setupSidebarToggle() {
+    const sidebar = document.getElementById('adminSidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    
+    function toggleSidebar() {
+        sidebar.classList.toggle('show');
+        sidebarOverlay.classList.toggle('active');
+        document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+    }
+    
+    // Event listeners for sidebar toggle
+    document.querySelectorAll('.navbar-toggler, #sidebarOverlay').forEach(el => {
+        if (el) {
+            el.addEventListener('click', toggleSidebar);
+        }
+    });
+    
+    // Close sidebar when clicking a link
+    if (sidebar) {
+        sidebar.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (!this.hasAttribute('data-bs-toggle')) {
+                    if (window.innerWidth < 768) {
+                        toggleSidebar();
+                    }
+                }
+            });
+        });
+    }
+    
+    // Close sidebar when resizing to desktop
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 768) {
+            sidebar?.classList.remove('show');
+            sidebarOverlay?.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+}
+
+function setupTabNavigation() {
+    // Handle tab activation
+    document.querySelectorAll('.nav-link[data-bs-toggle="tab"]').forEach(tabLink => {
+        tabLink.addEventListener('click', function() {
+            // Update active state for sidebar
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+}
+
+function setupCSRFToken() {
+    // Store CSRF token for API requests
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+    if (csrfToken) {
+        window.csrfToken = csrfToken;
+    }
+}
+
+// Helper function to fetch API data
+function apiRequest(url, options = {}) {
+    const defaultOptions = {
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': window.csrfToken || ''
+        }
+    };
+    
+    return fetch(url, {
+        ...defaultOptions,
+        ...options
+    });
+}
+
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    // Initialize user growth chart
+    initUserGrowthChart();
+    
+    // Set up data table filtering
+    setupDataTable();
+});
+
+function initUserGrowthChart() {
+    const userGrowthCtx = document.getElementById("userGrowthChart")?.getContext("2d");
+    if (!userGrowthCtx || typeof Chart === "undefined") return;
+    
+    // Get chart data from DOM or make an API call
+    const chartData = {
+        labels: window.dashboardData?.userGrowthLabels || [],
+        datasets: [{
+            label: "New Users",
+            data: window.dashboardData?.userGrowthData || [],
+            backgroundColor: "rgba(78, 115, 223, 0.05)",
+            borderColor: "rgba(78, 115, 223, 1)",
+            pointRadius: 3,
+            pointBackgroundColor: "rgba(78, 115, 223, 1)",
+            pointBorderColor: "rgba(78, 115, 223, 1)",
+            tension: 0.3,
+            fill: true,
+        }]
+    };
+    
+    new Chart(userGrowthCtx, {
+        type: "line",
+        data: chartData,
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true },
+            },
+        },
+    });
+}
+
+function setupDataTable() {
+    const table = document.getElementById("dataTable");
+    if (!table) return;
+    
+    const tbody = table.querySelector("tbody");
+    if (!tbody) return;
+    
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    
+    // Add search input
+    const searchRow = document.createElement("div");
+    searchRow.className = "mb-3";
+    searchRow.innerHTML = `
+        <input type="text" id="tableSearch" class="form-control" placeholder="Search activities...">
+    `;
+    table.parentNode.insertBefore(searchRow, table);
+    
+    const searchInput = document.getElementById("tableSearch");
+    
+    // Add sort functionality to headers
+    document.querySelectorAll("th[data-sort]").forEach((th, index) => {
+        th.style.cursor = "pointer";
+        th.classList.add("sortable");
+        th.addEventListener("click", () => {
+            const isAsc = th.dataset.sortDir !== "asc";
+            th.dataset.sortDir = isAsc ? "asc" : "desc";
+            
+            const sortedRows = [...rows].sort((a, b) => {
+                const aText = a.cells[index].textContent.trim();
+                const bText = b.cells[index].textContent.trim();
+                
+                // Try numeric sort
+                const aNum = parseFloat(aText);
+                const bNum = parseFloat(bText);
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return isAsc ? aNum - bNum : bNum - aNum;
+                }
+                
+                // Fallback to string sort
+                return isAsc
+                    ? aText.localeCompare(bText)
+                    : bText.localeCompare(aText);
+            });
+            
+            // Clear and re-append rows
+            tbody.innerHTML = '';
+            sortedRows.forEach(row => tbody.appendChild(row));
+        });
+    });
+    
+    // Live search filter
+    searchInput?.addEventListener("input", (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? "" : "none";
+        });
+    });
+}
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    // Global CSRF token
+    window.csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    
+    // Initialize user management functionality
+    initUserManagement();
+});
+
+function initUserManagement() {
+    try {
+        // Set up edit and delete buttons
+        setupUserEditButtons();
+        setupUserDeleteButtons();
+        
+        // Set up form submission
+        setupUserFormSubmission();
+    } catch (error) {
+        console.error('Error initializing user management:', error);
+    }
+}
+
+function setupUserEditButtons() {
+    document.querySelectorAll('.edit-user-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const userId = this.getAttribute('data-user-id');
+            const userEmail = this.getAttribute('data-user-email');
+            const userUsername = this.getAttribute('data-user-username');
+            const isActive = this.getAttribute('data-user-is-active') === 'true';
+            const isPremium = this.getAttribute('data-user-is-premium') === 'true';
+            const isVerified = this.getAttribute('data-user-is-verified') === 'true';
+            const roleIds = (this.getAttribute('data-user-roles') || '').split(',').filter(id => id);
+            
+            // Set form values
+            document.getElementById('editUserId').value = userId;
+            document.getElementById('editUserEmail').value = userEmail;
+            
+            // Set username display (if available)
+            const usernameDisplay = document.getElementById('editUserUsernameDisplay');
+            if (usernameDisplay) {
+                if (userUsername) {
+                    usernameDisplay.textContent = userUsername;
+                    usernameDisplay.classList.remove('text-muted');
+                } else {
+                    usernameDisplay.textContent = '{{call $.T "admin" "not_set"}}';
+                    usernameDisplay.classList.add('text-muted');
+                }
+            }
+            
+            document.getElementById('editUserActive').checked = isActive;
+            document.getElementById('editUserPremium').checked = isPremium;
+            document.getElementById('editUserVerified').checked = isVerified;
+            
+            // Set roles
+            const roleSelect = document.getElementById('editUserRoles');
+            if (roleSelect) {
+                Array.from(roleSelect.options).forEach(option => {
+                    option.selected = roleIds.includes(option.value);
+                });
+            }
+        });
+    });
+}
+
+function setupUserDeleteButtons() {
+    document.querySelectorAll('.delete-user-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const userEmail = this.getAttribute('data-user-email');
+            const userUsername = this.getAttribute('data-user-username');
+            const userId = this.getAttribute('data-user-id');
+            
+            const displayName = userUsername || userEmail;
+            document.getElementById('deleteUserEmail').textContent = displayName;
+            document.getElementById('deleteUserId').value = userId;
+        });
+    });
+}
+
+function setupUserFormSubmission() {
+    // Edit user form submission
+    const editForm = document.getElementById('editUserForm');
+    if (editForm) {
+        editForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('editUserId').value;
+            const roleSelect = document.getElementById('editUserRoles');
+            const selectedRoles = roleSelect ? 
+                Array.from(roleSelect.selectedOptions).map(opt => opt.value) : [];
+            
+            const formData = {
+                email: document.getElementById('editUserEmail').value,
+                is_active: document.getElementById('editUserActive').checked,
+                is_premium: document.getElementById('editUserPremium').checked,
+                is_verified: document.getElementById('editUserVerified').checked,
+                roles: selectedRoles
+            };
+            
+            // Get display name for success message
+            const usernameDisplay = document.getElementById('editUserUsernameDisplay');
+            const displayName = usernameDisplay?.textContent || document.getElementById('editUserEmail').value;
+            
+            fetch(`/admin/api/users/${userId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': window.csrfToken
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+                    alertDiv.style.zIndex = '2000';
+                    alertDiv.innerHTML = `
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <div>{{call $.T "admin" "user_updated_success"}}: ${displayName}</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    `;
+                    document.body.appendChild(alertDiv);
+                    
+                    // Remove alert after 3 seconds
+                    setTimeout(() => {
+                        alertDiv.remove();
+                    }, 3000);
+                    
+                    // Reload the users table after a delay
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    throw new Error(data.error || '{{call $.T "admin" "update_failed"}}');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Show error message
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+                alertDiv.style.zIndex = '2000';
+                alertDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-x-circle-fill me-2"></i>
+                        <div>${error.message}</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                document.body.appendChild(alertDiv);
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 5000);
+            });
+        });
+    }
+    
+    // Delete user confirmation
+    const deleteBtn = document.getElementById('confirmDeleteUser');
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', function() {
+            const userId = document.getElementById('deleteUserId').value;
+            const displayName = document.getElementById('deleteUserEmail').textContent;
+            
+            fetch(`/admin/api/users/${userId}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-Token': window.csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteUserModal'));
+                    modal.hide();
+                    
+                    // Show success message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+                    alertDiv.style.zIndex = '2000';
+                    alertDiv.innerHTML = `
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <div>${{call $.T "admin" "user_deleted_success"}}: ${displayName}</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    `;
+                    document.body.appendChild(alertDiv);
+                    
+                    // Remove alert after 3 seconds
+                    setTimeout(() => {
+                        alertDiv.remove();
+                    }, 3000);
+                    
+                    // Reload the users table after a delay
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    throw new Error(data.error || '{{call $.T "admin" "deletion_failed"}}');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Show error message
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+                alertDiv.style.zIndex = '2000';
+                alertDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-x-circle-fill me-2"></i>
+                        <div>${error.message}</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                document.body.appendChild(alertDiv);
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 5000);
+            });
+        });
+    }
+}
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    // Content management functionality
+    setupContentManagement();
+});
+
+function setupContentManagement() {
+    // Edit content button handlers
+    document.querySelectorAll('.edit-content-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const contentId = this.getAttribute('data-content-id');
+            document.getElementById('editContentId').value = contentId;
+            document.getElementById('editContentTitle').value = this.getAttribute('data-title');
+            document.getElementById('editContentType').value = this.getAttribute('data-type');
+            document.getElementById('editContentActive').checked = this.getAttribute('data-is-active') === 'true';
+        });
+    });
+    
+    // Delete content button handlers
+    document.querySelectorAll('.delete-content-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const contentId = this.getAttribute('data-content-id');
+            const title = this.getAttribute('data-title');
+            document.getElementById('deleteContentId').value = contentId;
+            document.getElementById('deleteContentTitle').textContent = title;
+        });
+    });
+    
+    // Form submission handlers
+    document.getElementById('editContentForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const contentId = document.getElementById('editContentId').value;
+        const formData = {
+            title: document.getElementById('editContentTitle').value,
+            type: document.getElementById('editContentType').value,
+            content: document.getElementById('editContentBody').value,
+            is_active: document.getElementById('editContentActive').checked
+        };
+        
+        apiRequest(`/admin/api/content/${contentId}`, {
+            method: 'PUT',
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error updating content: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to update content');
+        });
+    });
+    
+    document.getElementById('confirmDeleteContent')?.addEventListener('click', function() {
+        const contentId = document.getElementById('deleteContentId').value;
+        
+        apiRequest(`/admin/api/content/${contentId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting content: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to delete content');
+        });
+    });
+}
+</script>
 {{ end }}

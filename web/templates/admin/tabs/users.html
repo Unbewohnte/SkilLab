@@ -5,7 +5,7 @@
         <table class="table table-bordered" id="usersTable">
             <thead>
                 <tr>
-                    <th>{{call $.T "admin" "email"}}</th>
+                    <th>{{call $.T "admin" "username_email"}}</th>
                     <th>{{call $.T "admin" "roles"}}</th>
                     <th>{{call $.T "admin" "created_at"}}</th>
                     <th>{{call $.T "admin" "status"}}</th>
@@ -15,7 +15,17 @@
             <tbody>
                 {{ range .Users }}
                 <tr>
-                    <td>{{ .Email }}</td>
+                    <td>
+                        <div class="d-flex flex-column">
+                            {{ if .Username }}
+                            <span class="fw-bold">{{ .Username }}</span>
+                            <span class="text-muted small">{{ .Email }}</span>
+                            {{ else }}
+                            <span class="fw-bold">{{ slice .Email 0 (index .Email "@") }}@...</span>
+                            <span class="text-muted small">{{ .Email }}</span>
+                            {{ end }}
+                        </div>
+                    </td>
                     <td>
                         {{ range .Roles }}
                             <span class="badge bg-primary me-1">{{ .Name }}</span>
@@ -33,26 +43,33 @@
                         {{ else }}
                             <span class="badge bg-secondary ms-1">{{call $.T "admin" "inactive"}}</span>
                         {{ end }}
+                        {{ if .IsPremium }}
+                            <span class="badge bg-warning ms-1">{{call $.T "admin" "premium"}}</span>
+                        {{ end }}
                     </td>
-                    <td>
-                        <button class="btn btn-sm btn-warning edit-user-btn" 
-                                data-bs-toggle="modal" 
-                                data-bs-target="#editUserModal" 
-                                data-user-id="{{ .ID }}"
-                                data-user-email="{{ .Email }}"
-                                data-user-is-active="{{ .IsActive }}"
-                                data-user-is-premium="{{ .IsPremium }}"
-                                data-user-is-verified="{{ .IsVerified }}"
-                                data-user-roles='{{ range .Roles }}{{ .ID }},{{ end }}'>
-                            <i class="bi bi-pencil"></i> {{call $.T "admin" "edit"}}
-                        </button>
-                        <button class="btn btn-sm btn-danger ms-1 delete-user-btn" 
-                                data-bs-toggle="modal" 
-                                data-bs-target="#deleteUserModal" 
-                                data-user-id="{{ .ID }}" 
-                                data-user-email="{{ .Email }}">
-                            <i class="bi bi-trash"></i> {{call $.T "admin" "delete"}}
-                        </button>
+                    <td class="py-2">
+                        <div class="d-flex flex-column flex-md-row gap-1">
+                            <button class="btn btn-sm btn-warning edit-user-btn" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editUserModal" 
+                                    data-user-id="{{ .ID }}"
+                                    data-user-email="{{ .Email }}"
+                                    data-user-username="{{ if .Username }}{{ .Username }}{{ end }}"
+                                    data-user-is-active="{{ .IsActive }}"
+                                    data-user-is-premium="{{ .IsPremium }}"
+                                    data-user-is-verified="{{ .IsVerified }}"
+                                    data-user-roles='{{ range .Roles }}{{ .ID }},{{ end }}'>
+                                <i class="bi bi-pencil"></i> {{call $.T "admin" "edit"}}
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-user-btn" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteUserModal" 
+                                    data-user-id="{{ .ID }}" 
+                                    data-user-email="{{ .Email }}"
+                                    data-user-username="{{ if .Username }}{{ .Username }}{{ end }}">
+                                <i class="bi bi-trash"></i> {{call $.T "admin" "delete"}}
+                            </button>
+                        </div>
                     </td>
                 </tr>
                 {{ end }}

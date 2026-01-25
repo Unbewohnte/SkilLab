@@ -86,5 +86,7 @@
     "select_all_correct_answers": "すべての正しい回答を選択してください",
     "please_answer_all_questions": "送信前にすべての質問に回答してください",
     "previous_part": "前のパート",
-    "next_part": "次のパート"
+    "next_part": "次のパート",
+    "premium_member": "プレミアム会員",
+    "anonymous_user": "匿名ユーザー"
 }

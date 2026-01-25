@@ -52,5 +52,21 @@
     "password_min_length": "パスワードは8文字以上である必要があります",
     "confirm_password": "新しいパスワード（確認）",
     "passwords_mismatch": "新しいパスワードが一致しません",
-    "view_login_history": "ログイン履歴を表示"
+    "view_login_history": "ログイン履歴を表示",
+    "username": "ユーザー名",
+    "enter_username": "ユーザー名を入力してください",
+    "username_requirements": "3～40文字。英数字、アンダースコア、ハイフン、Unicode文字が使用可能です。",
+    "checking_availability": "利用可否を確認中...",
+    "username_available": "利用可能！",
+    "username_taken": "すでに使用中",
+    "check_later": "後でもう一度お試しください",
+    "not_set": "未設定",
+    "account_information": "アカウント情報",
+    "standard_member": "通常メンバー",
+    "validation_username_length": "ユーザー名は3～40文字でなければなりません。",
+    "validation_username_unavailable": "このユーザー名は利用できません。",
+    "profile_updated_success": "プロフィールが正常に更新されました。",
+    "member_type": "メンバー種別",
+    "verified_status": "検証済み",
+    "not_verified_status": "未検証"
 }

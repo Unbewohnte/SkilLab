@@ -32,5 +32,10 @@
   "failed_to_update_email": "No se pudo actualizar el correo electrónico",
   "email_updated": "Correo electrónico actualizado con éxito",
   "email_test_failed": "Falló la prueba de correo electrónico",
-  "test_email_sent": "Correo de prueba enviado con éxito"
+  "test_email_sent": "Correo de prueba enviado con éxito",
+  "invalid_username_format": "El nombre de usuario debe tener entre 3 y 40 caracteres y solo puede contener letras, números, guiones bajos, guiones y caracteres Unicode.",
+  "username_already_taken": "Este nombre de usuario ya está en uso. Por favor, elige otro.",
+  "username_updated": "Tu nombre de usuario se ha actualizado correctamente.",
+  "username_check_failed": "No se pudo verificar la disponibilidad del nombre de usuario. Inténtalo de nuevo más tarde.",
+  "username_required": "El nombre de usuario es obligatorio."
 }

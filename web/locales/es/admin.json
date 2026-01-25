@@ -78,5 +78,14 @@
     "edit_content": "Editar Contenido",
     "delete_content": "Eliminar Contenido",
     "delete_content_confirm": "¿Está seguro de que desea eliminar el contenido?",
-    "all_courses": "Todos los Cursos"
+    "all_courses": "Todos los Cursos",
+    "username_email": "Nombre de usuario/Email",
+    "username": "Nombre de usuario",
+    "not_set": "No establecido",
+    "premium": "Premium",
+    "username_info": "Los nombres de usuario se pueden cambiar en el perfil del usuario o mediante la API",
+    "user_updated_success": "Usuario actualizado correctamente",
+    "user_deleted_success": "Usuario eliminado correctamente",
+    "update_failed": "Error al actualizar el usuario",
+    "deletion_failed": "Error al eliminar el usuario"
 }

@@ -34,5 +34,14 @@
     "verification_success": "メールアドレスの確認が正常に完了しました！",
     "verification_failed": "メールアドレスの確認に失敗しました。",
     "verification_resent": "確認コードをメールアドレスに再送信しました。",
-    "resend_failed": "確認コードの再送信に失敗しました。"
+    "resend_failed": "確認コードの再送信に失敗しました。",
+    "username": "ユーザー名",
+    "username_placeholder": "ユニークなユーザー名を選択してください",
+    "username_requirements": "3～40文字。英数字、アンダースコア、ハイフン、Unicode文字が使用可能です。",
+    "checking_availability": "利用可否を確認中...",
+    "username_available": "利用可能！",
+    "username_taken": "既に使用されています",
+    "check_later": "後でもう一度確認してください",
+    "validation_username_length": "ユーザー名は3～40文字でなければなりません",
+    "validation_username_unavailable": "このユーザー名は利用できません"
 }

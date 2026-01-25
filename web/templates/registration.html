@@ -20,6 +20,29 @@
                         </div>
                         
                         <form id="registerForm" onsubmit="event.preventDefault(); register();">
+                            <!-- Username Input -->
+                            <div class="mb-4">
+                                <label for="input-username" class="form-label fw-medium mb-2">{{call $.T "registration" "username"}}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="bi bi-person text-primary"></i>
+                                    </span>
+                                    <input 
+                                        type="text" 
+                                        class="form-control border-start-0" 
+                                        id="input-username" 
+                                        required
+                                        minlength="3"
+                                        maxlength="40"
+                                        placeholder="{{call $.T "registration" "username_placeholder"}}"
+                                        oninput="checkUsernameAvailability()">
+                                </div>
+                                <div class="form-text">
+                                    <span id="usernameHelp">{{call $.T "registration" "username_requirements"}}</span>
+                                    <span id="usernameStatus" class="ms-2"></span>
+                                </div>
+                            </div>
+
                             <!-- Email Input -->
                             <div class="mb-4">
                                 <label for="input-email" class="form-label fw-medium mb-2">{{call $.T "registration" "email_address"}}</label>
@@ -135,139 +158,287 @@
     {{ template "footer" . }}
 
     <script>
-        async function register() {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-
-        // Get form elements
-        const email = document.getElementById('input-email').value.trim();
-        const password = document.getElementById('input-password').value;
-        const passwordConfirm = document.getElementById('input-password-confirmation').value;
-        const submitBtn = document.getElementById('submitBtn');
-
-        // Basic validation
-        if (!email || !password || !passwordConfirm) {
-            showError('{{call $.T "registration" "validation_all_fields_required"}}', '{{call $.T "registration" "validation_error"}}');
-            return;
-        }
-        if (password !== passwordConfirm) {
-            showError('{{call $.T "registration" "validation_passwords_mismatch"}}', '{{call $.T "registration" "validation_error"}}');
-            return;
-        }
-        if (password.length < 8) {
-            showError('{{call $.T "registration" "validation_password_length"}}', '{{call $.T "registration" "validation_error"}}');
-            return;
-        }
+        // Username availability state
+        let usernameAvailable = false;
+        let lastCheckedUsername = '';
         
-        // Disable button during request
-        submitBtn.disabled = true;
-        document.getElementById('submitText').textContent = '{{call $.T "registration" "registering"}}';
-        document.getElementById('submitSpinner').classList.remove('d-none');
-        
-        try {
-            // Create payload
-            const postData = {
-                email: email,
-                password: password
-            };
+        async function checkUsernameAvailability() {
+            const usernameInput = document.getElementById('input-username');
+            const username = usernameInput.value.trim();
+            const statusElement = document.getElementById('usernameStatus');
             
-            // Send request
-            const response = await fetch('/api/v1/register', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken
-                },
-                body: JSON.stringify(postData)
-            });
-            
-            const data = await response.json();
-            
-            if (response.ok) {
-                // Show verification modal on success
-                const modal = new bootstrap.Modal(document.getElementById('verificationModal'));
-                modal.show();
-            } else {
-                showError(data.message || '{{call $.T "registration" "registration_failed"}}', '{{call $.T "registration" "registration_error"}}');
+            // Reset status if username is empty or too short
+            if (username.length < 3) {
+                statusElement.innerHTML = '';
+                usernameAvailable = false;
+                return;
             }
-        } catch (error) {
-            showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
-        } finally {
-            submitBtn.disabled = false;
-            document.getElementById('submitText').textContent = '{{call $.T "registration" "create_account_button"}}';
-            document.getElementById('submitSpinner').classList.add('d-none');
-        }
-    }
-
-
-    async function verifyEmail() {
-        const code = document.getElementById('verificationCode').value;
-        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-        
-        if (!code) {
-            showError('{{call $.T "registration" "enter_code_error"}}', '{{call $.T "registration" "validation_error"}}');
-            return;
-        }
-        
-        try {
-            const response = await fetch('/api/v1/verify-email?token=' + code, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken
+            
+            // Don't check if username hasn't changed
+            if (username === lastCheckedUsername) return;
+            
+            // Update last checked username
+            lastCheckedUsername = username;
+            
+            try {
+                // URL-encode username to handle spaces properly
+                const encodedUsername = encodeURIComponent(username);
+                
+                // Show checking indicator
+                statusElement.innerHTML = `<span class="text-warning"><i class="bi bi-hourglass-split me-1"></i>${'{{call $.T "registration" "checking_availability"}}'}</span>`;
+                
+                const response = await fetch(`/api/v1/username/${encodedUsername}`, {
+                    method: 'HEAD',
+                    headers: {
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+                    }
+                });
+                
+                if (response.status === 204) {
+                    // Username is available
+                    statusElement.innerHTML = `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>${'{{call $.T "registration" "username_available"}}'}</span>`;
+                    usernameAvailable = true;
+                } else if (response.status === 409) {
+                    // Username is taken
+                    statusElement.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>${'{{call $.T "registration" "username_taken"}}'}</span>`;
+                    usernameAvailable = false;
+                } else {
+                    // Other error
+                    statusElement.innerHTML = `<span class="text-muted">${'{{call $.T "registration" "check_later"}}'}</span>`;
+                    usernameAvailable = false;
                 }
-            });
-            
-            if (response.ok) {
-                // Close modal and redirect to login
-                bootstrap.Modal.getInstance(document.getElementById('verificationModal')).hide();
-                showSuccess('{{call $.T "registration" "verification_success"}}', '{{call $.T "registration" "success"}}');
-                setTimeout(() => {
-                    window.location.href = '/login';
-                }, 2000);
-            } else {
-                const data = await response.json();
-                showError(data.message || '{{call $.T "registration" "verification_failed"}}', '{{call $.T "registration" "error"}}');
+            } catch (error) {
+                statusElement.innerHTML = `<span class="text-muted">${'{{call $.T "registration" "check_later"}}'}</span>`;
+                usernameAvailable = false;
             }
-        } catch (error) {
-            showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
         }
-    }
 
-    async function resendVerification() {
-        const email = document.getElementById('input-email').value;
-        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-        
-        try {
-            const response = await fetch('/api/v1/resend-verification', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken
-                },
-                body: JSON.stringify({ email: email })
-            });
-            
-            if (response.ok) {
-                showSuccess('{{call $.T "registration" "verification_resent"}}', '{{call $.T "registration" "success"}}');
-            } else {
-                const data = await response.json();
-                showError(data.message || '{{call $.T "registration" "resend_failed"}}', '{{call $.T "registration" "error"}}');
+        async function register() {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+            // Get form elements
+            const username = document.getElementById('input-username').value.trim();
+            const email = document.getElementById('input-email').value.trim();
+            const password = document.getElementById('input-password').value;
+            const passwordConfirm = document.getElementById('input-password-confirmation').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const usernameInput = document.getElementById('input-username');
+
+            // Basic validation
+            if (!username || !email || !password || !passwordConfirm) {
+                showError('{{call $.T "registration" "validation_all_fields_required"}}', '{{call $.T "registration" "validation_error"}}');
+                return;
             }
-        } catch (error) {
-            showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
+            
+            // Username validation
+            if (username.length < 3 || username.length > 40) {
+                showError('{{call $.T "registration" "validation_username_length"}}', '{{call $.T "registration" "validation_error"}}');
+                usernameInput.focus();
+                return;
+            }
+            
+            if (!usernameAvailable) {
+                // Check one last time before submission
+                try {
+                    const response = await fetch(`/api/v1/username/${encodeURIComponent(username)}`, {
+                        method: 'HEAD',
+                        headers: {
+                            'X-CSRF-Token': csrfToken
+                        }
+                    });
+                    
+                    if (response.status !== 204) {
+                        showError('{{call $.T "registration" "validation_username_unavailable"}}', '{{call $.T "registration" "validation_error"}}');
+                        usernameInput.focus();
+                        return;
+                    }
+                } catch (error) {
+                    showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
+                    return;
+                }
+            }
+
+            if (password !== passwordConfirm) {
+                showError('{{call $.T "registration" "validation_passwords_mismatch"}}', '{{call $.T "registration" "validation_error"}}');
+                return;
+            }
+            if (password.length < 8) {
+                showError('{{call $.T "registration" "validation_password_length"}}', '{{call $.T "registration" "validation_error"}}');
+                return;
+            }
+            
+            // Disable button during request
+            submitBtn.disabled = true;
+            document.getElementById('submitText').textContent = '{{call $.T "registration" "registering"}}';
+            document.getElementById('submitSpinner').classList.remove('d-none');
+            
+            try {
+                // Create payload with username
+                const postData = {
+                    email: email,
+                    password: password,
+                    username: username
+                };
+                
+                // Send request
+                const response = await fetch('/api/v1/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify(postData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Show verification modal on success
+                    const modal = new bootstrap.Modal(document.getElementById('verificationModal'));
+                    modal.show();
+                } else {
+                    // Handle specific backend errors
+                    if (data.message && data.message.includes('username')) {
+                        showError(data.message, '{{call $.T "registration" "registration_error"}}');
+                        usernameInput.focus();
+                    } else {
+                        showError(data.message || '{{call $.T "registration" "registration_failed"}}', '{{call $.T "registration" "registration_error"}}');
+                    }
+                }
+            } catch (error) {
+                showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
+            } finally {
+                submitBtn.disabled = false;
+                document.getElementById('submitText').textContent = '{{call $.T "registration" "create_account_button"}}';
+                document.getElementById('submitSpinner').classList.add('d-none');
+            }
         }
-    }
 
-    // Helper functions for showing messages
-    function showSuccess(message, title) {
-        // You can replace this with a toast notification library
-        alert(title + ': ' + message);
-    }
 
-    function showError(message, title) {
-        // You can replace this with a toast notification library
-        alert(title + ': ' + message);
-    }
+        async function verifyEmail() {
+            const code = document.getElementById('verificationCode').value;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+            
+            if (!code) {
+                showError('{{call $.T "registration" "enter_code_error"}}', '{{call $.T "registration" "validation_error"}}');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/v1/verify-email?token=' + code, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    }
+                });
+                
+                if (response.ok) {
+                    // Close modal and redirect to login
+                    bootstrap.Modal.getInstance(document.getElementById('verificationModal')).hide();
+                    showSuccess('{{call $.T "registration" "verification_success"}}', '{{call $.T "registration" "success"}}');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    const data = await response.json();
+                    showError(data.message || '{{call $.T "registration" "verification_failed"}}', '{{call $.T "registration" "error"}}');
+                }
+            } catch (error) {
+                showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
+            }
+        }
+
+        async function resendVerification() {
+            const email = document.getElementById('input-email').value;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+            
+            try {
+                const response = await fetch('/api/v1/resend-verification', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+                
+                if (response.ok) {
+                    showSuccess('{{call $.T "registration" "verification_resent"}}', '{{call $.T "registration" "success"}}');
+                } else {
+                    const data = await response.json();
+                    showError(data.message || '{{call $.T "registration" "resend_failed"}}', '{{call $.T "registration" "error"}}');
+                }
+            } catch (error) {
+                showError('{{call $.T "registration" "network_error"}}', '{{call $.T "registration" "connection_error"}}');
+            }
+        }
+
+        // Helper functions for showing messages
+        function showSuccess(message, title) {
+            // Temporary implementation - replace with toast notifications later
+            const toast = document.createElement('div');
+            toast.className = 'toast align-items-center text-bg-success border-0 show mb-3';
+            toast.setAttribute('role', 'alert');
+            toast.setAttribute('aria-live', 'assertive');
+            toast.setAttribute('aria-atomic', 'true');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <strong>${title}</strong>: ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            `;
+            
+            const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+            toastContainer.appendChild(toast);
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                const bsToast = bootstrap.Toast.getInstance(toast);
+                if (bsToast) bsToast.hide();
+            }, 5000);
+        }
+
+        function showError(message, title) {
+            // Temporary implementation - replace with toast notifications later
+            const toast = document.createElement('div');
+            toast.className = 'toast align-items-center text-bg-danger border-0 show mb-3';
+            toast.setAttribute('role', 'alert');
+            toast.setAttribute('aria-live', 'assertive');
+            toast.setAttribute('aria-atomic', 'true');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <strong>${title}</strong>: ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            `;
+            
+            const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+            toastContainer.appendChild(toast);
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                const bsToast = bootstrap.Toast.getInstance(toast);
+                if (bsToast) bsToast.hide();
+            }, 5000);
+        }
+
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(container);
+            return container;
+        }
+
+        // Initialize toast container
+        document.addEventListener('DOMContentLoaded', () => {
+            createToastContainer();
+        });
     </script>
 </body>
 </html>

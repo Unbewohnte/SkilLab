@@ -34,5 +34,14 @@
     "verification_success": "Ihre E-Mail-Adresse wurde erfolgreich bestätigt!",
     "verification_failed": "Die Bestätigung Ihrer E-Mail-Adresse ist fehlgeschlagen.",
     "verification_resent": "Der Bestätigungscode wurde erneut an Ihre E-Mail-Adresse gesendet.",
-    "resend_failed": "Das erneute Senden des Bestätigungscodes ist fehlgeschlagen."
+    "resend_failed": "Das erneute Senden des Bestätigungscodes ist fehlgeschlagen.",
+    "username": "Benutzername",
+    "username_placeholder": "Wählen Sie einen einzigartigen Benutzernamen",
+    "username_requirements": "3–40 Zeichen. Buchstaben, Zahlen, Unterstriche, Bindestriche und Unicode-Zeichen erlaubt.",
+    "checking_availability": "Verfügbarkeit wird geprüft...",
+    "username_available": "Verfügbar!",
+    "username_taken": "Bereits vergeben",
+    "check_later": "Später erneut prüfen",
+    "validation_username_length": "Der Benutzername muss 3–40 Zeichen lang sein",
+    "validation_username_unavailable": "Dieser Benutzername ist nicht verfügbar"
 }

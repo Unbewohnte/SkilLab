@@ -34,5 +34,14 @@
     "verification_success": "¡Tu correo electrónico ha sido verificado exitosamente!",
     "verification_failed": "No se pudo verificar tu correo electrónico.",
     "verification_resent": "El código de verificación ha sido reenviado a tu correo.",
-    "resend_failed": "No se pudo reenviar el código de verificación."
+    "resend_failed": "No se pudo reenviar el código de verificación.",
+    "username": "Nombre de usuario",
+    "username_placeholder": "Elige un nombre de usuario único",
+    "username_requirements": "3–40 caracteres. Se permiten letras, números, guiones bajos, guiones y caracteres Unicode.",
+    "checking_availability": "Comprobando disponibilidad...",
+    "username_available": "¡Disponible!",
+    "username_taken": "Ya está en uso",
+    "check_later": "Verifica más tarde",
+    "validation_username_length": "El nombre de usuario debe tener entre 3 y 40 caracteres",
+    "validation_username_unavailable": "Este nombre de usuario no está disponible"
 }

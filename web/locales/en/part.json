@@ -84,5 +84,7 @@
     "text_answer_instruction": "Type your answer below",
     "select_one_answer": "Select one answer",
     "select_all_correct_answers": "Select all correct answers",
-    "please_answer_all_questions": "Please answer all questions before submitting"
+    "please_answer_all_questions": "Please answer all questions before submitting",
+    "premium_member": "Premium Member",
+    "anonymous_user": "Anonymous User"
 }

@@ -34,5 +34,14 @@
     "verification_success": "Your email has been verified successfully!",
     "verification_failed": "Failed to verify your email.",
     "verification_resent": "Verification code has been resent to your email.",
-    "resend_failed": "Failed to resend verification code."
+    "resend_failed": "Failed to resend verification code.",
+    "username": "Username",
+    "username_placeholder": "Choose a unique username",
+    "username_requirements": "3–40 characters. Letters, numbers, underscores, hyphens, and Unicode characters allowed.",
+    "checking_availability": "Checking availability...",
+    "username_available": "Available!",
+    "username_taken": "Already taken",
+    "check_later": "Check again later",
+    "validation_username_length": "Username must be 3–40 characters long",
+    "validation_username_unavailable": "This username is not available"
 }

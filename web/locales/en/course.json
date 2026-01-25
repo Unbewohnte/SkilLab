@@ -32,5 +32,8 @@
     "unenroll_failed": "Failed to unenroll",
     "network_error": "Network error",
     "course_thumbnail_alt": "Course thumbnail",
-    "home": "Home"
+    "home": "Home",
+    "recent_enrollees": "Recent Enrollees",
+    "no_recent_enrollees": "No recent enrollees yet",
+    "premium": "Premium"
 }

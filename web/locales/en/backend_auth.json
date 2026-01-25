@@ -32,5 +32,10 @@
   "failed_to_update_email": "Failed to update email",
   "email_updated": "Email updated successfully",
   "email_test_failed": "Email test failed",
-  "test_email_sent": "Test email sent successfully"
+  "test_email_sent": "Test email sent successfully",
+  "invalid_username_format": "Username must be 3–40 characters and can only contain letters, numbers, underscores, hyphens, and Unicode characters.",
+  "username_already_taken": "This username is already taken. Please choose another one.",
+  "username_updated": "Your username has been successfully updated.",
+  "username_check_failed": "Failed to check username availability. Please try again later.",
+  "username_required": "Username is required."
 }

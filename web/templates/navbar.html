@@ -72,7 +72,7 @@
                     {{if .IsAuthenticated}}
                     <div class="d-flex align-items-center gap-3">
                         <a href="/users/{{.User.ID}}" class="text-white text-decoration-none fw-medium d-flex align-items-center gap-2">
-                            <span>{{.User.Email}}</span>
+                            <span>{{.User.Username}}</span>
                         </a>
                         <form id="logoutForm" action="/api/v1/logout" method="POST" class="d-inline">
                             <button type="submit" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2">

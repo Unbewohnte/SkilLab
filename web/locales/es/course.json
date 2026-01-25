@@ -32,5 +32,8 @@
     "unenroll_failed": "No se pudo dar de baja",
     "network_error": "Error de red",
     "course_thumbnail_alt": "Miniatura del curso",
-    "home": "Inicio"
+    "home": "Inicio",
+    "recent_enrollees": "Inscritos recientes",
+    "no_recent_enrollees": "Aún no hay inscritos recientes",
+    "premium": "Premium"
 }

@@ -1,0 +1,9 @@
+{
+  "failed_to_get_statistics": "Statistiken konnten nicht abgerufen werden",
+  "failed_to_get_activities": "Aktivitäten konnten nicht abgerufen werden",
+  "invalid_request": "Ungültige Anfrage",
+  "failed_to_log": "Aktion konnte nicht protokolliert werden",
+  "invalid_username_format": "Ungültiges Benutzernamenformat",
+  "username_already_taken": "Der Benutzername wird bereits von einem anderen Benutzer verwendet",
+  "failed_to_generate_username": "Es konnte kein eindeutiger Benutzername generiert werden"
+}

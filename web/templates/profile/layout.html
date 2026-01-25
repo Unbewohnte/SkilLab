@@ -27,12 +27,114 @@
 document.addEventListener('DOMContentLoaded', () => {
     const isOwnProfile = {{ .IsOwnProfile }};
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    let usernameAvailable = true;
+    let lastCheckedUsername = '';
+    
+    // Username availability checking
+    const usernameInput = document.getElementById('username');
+    if (usernameInput) {
+        usernameInput.addEventListener('input', checkUsernameAvailability);
+        
+        // Initial check if username already exists
+        if (usernameInput.value.trim() !== '') {
+            lastCheckedUsername = usernameInput.value.trim();
+            checkUsernameAvailability();
+        }
+    }
+    
+    async function checkUsernameAvailability() {
+        const username = usernameInput?.value.trim();
+        const statusElement = document.getElementById('usernameStatus');
+        
+        if (!username || username.length < 3) {
+            if (statusElement) statusElement.innerHTML = '';
+            usernameAvailable = false;
+            return;
+        }
+        
+        // Don't check if username hasn't changed
+        if (username === lastCheckedUsername) return;
+        
+        lastCheckedUsername = username;
+        
+        try {
+            // URL-encode username to handle spaces properly
+            const encodedUsername = encodeURIComponent(username);
+
+            if (statusElement) {
+                statusElement.innerHTML = `<span class="text-warning"><i class="bi bi-hourglass-split me-1"></i>{{call $.T "profile" "checking_availability"}}</span>`;
+            }
+            
+            const response = await fetch(`/api/v1/username/${encodeURIComponent(username)}`, {
+                method: 'HEAD',
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                }
+            });
+            
+            if (response.status === 204) {
+                // Username is available
+                if (statusElement) {
+                    statusElement.innerHTML = `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>{{call $.T "profile" "username_available"}}</span>`;
+                }
+                usernameAvailable = true;
+            } else if (response.status === 409) {
+                // Username is taken
+                if (statusElement) {
+                    statusElement.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>{{call $.T "profile" "username_taken"}}</span>`;
+                }
+                usernameAvailable = false;
+            } else {
+                // Other error
+                if (statusElement) {
+                    statusElement.innerHTML = `<span class="text-muted">{{call $.T "profile" "check_later"}}</span>`;
+                }
+                usernameAvailable = false;
+            }
+        } catch (error) {
+            if (statusElement) {
+                statusElement.innerHTML = `<span class="text-muted">{{call $.T "profile" "check_later"}}</span>`;
+            }
+            usernameAvailable = false;
+        }
+    }
     
     if (isOwnProfile) {
         // Edit Profile
         document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
             const email = document.getElementById('email').value;
+            const username = document.getElementById('username')?.value.trim();
             const isPremium = document.getElementById('isPremium').checked;
+            
+            // Validate username if provided
+            if (username) {
+                if (username.length < 3 || username.length > 40) {
+                    showError('{{call $.T "profile" "validation_username_length"}}', '{{call $.T "profile" "validation_error"}}');
+                    document.getElementById('username')?.focus();
+                    return;
+                }
+                
+                // Final check for availability
+                if (!usernameAvailable) {
+                    try {
+                        const response = await fetch(`/api/v1/username/${encodeURIComponent(username)}`, {
+                            method: 'HEAD',
+                            headers: {
+                                'X-CSRF-Token': csrfToken
+                            }
+                        });
+                        
+                        if (response.status !== 204) {
+                            showError('{{call $.T "profile" "validation_username_unavailable"}}', '{{call $.T "profile" "validation_error"}}');
+                            document.getElementById('username')?.focus();
+                            return;
+                        }
+                    } catch (error) {
+                        showError('{{call $.T "profile" "network_error"}}', '{{call $.T "profile" "connection_error"}}');
+                        return;
+                    }
+                }
+            }
             
             try {
                 const response = await fetch('/api/v1/users/me', {
@@ -43,18 +145,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     body: JSON.stringify({
                         email: email,
+                        username: username || null,
                         isPremium: isPremium
                     })
                 });
                 
                 if (response.ok) {
-                    window.location.reload();
+                    showSuccess('{{call $.T "profile" "profile_updated_success"}}', '{{call $.T "profile" "success"}}');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
                 } else {
                     const error = await response.json();
-                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                    showError(error.message || '{{call $.T "profile" "update_failed"}}', '{{call $.T "profile" "error"}}');
                 }
             } catch (error) {
-                alert('{{call $.T "profile" "update_failed"}}');
+                showError('{{call $.T "profile" "network_error"}}', '{{call $.T "profile" "connection_error"}}');
             }
         });
         
@@ -65,7 +171,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const confirmPassword = document.getElementById('confirmPassword').value;
             
             if (newPassword !== confirmPassword) {
-                alert('{{call $.T "profile" "passwords_mismatch"}}');
+                showError('{{call $.T "profile" "passwords_mismatch"}}', '{{call $.T "profile" "validation_error"}}');
+                return;
+            }
+            
+            if (newPassword.length < 8) {
+                showError('{{call $.T "profile" "validation_password_length"}}', '{{call $.T "profile" "validation_error"}}');
                 return;
             }
             
@@ -83,15 +194,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 
                 if (response.ok) {
-                    alert('{{call $.T "profile" "password_changed_success"}}');
+                    showSuccess('{{call $.T "profile" "password_changed_success"}}', '{{call $.T "profile" "success"}}');
                     document.getElementById('changePasswordForm').reset();
                     bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'))?.hide();
                 } else {
                     const error = await response.json();
-                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                    showError(error.message || '{{call $.T "profile" "password_change_failed"}}', '{{call $.T "profile" "error"}}');
                 }
             } catch (error) {
-                alert('{{call $.T "profile" "password_change_failed"}}');
+                showError('{{call $.T "profile" "network_error"}}', '{{call $.T "profile" "connection_error"}}');
             }
         });
         
@@ -114,22 +225,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 
                 if (response.ok) {
-                    alert('{{call $.T "profile" "email_updated_success"}}');
+                    showSuccess('{{call $.T "profile" "email_updated_success"}}', '{{call $.T "profile" "success"}}');
                     document.getElementById('updateEmailForm').reset();
                     bootstrap.Modal.getInstance(document.getElementById('updateEmailModal'))?.hide();
-                    window.location.reload();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
                 } else {
                     const error = await response.json();
-                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                    showError(error.message || '{{call $.T "profile" "email_update_failed"}}', '{{call $.T "profile" "error"}}');
                 }
             } catch (error) {
-                alert('{{call $.T "profile" "email_update_failed"}}');
+                showError('{{call $.T "profile" "network_error"}}', '{{call $.T "profile" "connection_error"}}');
             }
         });
         
         // Delete Account
         document.getElementById('confirmDeleteAccountBtn')?.addEventListener('click', async () => {
             const password = document.getElementById('deletePassword').value;
+            
+            if (!password || password.length < 8) {
+                showError('{{call $.T "profile" "validation_password_length"}}', '{{call $.T "profile" "validation_error"}}');
+                return;
+            }
             
             try {
                 const response = await fetch('/api/v1/users/me', {
@@ -144,16 +262,87 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 
                 if (response.ok) {
-                    alert('{{call $.T "profile" "account_deleted_success"}}');
-                    window.location.href = '/';
+                    showSuccess('{{call $.T "profile" "account_deleted_success"}}', '{{call $.T "profile" "success"}}');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
                 } else {
                     const error = await response.json();
-                    alert(`{{call $.T "profile" "error"}}: ${error.message}`);
+                    showError(error.message || '{{call $.T "profile" "account_delete_failed"}}', '{{call $.T "profile" "error"}}');
                 }
             } catch (error) {
-                alert('{{call $.T "profile" "account_delete_failed"}}');
+                showError('{{call $.T "profile" "network_error"}}', '{{call $.T "profile" "connection_error"}}');
             }
         });
+    }
+    
+    // Helper functions for showing messages
+    function showSuccess(message, title) {
+        // Create or get toast container
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(toastContainer);
+        }
+        
+        // Create toast
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-bg-success border-0 show mb-3';
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <strong>${title}</strong>: ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        
+        // Auto hide after 5 seconds
+        setTimeout(() => {
+            const bsToast = bootstrap.Toast.getInstance(toast);
+            if (bsToast) bsToast.hide();
+        }, 5000);
+    }
+
+    function showError(message, title) {
+        // Create or get toast container
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(toastContainer);
+        }
+        
+        // Create toast
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-bg-danger border-0 show mb-3';
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <strong>${title}</strong>: ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        
+        // Auto hide after 5 seconds
+        setTimeout(() => {
+            const bsToast = bootstrap.Toast.getInstance(toast);
+            if (bsToast) bsToast.hide();
+        }, 5000);
     }
 });
 </script>
@@ -167,6 +356,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     .text-decoration-none.text-danger:hover {
         color: #dc3545 !important;
+    }
+    
+    /* Toast container styling */
+    #toastContainer {
+        z-index: 9999;
+    }
+    
+    .toast {
+        min-width: 300px;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15);
+        border-radius: 0.5rem;
     }
 </style>
 {{ end }}

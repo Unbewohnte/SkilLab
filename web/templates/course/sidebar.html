@@ -138,5 +138,46 @@
         </div>
     </div>
 </div>
+
+<!-- Recent Enrollees with Usernames -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                <i class="bi bi-person-plus text-primary" style="font-size: 1.5rem;"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-0">{{call $.T "course" "recent_enrollees"}}</h2>
+        </div>
+        
+        {{ if .RecentEnrollees }}
+        <div class="list-group list-group-flush">
+            {{ range .RecentEnrollees }}
+            <a href="/users/{{ .User.ID }}" class="list-group-item list-group-item-action border-0 p-3 d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-0">
+                        {{ if .User.Username }}
+                            {{ .User.Username }}
+                        {{ else }}
+                            {{ slice .User.Email 0 (index .User.Email "@") }}@...
+                        {{ end }}
+                    </h6>
+                    <small class="text-muted">{{ .EnrolledAt.Format "02.01.2006" }}</small>
+                </div>
+                {{ if .User.IsPremium }}
+                <span class="badge bg-warning text-dark ms-2 flex-shrink-0">
+                    <i class="bi bi-star-fill me-1"></i> {{call $.T "course" "premium"}}
+                </span>
+                {{ end }}
+            </a>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="text-center py-4">
+            <i class="bi bi-person-plus text-muted" style="font-size: 2rem;"></i>
+            <p class="text-muted mt-3">{{call $.T "course" "no_recent_enrollees"}}</p>
+        </div>
+        {{ end }}
+    </div>
+</div>
 {{ end }}
 {{ end }}

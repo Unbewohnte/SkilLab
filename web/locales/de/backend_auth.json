@@ -32,5 +32,10 @@
   "failed_to_update_email": "E-Mail-Adresse konnte nicht aktualisiert werden",
   "email_updated": "E-Mail-Adresse erfolgreich aktualisiert",
   "email_test_failed": "E-Mail-Test fehlgeschlagen",
-  "test_email_sent": "Test-E-Mail erfolgreich gesendet"
+  "test_email_sent": "Test-E-Mail erfolgreich gesendet",
+  "invalid_username_format": "Der Benutzername muss 3–40 Zeichen lang sein und darf nur Buchstaben, Zahlen, Unterstriche, Bindestriche und Unicode-Zeichen enthalten.",
+  "username_already_taken": "Dieser Benutzername ist bereits vergeben. Bitte wählen Sie einen anderen.",
+  "username_updated": "Ihr Benutzername wurde erfolgreich aktualisiert.",
+  "username_check_failed": "Die Verfügbarkeit des Benutzernamens konnte nicht geprüft werden. Bitte versuchen Sie es später erneut.",
+  "username_required": "Benutzername ist erforderlich."
 }

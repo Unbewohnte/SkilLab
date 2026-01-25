@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -9,6 +10,7 @@ import (
 type User struct {
 	ID           uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	Email        string    `gorm:"uniqueIndex;not null"`
+	Username     *string   `gorm:"uniqueIndex;size:40"` // Nullable unique field for Unicode usernames
 	PasswordHash string    `gorm:"not null"`
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -28,8 +30,18 @@ type UserStatistics struct {
 
 type UserUpdate struct {
 	Email      string      `json:"email"`
-	FirstName  string      `json:"first_name"`
-	LastName   string      `json:"last_name"`
+	Username   *string     `json:"username"`
 	RoleIDs    []uuid.UUID `json:"roles"`
 	IsVerified bool        `json:"is_verified"`
 }
+
+const (
+	MinUsernameLength = 3
+	MaxUsernameLength = 40
+)
+
+var (
+	ErrInvalidUsername  = errors.New("username must be 3-40 characters long and contain only letters, numbers, underscores, hyphens, and Unicode characters")
+	ErrUsernameTaken    = errors.New("username is already taken")
+	ErrReservedUsername = errors.New("this username is reserved")
+)
