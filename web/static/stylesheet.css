@@ -558,3 +558,51 @@ footer {
         font-size: 0.875rem;
     }
 }
+
+/* Password Toggle Styles */
+.password-toggle-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 1px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    padding: 0.375rem 0.75rem;
+    background: transparent;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+    border-radius: 0 0.375rem 0.375rem 0;
+    transition: color 0.2s ease;
+}
+
+.password-toggle-btn:hover {
+    color: #0d6efd;
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.password-toggle-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Adjust input padding when toggle button is present */
+input[data-password-toggle-initialized] {
+    padding-right: 2.5rem !important;
+}
+
+/* For input-group scenarios */
+.input-group .password-toggle-btn {
+    z-index: 3;
+    border-radius: 0 0.375rem 0.375rem 0;
+    border: 1px solid #ced4da;
+    border-left: none;
+}
+
+.input-group .password-toggle-btn:hover {
+    background: #e9ecef;
+}
