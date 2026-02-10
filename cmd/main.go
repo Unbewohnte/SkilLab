@@ -77,6 +77,7 @@ func main() {
 		&domain.QuizQuestion{},
 		&domain.QuizOption{},
 		&domain.QuizSubmission{},
+		&domain.PasswordResetToken{},
 	}
 
 	if err := gormDB.AutoMigrate(models...); err != nil {

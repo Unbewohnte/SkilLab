@@ -60,6 +60,14 @@ var reservedUsernames = map[string]bool{
 	"register":  true,
 }
 
+func hashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return "", err
+	}
+	return string(hash), nil
+}
+
 func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest) (*domain.User, error) {
 	log.Printf("Starting registration for email: %s", req.Email)
 
@@ -76,7 +84,7 @@ func (s *UserService) Register(ctx context.Context, req *domain.RegisterRequest)
 
 	log.Printf("No existing user found, creating new user: %s", req.Email)
 
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	hashedPassword, err := hashPassword(req.Password)
 	if err != nil {
 		log.Printf("Error hashing password: %v", err)
 		return nil, err
@@ -593,5 +601,84 @@ func (s *UserService) GenerateUsernamesForExistingUsers(ctx context.Context) err
 	}
 
 	log.Printf("Completed generating usernames for existing users")
+	return nil
+}
+
+// RequestPasswordReset handles the password reset request
+func (s *UserService) RequestPasswordReset(ctx context.Context, email string) error {
+	// Get user by email
+	user, err := s.UserRepo.GetByEmail(ctx, email)
+	if err != nil || user == nil {
+		// Don't reveal if user exists - always return success for security
+		return nil
+	}
+
+	// Check if email is verified (using IsVerified field)
+	if !user.IsVerified {
+		return domain.ErrUserNotVerified
+	}
+
+	// Generate reset token (1 hour expiry)
+	token, err := s.TokenManager.GeneratePasswordResetToken(user.ID)
+	if err != nil {
+		return fmt.Errorf("failed to generate reset token: %w", err)
+	}
+
+	// Save token to database
+	expiresAt := time.Now().Add(1 * time.Hour)
+	if err := s.UserRepo.SavePasswordResetToken(ctx, user.ID, token, expiresAt); err != nil {
+		return fmt.Errorf("failed to save reset token: %w", err)
+	}
+
+	// Send password reset email
+	if s.EmailService != nil {
+		err = s.EmailService.SendTemplate(email, "password_reset", map[string]interface{}{
+			"username": user.Username,
+			"token":    token,
+			"appName":  "SkilLab",
+		})
+
+		if err != nil {
+			log.Printf("Failed to send password reset email: %v", err)
+			// Don't fail the request if email fails - token is still valid
+		}
+	}
+
+	return nil
+}
+
+// ResetPassword handles the actual password reset
+func (s *UserService) ResetPassword(ctx context.Context, token, newPassword string) error {
+	// Verify the reset token
+	userID, err := s.TokenManager.VerifyPasswordResetToken(token)
+	if err != nil {
+		if strings.Contains(err.Error(), "expired") || strings.Contains(err.Error(), "token is expired") {
+			return domain.ErrResetTokenExpired
+		}
+		return domain.ErrInvalidResetToken
+	}
+
+	// Validate new password
+	if len(newPassword) < 8 {
+		return domain.ErrInvalidPassword
+	}
+
+	// Hash new password
+	passwordHash, err := hashPassword(newPassword)
+	if err != nil {
+		return fmt.Errorf("failed to hash password: %w", err)
+	}
+
+	// Update password in database
+	if err := s.UserRepo.UpdatePassword(ctx, userID, passwordHash); err != nil {
+		return fmt.Errorf("failed to update password: %w", err)
+	}
+
+	// Invalidate the reset token
+	if err := s.UserRepo.InvalidatePasswordResetToken(ctx, token); err != nil {
+		log.Printf("Warning: Failed to invalidate reset token: %v", err)
+		// Don't fail the operation if we can't invalidate the token
+	}
+
 	return nil
 }

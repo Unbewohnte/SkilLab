@@ -216,6 +216,8 @@ func NewRouter(
 		publicAPI.POST("/logout", handlers.authHandler.Logout)
 		publicAPI.POST("/locale", handlers.localeHandler.SetLocale)
 		publicAPI.GET("/verify-email", handlers.authHandler.VerifyEmail)
+		publicAPI.POST("/forgot-password", handlers.authHandler.RequestPasswordReset)
+		publicAPI.POST("/reset-password", handlers.authHandler.ResetPassword)
 		publicAPI.POST("/resend-verification", handlers.authHandler.ResendVerificationEmail)
 		publicAPI.GET("/test-email", handlers.authHandler.TestEmail)
 		publicAPI.HEAD("/username/:username", handlers.authHandler.CheckUsernameAvailability)
@@ -306,6 +308,8 @@ func NewRouter(
 		public.GET("/courses/:courseId/files/:fileId", handlers.courseHandler.DownloadFile)
 		public.GET("/courses/:courseId/thumbnail", handlers.courseHandler.GetThumbnail)
 		public.GET("/courses/:courseId/parts/:partId", handlers.pageHandler.Part) // Enrollment protection is handled in the template
+		public.GET("/forgot-password", handlers.pageHandler.ForgotPassword)
+		public.GET("/reset-password", handlers.pageHandler.ResetPassword)
 	}
 
 	// Protected page routes (authenticated users with site.view)

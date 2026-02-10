@@ -37,5 +37,10 @@
   "username_already_taken": "This username is already taken. Please choose another one.",
   "username_updated": "Your username has been successfully updated.",
   "username_check_failed": "Failed to check username availability. Please try again later.",
-  "username_required": "Username is required."
+  "username_required": "Username is required.",
+  "password_reset_email_sent": "Password reset email sent successfully",
+  "invalid_reset_token": "Invalid password reset token",
+  "reset_token_expired": "Password reset token has expired",
+  "password_reset_failed": "Failed to reset password",
+  "password_reset_successful": "Password reset successful"
 }

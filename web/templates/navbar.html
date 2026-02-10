@@ -94,22 +94,6 @@
 </header>
 
 
-<div id="errorToast" class="error-toast" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="error-toast-content">
-        <div class="error-toast-icon">
-            <i class="bi bi-exclamation-circle"></i>
-        </div>
-        <div class="error-toast-body">
-            <h4 class="error-toast-title">{{call $.T "navbar" "error"}}</h4>
-            <p class="error-toast-message">{{call $.T "navbar" "error_occurred"}}</p>
-        </div>
-        <button type="button" class="error-toast-close" aria-label="Close">
-            <i class="bi bi-x-lg"></i>
-        </button>
-    </div>
-    <div class="error-toast-progress"></div>
-</div>
-
 <script>
     document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('logoutForm');

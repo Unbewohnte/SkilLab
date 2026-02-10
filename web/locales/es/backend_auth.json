@@ -37,5 +37,10 @@
   "username_already_taken": "Este nombre de usuario ya está en uso. Por favor, elige otro.",
   "username_updated": "Tu nombre de usuario se ha actualizado correctamente.",
   "username_check_failed": "No se pudo verificar la disponibilidad del nombre de usuario. Inténtalo de nuevo más tarde.",
-  "username_required": "El nombre de usuario es obligatorio."
+  "username_required": "El nombre de usuario es obligatorio.",
+  "password_reset_email_sent": "Correo electrónico de restablecimiento de contraseña enviado exitosamente",
+  "invalid_reset_token": "Token de restablecimiento de contraseña inválido",
+  "reset_token_expired": "El token de restablecimiento de contraseña ha expirado",
+  "password_reset_failed": "Error al restablecer la contraseña",
+  "password_reset_successful": "Contraseña restablecida exitosamente"
 }

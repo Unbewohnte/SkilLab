@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"Unbewohnte/SkilLab/internal/domain"
@@ -192,4 +193,58 @@ func (tm *TokenManager) ValidateCSRFToken(tokenString string, userID uuid.UUID) 
 func (tm *TokenManager) GetCSRFToken() string {
 	// This will be set in middleware
 	return ""
+}
+
+// GeneratePasswordResetToken generates a JWT token for password reset
+func (tm *TokenManager) GeneratePasswordResetToken(userID uuid.UUID) (string, error) {
+	claims := jwt.MapClaims{
+		"sub": userID.String(),
+		"typ": "reset",
+		"exp": time.Now().Add(1 * time.Hour).Unix(),
+		"iat": time.Now().Unix(),
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return token.SignedString(tm.accessSecret)
+}
+
+// VerifyPasswordResetToken verifies and extracts user ID from reset token
+func (tm *TokenManager) VerifyPasswordResetToken(tokenString string) (uuid.UUID, error) {
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+		}
+		return tm.accessSecret, nil
+	})
+
+	if err != nil {
+		// Check for expiration error
+		if strings.Contains(err.Error(), "token is expired") {
+			return uuid.Nil, fmt.Errorf("token is expired")
+		}
+		return uuid.Nil, fmt.Errorf("invalid token: %w", err)
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok || !token.Valid {
+		return uuid.Nil, fmt.Errorf("invalid token claims")
+	}
+
+	// Verify token type
+	if typ, ok := claims["typ"].(string); !ok || typ != "reset" {
+		return uuid.Nil, fmt.Errorf("invalid token type")
+	}
+
+	// Extract user ID
+	sub, ok := claims["sub"].(string)
+	if !ok {
+		return uuid.Nil, fmt.Errorf("invalid user ID in token")
+	}
+
+	userID, err := uuid.Parse(sub)
+	if err != nil {
+		return uuid.Nil, fmt.Errorf("invalid user ID format: %w", err)
+	}
+
+	return userID, nil
 }

@@ -387,3 +387,50 @@ func (h *AuthHandler) CheckUsernameAvailability(c *gin.Context) {
 		c.Status(http.StatusConflict) // 409 Conflict = taken
 	}
 }
+
+// RequestPasswordReset handles POST /api/v1/forgot-password
+func (h *AuthHandler) RequestPasswordReset(c *gin.Context) {
+	var req domain.PasswordResetRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request")
+		return
+	}
+
+	err := h.userService.RequestPasswordReset(c.Request.Context(), req.Email)
+	if err != nil {
+		if errors.Is(err, domain.ErrUserNotVerified) {
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "email_not_verified")
+			return
+		}
+		// For security, don't reveal if email exists or not
+		// Always return success even if user doesn't exist
+	}
+
+	// Always return success for security (prevent email enumeration)
+	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "password_reset_email_sent")
+}
+
+// ResetPassword handles POST /api/v1/reset-password
+func (h *AuthHandler) ResetPassword(c *gin.Context) {
+	var req domain.PasswordResetConfirm
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_request")
+		return
+	}
+
+	err := h.userService.ResetPassword(c.Request.Context(), req.Token, req.Password)
+	if err != nil {
+		if errors.Is(err, domain.ErrInvalidResetToken) {
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "invalid_reset_token")
+		} else if errors.Is(err, domain.ErrResetTokenExpired) {
+			ErrorResponseTranslated(c, http.StatusBadRequest, "backend_auth", "reset_token_expired")
+		} else {
+			ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "password_reset_failed")
+		}
+		return
+	}
+
+	SuccessResponseTranslated(c, gin.H{}, "backend_auth", "password_reset_successful")
+}

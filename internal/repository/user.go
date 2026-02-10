@@ -34,6 +34,10 @@ type UserRepository interface {
 	GetByUsername(ctx context.Context, username string) (*domain.User, error)
 	UsernameExists(ctx context.Context, username string) (bool, error)
 	GetUsersWithoutUsernames(ctx context.Context) ([]domain.User, error)
+	SavePasswordResetToken(ctx context.Context, userID uuid.UUID, token string, expiresAt time.Time) error
+	GetPasswordResetToken(ctx context.Context, token string) (*domain.PasswordResetToken, error)
+	InvalidatePasswordResetToken(ctx context.Context, token string) error
+	CleanupExpiredResetTokens(ctx context.Context) error
 }
 
 type userRepository struct {
@@ -306,4 +310,52 @@ func (r *userRepository) GetUsersWithoutUsernames(ctx context.Context) ([]domain
 		return nil, err
 	}
 	return users, nil
+}
+
+// SavePasswordResetToken saves a new password reset token
+func (r *userRepository) SavePasswordResetToken(ctx context.Context, userID uuid.UUID, token string, expiresAt time.Time) error {
+	resetToken := domain.PasswordResetToken{
+		UserID:    userID,
+		Token:     token,
+		ExpiresAt: expiresAt,
+		Used:      false,
+	}
+	return r.db.WithContext(ctx).Create(&resetToken).Error
+}
+
+// GetPasswordResetToken retrieves and validates a reset token
+func (r *userRepository) GetPasswordResetToken(ctx context.Context, token string) (*domain.PasswordResetToken, error) {
+	var resetToken domain.PasswordResetToken
+	err := r.db.WithContext(ctx).
+		Where("token = ? AND used = false", token).
+		First(&resetToken).Error
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, domain.ErrInvalidResetToken
+		}
+		return nil, err
+	}
+
+	// Check if token is expired
+	if time.Now().After(resetToken.ExpiresAt) {
+		return nil, domain.ErrResetTokenExpired
+	}
+
+	return &resetToken, nil
+}
+
+// InvalidatePasswordResetToken marks a token as used
+func (r *userRepository) InvalidatePasswordResetToken(ctx context.Context, token string) error {
+	return r.db.WithContext(ctx).
+		Model(&domain.PasswordResetToken{}).
+		Where("token = ?", token).
+		Update("used", true).Error
+}
+
+// CleanupExpiredResetTokens removes expired tokens (optional cleanup)
+func (r *userRepository) CleanupExpiredResetTokens(ctx context.Context) error {
+	return r.db.WithContext(ctx).
+		Where("expires_at < ? AND used = false", time.Now()).
+		Delete(&domain.PasswordResetToken{}).Error
 }

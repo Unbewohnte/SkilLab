@@ -37,5 +37,10 @@
   "username_already_taken": "このユーザー名はすでに使用されています。別のものを選択してください。",
   "username_updated": "ユーザー名が正常に更新されました。",
   "username_check_failed": "ユーザー名の利用可否を確認できませんでした。後でもう一度お試しください。",
-  "username_required": "ユーザー名は必須です。"
+  "username_required": "ユーザー名は必須です。",
+  "password_reset_email_sent": "パスワードリセットメールを正常に送信しました",
+  "invalid_reset_token": "無効なパスワードリセットトークン",
+  "reset_token_expired": "パスワードリセットトークンの有効期限が切れています",
+  "password_reset_failed": "パスワードのリセットに失敗しました",
+  "password_reset_successful": "パスワードが正常にリセットされました"
 }

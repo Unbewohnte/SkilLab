@@ -622,3 +622,27 @@ func (h *PageHandler) AdminPanel(c *gin.Context) {
 
 	c.HTML(http.StatusOK, "admin", templateCtx)
 }
+
+// ForgotPassword renders the forgot password page
+func (h *PageHandler) ForgotPassword(c *gin.Context) {
+	// This page doesn't require authentication
+	ctx := h.baseContext(c)
+	ctx["Title"] = GetTranslatedMessage(c, "login", "forgot_password")
+
+	c.HTML(http.StatusOK, "forgotPassword", ctx)
+}
+
+// ResetPassword renders the reset password page with token validation
+func (h *PageHandler) ResetPassword(c *gin.Context) {
+	token := c.Query("token")
+	if token == "" {
+		c.Redirect(http.StatusTemporaryRedirect, "/forgot-password")
+		return
+	}
+
+	ctx := h.baseContext(c)
+	ctx["Title"] = GetTranslatedMessage(c, "login", "reset_password")
+	ctx["Token"] = token
+
+	c.HTML(http.StatusOK, "resetPassword", ctx)
+}

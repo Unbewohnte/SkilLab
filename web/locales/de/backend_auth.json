@@ -37,5 +37,10 @@
   "username_already_taken": "Dieser Benutzername ist bereits vergeben. Bitte wählen Sie einen anderen.",
   "username_updated": "Ihr Benutzername wurde erfolgreich aktualisiert.",
   "username_check_failed": "Die Verfügbarkeit des Benutzernamens konnte nicht geprüft werden. Bitte versuchen Sie es später erneut.",
-  "username_required": "Benutzername ist erforderlich."
+  "username_required": "Benutzername ist erforderlich.",
+  "password_reset_email_sent": "Passwort-Reset-E-Mail erfolgreich gesendet",
+  "invalid_reset_token": "Ungültiger Passwort-Reset-Token",
+  "reset_token_expired": "Passwort-Reset-Token ist abgelaufen",
+  "password_reset_failed": "Passwort zurücksetzen fehlgeschlagen",
+  "password_reset_successful": "Passwort erfolgreich zurückgesetzt"
 }

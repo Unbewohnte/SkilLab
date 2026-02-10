@@ -565,3 +565,88 @@ footer .border-white-10 {
     border-color: var(--input-border) !important;
     color: var(--dark) !important;
 }
+
+/* Toast Notifications - Dark Theme */
+[data-theme="dark"] .toast-notification {
+    background: var(--card-bg);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    border-left: 4px solid transparent;
+}
+
+[data-theme="dark"] .toast-icon {
+    background: var(--input-bg);
+}
+
+[data-theme="dark"] .toast-title {
+    color: var(--dark);
+}
+
+[data-theme="dark"] .toast-message {
+    color: var(--text-muted);
+}
+
+[data-theme="dark"] .toast-close {
+    color: var(--text-muted);
+}
+
+[data-theme="dark"] .toast-close:hover {
+    background-color: var(--input-bg);
+    color: var(--dark);
+}
+
+[data-theme="dark"] .toast-progress {
+    background: var(--input-border);
+}
+
+/* Toast Colors - Dark Theme */
+[data-theme="dark"] .toast-success {
+    border-left-color: #34d399;
+}
+
+[data-theme="dark"] .toast-success .toast-icon {
+    background: rgba(52, 211, 153, 0.15);
+    color: #34d399;
+}
+
+[data-theme="dark"] .toast-success .toast-progress {
+    background: rgba(52, 211, 153, 0.3);
+}
+
+[data-theme="dark"] .toast-danger {
+    border-left-color: #f87171;
+}
+
+[data-theme="dark"] .toast-danger .toast-icon {
+    background: rgba(248, 113, 113, 0.15);
+    color: #f87171;
+}
+
+[data-theme="dark"] .toast-danger .toast-progress {
+    background: rgba(248, 113, 113, 0.3);
+}
+
+[data-theme="dark"] .toast-warning {
+    border-left-color: #fbbf24;
+}
+
+[data-theme="dark"] .toast-warning .toast-icon {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .toast-warning .toast-progress {
+    background: rgba(251, 191, 36, 0.3);
+}
+
+[data-theme="dark"] .toast-info {
+    border-left-color: #60a5fa;
+}
+
+[data-theme="dark"] .toast-info .toast-icon {
+    background: rgba(96, 165, 250, 0.15);
+    color: #60a5fa;
+}
+
+[data-theme="dark"] .toast-info .toast-progress {
+    background: rgba(96, 165, 250, 0.3);
+}

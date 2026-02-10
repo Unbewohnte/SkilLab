@@ -45,3 +45,14 @@ var (
 	ErrUsernameTaken    = errors.New("username is already taken")
 	ErrReservedUsername = errors.New("this username is reserved")
 )
+
+// PasswordResetToken represents a password reset token
+type PasswordResetToken struct {
+	ID        uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()"`
+	UserID    uuid.UUID `gorm:"type:uuid;not null;index"`
+	Token     string    `gorm:"type:text;not null;uniqueIndex"`
+	ExpiresAt time.Time `gorm:"type:timestamp;not null;index"`
+	Used      bool      `gorm:"type:boolean;default:false"`
+	CreatedAt time.Time `gorm:"type:timestamp;default:CURRENT_TIMESTAMP"`
+	User      User      `gorm:"foreignKey:UserID"`
+}
