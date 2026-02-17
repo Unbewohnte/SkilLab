@@ -8,7 +8,7 @@
             </div>
             <div class="modal-body py-4">
                 <div class="text-center mb-4">
-                    <div class="bg-danger bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
+                    <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex mb-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                         <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2.5rem;"></i>
                     </div>
                     <h4 class="fw-bold mb-3">{{call $.T "part" "delete_confirm"}}</h4>
@@ -33,7 +33,7 @@
                 <div class="bg-light rounded-4 p-3">
                     <h5 class="fw-bold mb-3">{{call $.T "part" "part_details"}}:</h5>
                     <div class="d-flex align-items-center mb-2">
-                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2" style="width: 28px; height: 28px;">
+                        <div class="bg-primary bg-opacity-10 rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
                             <span class="text-primary fw-bold">{{ .Part.Order }}</span>
                         </div>
                         <span class="fw-medium">{{ .Part.Title }}</span>

@@ -2,7 +2,7 @@
 <div class="card border-0 shadow-sm mb-4" id="testCasesSection" {{ if ne .Part.Type "coding" }}style="display: none;"{{ end }}>
     <div class="card-body p-4">
         <div class="d-flex align-items-center mb-4">
-            <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+            <div class="bg-info bg-opacity-10 rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                 <i class="bi bi-clipboard2-check text-info" style="font-size: 1.5rem;"></i>
             </div>
             <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "test_files"}}</h2>
@@ -16,7 +16,7 @@
                 {{ range .Part.Files }}
                 <div class="card border-0 bg-light mb-3 file-item" data-id="{{ .ID }}">
                     <div class="card-body p-3 d-flex align-items-center">
-                        <div class="bg-light rounded-3 p-2 me-3" style="width: 40px; height: 40px;">
+                        <div class="bg-light rounded-3 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
                             <i class="bi bi-file-earmark-text text-primary"></i>
                         </div>
                         <div class="flex-grow-1">
@@ -54,7 +54,7 @@
         </div>
         <div id="fileUploadError" class="alert alert-danger d-none mt-3"></div>
         <div class="d-flex align-items-center mb-4">
-            <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+            <div class="bg-info bg-opacity-10 rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                 <i class="bi bi-clipboard2-check text-info" style="font-size: 1.5rem;"></i>
             </div>
             <h2 class="h3 fw-bold mb-0">{{call $.T "partEdit" "test_cases"}}</h2>
