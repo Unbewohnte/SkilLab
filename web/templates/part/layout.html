@@ -212,6 +212,107 @@ document.addEventListener('DOMContentLoaded', () => {
         
         return '{{call $.T "part" "anonymous_user"}}';
     }
+
+       // Display test results for coding parts
+    function displayTestResults(responseData) {
+        const container = document.getElementById('resultsContainer');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        if (responseData.error) {
+            container.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-circle me-2"></i>${responseData.error}
+                </div>
+            `;
+        } else {
+            const result = responseData.result || responseData;
+            const passed = result.Passed;
+            const score = result.Score || 0;
+            const totalCount = result.Details?.length || 0;
+            const passedCount = result.Details?.filter(t => t.Passed).length || 0;
+            
+            let resultsHTML = `
+                <div class="alert alert-${passed ? 'success' : 'danger'}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-${passed ? 'check' : 'x'}-circle me-2"></i>
+                            <strong>${passed ? (result.SummaryMessage || '{{call $.T "part" "all_tests_passed"}}') 
+                                : (result.StatusMessage || '{{call $.T "part" "some_tests_failed"}}')}</strong>
+                        </div>
+                        <span>{{call $.T "part" "score"}}: ${score}/${totalCount}</span>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <h5>{{call $.T "part" "summary"}}:</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{call $.T "part" "test_cases"}}:</span>
+                            <span>${passedCount}/${totalCount}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{call $.T "part" "execution_time"}}:</span>
+                            <span>${result.ExecutionTime || 0} ms</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{call $.T "part" "memory_usage"}}:</span>
+                            <span>${result.MemoryUsage || 0} MB</span>
+                        </li>
+                    </ul>
+                </div>
+            `;
+            
+            if (result.Details && result.Details.length > 0) {
+                resultsHTML += `<div class="mt-4"><h5>{{call $.T "part" "details"}}:</h5>`;
+                
+                result.Details.forEach((test, index) => {
+                    resultsHTML += `
+                        <div class="card mb-2">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span>{{call $.T "part" "test_case"}} #${index + 1}</span>
+                                <span class="badge bg-${test.Passed ? 'success' : 'danger'}">
+                                    ${test.Passed ? '{{call $.T "part" "passed"}}' : '{{call $.T "part" "failed"}}'}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>{{call $.T "part" "input"}}:</h6>
+                                        <pre class="bg-light p-2">${test.Input || ''}</pre>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>{{call $.T "part" "expected_output"}}:</h6>
+                                        <pre class="bg-light p-2">${test.Expected || ''}</pre>
+                                    </div>
+                                </div>
+                                ${test.Passed ? '' : `
+                                <div class="mt-2">
+                                    <h6>{{call $.T "part" "actual_output"}}:</h6>
+                                    <pre class="bg-light p-2 text-danger">${test.Actual || ''}</pre>
+                                </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                resultsHTML += `</div>`;
+            }
+            
+            container.innerHTML = resultsHTML;
+        }
+        
+        const testResults = document.getElementById('testResults');
+        if (testResults) {
+            testResults.classList.remove('d-none');
+            testResults.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+    }
     
     // Display quiz results
     function displayQuizResults(responseData) {

@@ -333,62 +333,6 @@ footer {
 }
 
 /* ============================================
-   TOAST COLORS - LIGHT THEME (DEFAULT)
-   ============================================ */
-
-.toast-success {
-  border-left-color: #059669;
-}
-
-.toast-success .toast-icon {
-  background: rgba(5, 150, 105, 0.1);
-  color: #059669;
-}
-
-.toast-success .toast-progress {
-  background: rgba(5, 150, 105, 0.2);
-}
-
-.toast-danger {
-  border-left-color: #DC2626;
-}
-
-.toast-danger .toast-icon {
-  background: rgba(220, 38, 38, 0.1);
-  color: #DC2626;
-}
-
-.toast-danger .toast-progress {
-  background: rgba(220, 38, 38, 0.2);
-}
-
-.toast-warning {
-  border-left-color: #D97706;
-}
-
-.toast-warning .toast-icon {
-  background: rgba(217, 119, 6, 0.1);
-  color: #D97706;
-}
-
-.toast-warning .toast-progress {
-  background: rgba(217, 119, 6, 0.2);
-}
-
-.toast-info {
-  border-left-color: #5B21B6;
-}
-
-.toast-info .toast-icon {
-  background: rgba(91, 33, 182, 0.1);
-  color: #5B21B6;
-}
-
-.toast-info .toast-progress {
-  background: rgba(91, 33, 182, 0.2);
-}
-
-/* ============================================
    RESPONSIVE ADJUSTMENTS
    ============================================ */
 
