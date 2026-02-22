@@ -184,7 +184,7 @@ function setupUserFormSubmission() {
                     alertDiv.innerHTML = `
                         <div class="d-flex align-items-center">
                             <i class="bi bi-check-circle-fill me-2"></i>
-                            <div>${{call $.T "admin" "user_deleted_success"}}: ${displayName}</div>
+                            <div>{{call $.T "admin" "user_deleted_success"}}: ${displayName}</div>
                             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     `;

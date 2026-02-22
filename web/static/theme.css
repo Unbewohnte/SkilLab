@@ -1544,3 +1544,199 @@ input[data-password-toggle-initialized] {
     margin-left: 0;
   }
 }
+
+
+/* ============================================
+   ADMIN SIDEBAR - Layout & Theme Support
+   ============================================ */
+
+.admin-sidebar {
+  background-color: var(--card-bg) !important;
+  border-right: 1px solid var(--input-border) !important;
+  min-height: calc(100vh - 200px);
+  height: auto !important;
+  padding-bottom: 2rem;
+  transition: var(--transition);
+}
+
+.admin-sidebar .sidebar-content {
+  position: sticky;
+  top: 5rem;
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+}
+
+.admin-sidebar .nav-link {
+  color: var(--dark) !important;
+  padding: 0.75rem 1rem !important;
+  margin-bottom: 0.25rem;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.admin-sidebar .nav-link:hover {
+  background-color: var(--badge-bg) !important;
+  color: var(--primary) !important;
+}
+
+.admin-sidebar .nav-link.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+  color: white !important;
+  box-shadow: 0 4px 6px -1px var(--primary-glow);
+}
+
+.sidebar-divider {
+  border-color: var(--input-border) !important;
+  margin: 0 1rem 1.5rem 1rem !important;
+  opacity: 0.5;
+}
+
+.admin-main-content {
+  min-height: calc(100vh - 200px);
+  padding: 2rem;
+  background-color: var(--light);
+}
+
+.admin-page-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--input-border);
+}
+
+[data-theme="dark"] .admin-sidebar {
+  background-color: var(--card-bg) !important;
+  border-right-color: var(--input-border) !important;
+}
+
+[data-theme="dark"] .admin-sidebar .nav-link {
+  color: var(--dark) !important;
+}
+
+[data-theme="dark"] .admin-sidebar .nav-link:hover {
+  background-color: rgba(139, 92, 246, 0.1) !important;
+  color: var(--primary-light) !important;
+}
+
+[data-theme="dark"] .admin-sidebar .nav-link.active {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary)) !important;
+  color: white !important;
+}
+
+[data-theme="dark"] .sidebar-divider {
+  border-color: var(--input-border) !important;
+}
+
+[data-theme="dark"] .admin-main-content {
+  background-color: var(--light);
+}
+
+/* ============================================
+   BOOTSTRAP UTILITY CLASS OVERRIDES
+   ============================================ */
+
+.bg-primary {
+  background-color: var(--primary) !important;
+}
+
+[data-theme="dark"] .bg-primary {
+  background-color: var(--primary-dark) !important;
+}
+
+.bg-success {
+  background-color: var(--success) !important;
+}
+
+.bg-danger {
+  background-color: var(--danger) !important;
+}
+
+.bg-warning {
+  background-color: var(--warning) !important;
+}
+
+.bg-info {
+  background-color: var(--info) !important;
+}
+
+.text-primary {
+  color: var(--primary) !important;
+}
+
+[data-theme="dark"] .text-primary {
+  color: var(--primary-light) !important;
+}
+
+.text-success {
+  color: var(--success) !important;
+}
+
+.text-danger {
+  color: var(--danger) !important;
+}
+
+.text-warning {
+  color: var(--warning) !important;
+}
+
+.border-primary {
+  border-color: var(--primary) !important;
+}
+
+/* ============================================
+   FORM TEXT & LABELS - Dark Theme Fix
+   ============================================ */
+
+.form-text {
+  color: var(--text-muted) !important;
+  font-size: 0.875rem;
+}
+
+[data-theme="dark"] .form-text {
+  color: var(--text-muted) !important;
+  opacity: 0.8;
+}
+
+.form-label {
+  color: var(--dark) !important;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.form-control::placeholder,
+.form-select::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.7;
+}
+
+[data-theme="dark"] .form-control::placeholder,
+[data-theme="dark"] .form-select::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.6;
+}
+
+/* ============================================
+   FORM SELECT DROPDOWN - Dark Theme Fix
+   ============================================ */
+
+.form-select {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  color: var(--dark) !important;
+}
+
+.form-select option {
+  background-color: #ffffff !important;
+  color: #212529 !important;
+}
+
+[data-theme="dark"] .form-select {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  color: var(--dark) !important;
+}
+
+[data-theme="dark"] .form-select option {
+  background-color: var(--input-bg) !important;
+  color: var(--dark) !important;
+}

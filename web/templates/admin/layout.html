@@ -1,13 +1,34 @@
 {{ define "admin/layout" }}
-{{ template "header" . }}
-<body class="w-100 h-100">
+<!DOCTYPE html>
+<html lang="{{.Locale}}" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkilLab - {{call $.T "admin" "admin_panel"}}</title>
+    <link rel="shortcut icon" href="/static/images/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/static/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/bootstrap/css/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/stylesheet.css">
+    <link rel="stylesheet" href="/static/theme.css">
+    <link rel="stylesheet" href="/static/styles/admin/main.css">
+    <link rel="stylesheet" href="/static/styles/admin/dashboard.css">
+    <link rel="stylesheet" href="/static/styles/admin/users.css">
+    <script src="/static/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <meta name="csrf-token" content="{{.CSRFToken}}">
+</head>
+
+<body class="w-100">
     {{ template "navbar" . }}
     
     <div class="container-fluid">
         <div class="row">
             {{ template "admin/sidebar" . }}
             
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 admin-main-content">
+                <div class="admin-page-header">
+                    <h1 class="h2">{{call $.T "admin" "admin_panel"}}</h1>
+                </div>
+                
                 <div class="tab-content">
                     {{ template "admin/tabs/dashboard" . }}
                     {{ template "admin/tabs/users" . }}
@@ -20,17 +41,74 @@
     
     {{ template "admin/modals/edit_user" . }}
     {{ template "admin/modals/delete_user" . }}
-    
     {{ template "footer" . }}
-    <div id="sidebarOverlay"></div>
-
-    <div id="usersData" class="d-none">{{ .UsersJSON }}</div>
     
-    <!-- External CSS -->
-    <link rel="stylesheet" href="/static/styles/admin/main.css">
-    <link rel="stylesheet" href="/static/styles/admin/dashboard.css">
-    <link rel="stylesheet" href="/static/styles/admin/users.css">
+    <div id="sidebarOverlay"></div>
+    <div id="usersData" class="d-none">{{ .UsersJSON }}</div>
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <script src="/static/scripts/admin/main.js"></script>
+    <script src="/static/scripts/admin/dashboard.js"></script>
+    <script src="/static/scripts/admin/users.js"></script>
+    <script src="/static/scripts/admin/courses.js"></script>
+    <script src="/static/scripts/admin/content.js"></script>
+    <script src="/static/scripts/toast.js"></script>
 </body>
+
+
+<style>
+    /* ============================================
+ADMIN SIDEBAR - Fixed Positioning
+============================================ */
+.admin-sidebar {
+    background-color: var(--card-bg) !important;
+    border-right: 1px solid var(--input-border) !important;
+    min-height: calc(100vh - 200px);
+    height: auto !important;
+    padding-bottom: 2rem;
+    transition: var(--transition);
+    /* FIX: Add margin-top to clear navbar */
+    margin-top: 4rem;
+    /* FIX: Ensure proper z-index stacking */
+    z-index: 100;
+    position: relative;
+}
+
+.admin-sidebar .sidebar-content {
+    /* FIX: Adjust sticky top to account for navbar + margin */
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 10rem);
+    overflow-y: auto;
+}
+
+/* FIX: Ensure navbar stays on top */
+.navbar {
+    z-index: 1030 !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+/* Add padding to body to account for fixed navbar */
+body {
+    padding-top: 4rem;
+}
+
+/* Ensure footer stays below content */
+footer {
+    position: relative;
+    z-index: 100;
+    margin-top: auto;
+}
+
+/* Dark theme support */
+[data-theme="dark"] .admin-sidebar {
+    background-color: var(--card-bg) !important;
+    border-right-color: var(--input-border) !important;
+}
+</style>
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
