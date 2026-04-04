@@ -1740,3 +1740,86 @@ input[data-password-toggle-initialized] {
   background-color: var(--input-bg) !important;
   color: var(--dark) !important;
 }
+
+/* ============================================
+   ICON CONTAINER FIX - bg-opacity-10 Visibility
+   ============================================ */
+
+/* Light Theme - Make opacity background more visible */
+.bg-primary.bg-opacity-10 {
+  background-color: rgba(91, 33, 182, 0.12) !important;
+}
+
+[data-theme="dark"] .bg-primary.bg-opacity-10 {
+  background-color: rgba(139, 92, 246, 0.2) !important;
+}
+
+/* Ensure text-primary has proper contrast */
+.text-primary {
+  color: var(--primary) !important;
+}
+
+[data-theme="dark"] .text-primary {
+  color: var(--primary-light) !important;
+}
+
+/* Icon container specific styling */
+.bg-primary.bg-opacity-10.rounded-circle {
+  border: 1px solid rgba(91, 33, 182, 0.15);
+}
+
+[data-theme="dark"] .bg-primary.bg-opacity-10.rounded-circle {
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+/* Icon inside opacity containers */
+.bg-primary.bg-opacity-10 i {
+  color: var(--primary) !important;
+}
+
+[data-theme="dark"] .bg-primary.bg-opacity-10 i {
+  color: var(--primary-light) !important;
+}
+
+/* Alternative: Direct icon container class for consistency */
+.icon-container-primary {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--badge-bg) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(91, 33, 182, 0.15);
+}
+
+.icon-container-primary i {
+  color: var(--primary) !important;
+  font-size: 1.8rem;
+}
+
+[data-theme="dark"] .icon-container-primary {
+  background-color: rgba(139, 92, 246, 0.2) !important;
+  border-color: rgba(139, 92, 246, 0.3);
+}
+
+[data-theme="dark"] .icon-container-primary i {
+  color: var(--primary-light) !important;
+}
+
+/* Fix for all opacity utility classes */
+.bg-opacity-10 {
+  background-color: rgba(91, 33, 182, 0.12) !important;
+}
+
+[data-theme="dark"] .bg-opacity-10 {
+  background-color: rgba(139, 92, 246, 0.2) !important;
+}
+
+.bg-opacity-25 {
+  background-color: rgba(91, 33, 182, 0.25) !important;
+}
+
+[data-theme="dark"] .bg-opacity-25 {
+  background-color: rgba(139, 92, 246, 0.35) !important;
+}
