@@ -12,22 +12,26 @@
             <div class="mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <label for="codeEditor" class="form-label fw-medium">{{call $.T "part" "your_code"}}:</label>
-                    <a href="#" class="text-primary fw-medium text-decoration-none">{{call $.T "part" "example_solution"}}</a>
+                    <a href="#" class="text-primary fw-medium text-decoration-none d-flex align-items-center gap-1" id="toggleEditorTheme">
+                        <i class="bi bi-brightness-high"></i>
+                    </a>
                 </div>
+
                 <div class="border rounded-3 overflow-hidden">
-                    <textarea class="form-control font-monospace border-0" 
+                    <textarea class="d-none" 
                               id="codeEditor" 
+                              name="code"
                               rows="15" 
-                              placeholder="{{call $.T "part" "code_placeholder"}}" 
-                              required></textarea>
+                              placeholder="{{call $.T "part" "code_placeholder"}}"></textarea>
+                    
+                    <div id="codeEditorContainer" class="bg-light" style="min-height: 300px;"></div>
                 </div>
             </div>
 
-            <!-- Language Selection -->
             <div class="row g-3 mb-4">
                 <div class="col-md-8">
                     <label for="languageSelect" class="form-label fw-medium">{{call $.T "part" "programming_language"}}:</label>
-                    <select class="form-select" id="languageSelect" required>
+                    <select class="form-select" id="languageSelect">
                         <option value="go" selected>Go</option>
                         <option value="python">Python</option>
                         <option value="nodejs">NodeJS</option>
@@ -39,9 +43,7 @@
             
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
                 <div class="form-check mb-3 mb-md-0">
-                    <input class="form-check-input" 
-                           type="checkbox" 
-                           id="saveSolution">
+                    <input class="form-check-input" type="checkbox" id="saveSolution">
                     <label class="form-check-label fw-medium" for="saveSolution">
                         {{call $.T "part" "save_solution"}}
                     </label>

@@ -1,5 +1,12 @@
 {{ define "part/layout" }}
 {{ template "header" . }}
+
+<head>
+    <!-- CodeMirror 6 Self-Hosted Bundle -->
+    <script src="/static/scripts/codemirror/codemirror-bundle.js" defer></script>
+</head>
+
+
 <body class="w-100 h-100">
     {{ template "navbar" . }}
     
@@ -37,9 +44,116 @@ document.addEventListener('DOMContentLoaded', () => {
     const partType = "{{ .Part.Type }}";
     
     // Initialize code editor if exists
-    const codeEditor = document.getElementById('codeEditor');
-    if (codeEditor && isAuthenticated && partType === 'coding') {
-        // CodeMirror or monaco editor initialization would go here
+    const codeEditorEl = document.getElementById('codeEditor');
+    const editorContainer = document.getElementById('codeEditorContainer');
+    let editor = null;
+    let currentLanguage = 'go';
+
+    if (codeEditorEl && editorContainer && isAuthenticated && partType === 'coding') {
+        // Wait for bundled script to load
+        const initEditor = () => {
+            // Destructure from the root of CodeMirrorBundle
+            const { EditorView, EditorState, Compartment, basicSetup, keymap, startCompletion, oneDark, languages } = CodeMirrorBundle;
+            
+            // Create a compartment to manage the theme independently
+            const themeCompartment = new Compartment();
+
+            const languageExtensions = {
+                'go': languages.go(),
+                'python': languages.python(),
+                'nodejs': languages.javascript(),
+                'java': languages.java(),
+                'cpp': languages.cpp()
+            };
+
+            let isDarkTheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const getTheme = () => isDarkTheme ? oneDark : EditorView.theme({}, {dark: false});
+
+            const updateListener = EditorView.updateListener.of((update) => {
+                if (update.docChanged) {
+                    codeEditorEl.value = update.state.doc.toString();
+                }
+            });
+
+            const editorKeymap = keymap.of([
+                { key: 'Ctrl-Space', mac: 'Alt-Space', run: startCompletion, preventDefault: true },
+                { key: 'Ctrl-Enter', mac: 'Cmd-Enter', run: () => {
+                    const submitBtn = document.querySelector('#solutionForm button[type="submit"]');
+                    if (submitBtn && !submitBtn.disabled) { submitBtn.click(); return true; }
+                    return false;
+                }}
+            ]);
+
+            const createEditor = (language) => {
+                return new EditorView({
+                    state: EditorState.create({
+                        doc: codeEditorEl.value || '',
+                        extensions: [
+                            basicSetup,
+                            updateListener,
+                            editorKeymap,
+                            themeCompartment.of(getTheme()),
+                            languageExtensions[language] || languageExtensions['go'],
+                            EditorView.lineWrapping
+                        ].filter(Boolean)
+                    }),
+                    parent: editorContainer
+                });
+            };
+
+            editor = createEditor(currentLanguage);
+
+            document.getElementById('languageSelect')?.addEventListener('change', (e) => {
+                const newLang = e.target.value;
+                currentLanguage = newLang;
+                const currentContent = editor.state.doc.toString();
+                editor.destroy();
+                editor = createEditor(newLang);
+                editor.dispatch({ changes: {from: 0, to: editor.state.doc.length, insert: currentContent} });
+                editor.focus();
+            });
+
+            document.getElementById('toggleEditorTheme')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                isDarkTheme = !isDarkTheme;
+                editor.dispatch({
+                    effects: themeCompartment.reconfigure(getTheme())
+                });
+            });
+
+            const resizeObserver = new ResizeObserver(() => { if (editor) editor.requestMeasure(); });
+            resizeObserver.observe(editorContainer);
+
+            window.addEventListener('beforeunload', () => {
+                if (editor) editor.destroy();
+                resizeObserver.disconnect();
+            });
+
+            const statusEl = document.getElementById('editorStatus');
+            if (statusEl) {
+                statusEl.textContent = `${'{{call $.T "part" "editor_hint"}}'} • ${Object.keys(languageExtensions).join(', ')}`;
+            }
+        };
+
+        // Check if bundle already loaded
+        if (typeof CodeMirrorBundle !== 'undefined') {
+            initEditor();
+        } else {
+            // Wait for script load event
+            document.addEventListener('CodeMirrorLoaded', initEditor, {once: true});
+            // Fallback timeout
+            setTimeout(() => {
+                if (typeof CodeMirrorBundle === 'undefined') {
+                    console.error('CodeMirror bundle failed to load');
+                    codeEditorEl.classList.remove('d-none');
+                    if (editorContainer) editorContainer.style.display = 'none';
+                    const statusEl = document.getElementById('editorStatus');
+                    if (statusEl) {
+                        statusEl.innerHTML = `<span class="text-warning"><i class="bi bi-exclamation-triangle"></i> {{call $.T "part" "editor_load_failed"}}</span>`;
+                    }
+                }
+            }, 5000);
+        }
     }
     
     // Form submission for coding parts
@@ -49,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const submitBtn = document.querySelector('#solutionForm button[type="submit"]');
             const saveSolution = document.getElementById('saveSolution')?.checked || false;
-            const code = codeEditor?.value || '';
+            const code = codeEditorEl?.value || '';
             const language = document.getElementById('languageSelect')?.value || 'go';
             
             // UI updates
@@ -58,6 +172,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const testResults = document.getElementById('testResults');
             if (testResults) testResults.classList.add('d-none');
             
+            // Ensure editor content is synced to hidden textarea
+            if (editor && typeof editor.state?.doc?.toString === 'function') {
+                codeEditorEl.value = editor.state.doc.toString();
+            }
             try {
                 const response = await fetch(`/api/v1/parts/${partId}/submit`, {
                     method: 'POST',
@@ -232,7 +350,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const score = result.Score || 0;
             const totalCount = result.Details?.length || 0;
             const passedCount = result.Details?.filter(t => t.Passed).length || 0;
-            
             let resultsHTML = `
                 <div class="alert alert-${passed ? 'success' : 'danger'}">
                     <div class="d-flex justify-content-between align-items-center">

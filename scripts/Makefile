@@ -17,3 +17,34 @@ docker:
 	docker build -t skillab-cpp:latest -f ../docker/cpp/Dockerfile ../docker/cpp
 	docker build -t skillab-nodejs:latest -f ../docker/nodejs/Dockerfile ../docker/nodejs
 	docker build -t skillab-java:latest -f ../docker/java/Dockerfile ../docker/java
+
+
+
+# CodeMirror 6 Bundle Build
+.PHONY: codemirror-bundle
+codemirror-bundle:
+	@echo "Building CodeMirror 6 bundle..."
+	@mkdir -p ../web/static/scripts/codemirror/src
+	@cd ../web/static/scripts/codemirror && \
+	npm init -y && \
+	npm install --save \
+		codemirror \
+		@codemirror/view \
+		@codemirror/state \
+		@codemirror/autocomplete \
+		@codemirror/commands \
+		@codemirror/lang-go \
+		@codemirror/lang-python \
+		@codemirror/lang-javascript \
+		@codemirror/lang-java \
+		@codemirror/lang-cpp \
+		@codemirror/theme-one-dark && \
+	echo "Bundling JS..." && \
+	npx esbuild src/index.js \
+		--bundle \
+		--minify \
+		--sourcemap \
+		--outfile=codemirror-bundle.js && \
+	echo "Cleaning up..." && \
+	rm -rf node_modules package.json package-lock.json
+	@echo "✓ CodeMirror bundle ready at web/static/scripts/codemirror/"
