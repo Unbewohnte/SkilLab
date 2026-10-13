@@ -13,6 +13,7 @@ import (
 	"io/fs"
 	"log"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -87,18 +88,25 @@ func NewRouter(
 	handlers Handlers,
 	services Services,
 	translator *locale.Translator,
+	allowedOrigins []string,
 ) *gin.Engine {
 	router := gin.Default()
 
-	// CORS configuration
-	router.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"http://localhost:8080"},
+	// CORS configuration. The frontend is served by this same binary, so
+	// cross-origin access is off unless explicitly configured.
+	corsConfig := cors.Config{
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "X-CSRF-Token"},
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		MaxAge:           12 * time.Hour,
-	}))
+	}
+	if len(allowedOrigins) > 0 {
+		corsConfig.AllowOriginFunc = func(origin string) bool {
+			return slices.Contains(allowedOrigins, origin)
+		}
+	}
+	router.Use(cors.New(corsConfig))
 
 	// Static files and templates setup
 	router.Static("/static", filepath.Join(webPath, "static"))
@@ -219,7 +227,6 @@ func NewRouter(
 		publicAPI.POST("/forgot-password", handlers.authHandler.RequestPasswordReset)
 		publicAPI.POST("/reset-password", handlers.authHandler.ResetPassword)
 		publicAPI.POST("/resend-verification", handlers.authHandler.ResendVerificationEmail)
-		publicAPI.GET("/test-email", handlers.authHandler.TestEmail)
 		publicAPI.HEAD("/username/:username", handlers.authHandler.CheckUsernameAvailability)
 	}
 
@@ -367,6 +374,10 @@ func NewRouter(
 			adminAPI.PUT("/courses/:id/basic-info", adminHandler.UpdateCourseBasicInfo)
 			adminAPI.DELETE("/courses/:id", adminHandler.DeleteCourse)
 			adminAPI.GET("/courses/:id/details", adminHandler.GetCourseDetails)
+
+			// SMTP diagnostics. Restricted to admins: an open endpoint here
+			// would let anonymous callers use the instance as a mail relay.
+			adminAPI.GET("/test-email", handlers.authHandler.TestEmail)
 		}
 	}
 

@@ -29,6 +29,9 @@ type UserService struct {
 	VerificationRepo repository.VerificationRepository
 	EmailService     *email.Service
 	EmailConfig      domain.EmailConfig
+	// PublicURL is the externally reachable origin of the deployment. It is
+	// used to build absolute links inside outgoing emails.
+	PublicURL string
 }
 
 func NewUserService(
@@ -38,6 +41,7 @@ func NewUserService(
 	verificationRepo repository.VerificationRepository,
 	emailService *email.Service,
 	emailConfig domain.EmailConfig,
+	publicURL string,
 ) *UserService {
 	return &UserService{
 		UserRepo:         UserRepo,
@@ -46,6 +50,7 @@ func NewUserService(
 		VerificationRepo: verificationRepo,
 		EmailService:     emailService,
 		EmailConfig:      emailConfig,
+		PublicURL:        strings.TrimRight(publicURL, "/"),
 	}
 }
 
@@ -207,7 +212,7 @@ func (s *UserService) SendVerificationEmail(to, token string) error {
 		"username": to,
 		"token":    token,
 		"appName":  "SkilLab",
-		"baseURL":  "http://localhost:8000/api/v1",
+		"baseURL":  s.PublicURL,
 	}
 
 	return s.EmailService.SendTemplate(to, email.EmailVerification, data)
@@ -605,9 +610,9 @@ func (s *UserService) GenerateUsernamesForExistingUsers(ctx context.Context) err
 }
 
 // RequestPasswordReset handles the password reset request
-func (s *UserService) RequestPasswordReset(ctx context.Context, email string) error {
+func (s *UserService) RequestPasswordReset(ctx context.Context, address string) error {
 	// Get user by email
-	user, err := s.UserRepo.GetByEmail(ctx, email)
+	user, err := s.UserRepo.GetByEmail(ctx, address)
 	if err != nil || user == nil {
 		// Don't reveal if user exists - always return success for security
 		return nil
@@ -632,10 +637,11 @@ func (s *UserService) RequestPasswordReset(ctx context.Context, email string) er
 
 	// Send password reset email
 	if s.EmailService != nil {
-		err = s.EmailService.SendTemplate(email, "password_reset", map[string]interface{}{
+		err = s.EmailService.SendTemplate(address, email.PasswordReset, map[string]interface{}{
 			"username": user.Username,
 			"token":    token,
 			"appName":  "SkilLab",
+			"baseURL":  s.PublicURL,
 		})
 
 		if err != nil {

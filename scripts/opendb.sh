@@ -16,6 +16,7 @@ parse_yaml() {
     local yaml_file="$1"
     if [[ ! -f "$yaml_file" ]]; then
         echo "Config file not found: $yaml_file"
+        echo "Create one first: cp configs/config.example.yaml configs/config.yaml"
         return 1
     fi
     

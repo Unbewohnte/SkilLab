@@ -17,12 +17,14 @@ import (
 type AuthHandler struct {
 	userService *service.UserService
 	userRepo    repository.UserRepository
+	fromAddress string
 }
 
-func NewAuthHandler(userService *service.UserService, userRepo repository.UserRepository) *AuthHandler {
+func NewAuthHandler(userService *service.UserService, userRepo repository.UserRepository, fromAddress string) *AuthHandler {
 	return &AuthHandler{
 		userService: userService,
 		userRepo:    userRepo,
+		fromAddress: fromAddress,
 	}
 }
 
@@ -341,9 +343,16 @@ func (h *AuthHandler) UpdateEmail(c *gin.Context) {
 	SuccessResponseTranslated(c, gin.H{"newEmail": updateData.NewEmail}, "backend_auth", "email_updated")
 }
 
+// TestEmail sends a probe message to the configured from address so an
+// administrator can verify SMTP settings without exposing a fixed recipient.
 func (h *AuthHandler) TestEmail(c *gin.Context) {
+	if h.fromAddress == "" {
+		ErrorResponseTranslated(c, http.StatusInternalServerError, "backend_auth", "email_test_failed")
+		return
+	}
+
 	testEmail := email.Email{
-		To:      "admin@example.com",
+		To:      h.fromAddress,
 		Subject: "Test Email from SkilLab",
 		Body:    "This is a test email to verify SMTP configuration is working.",
 	}

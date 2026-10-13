@@ -64,14 +64,12 @@ func (s *Service) SendTemplate(to string, emailType EmailType, data map[string]i
 		return err
 	}
 
-	email := Email{
+	return s.Send(Email{
 		To:       to,
 		Subject:  template.Subject,
 		Body:     template.TextBody,
 		HTMLBody: template.HTMLBody,
-	}
-
-	return s.Send(email)
+	})
 }
 
 // TestConnection tests the SMTP connection

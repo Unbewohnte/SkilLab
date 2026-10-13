@@ -10,7 +10,8 @@ import (
 
 type RoleRepository interface {
 	GetByName(ctx context.Context, name string) (*domain.Role, error)
-	GetAllRoles(ctx context.Context) ([]domain.Role, error)	Create(ctx context.Context, role domain.Role) (*domain.Role, error)
+	GetAllRoles(ctx context.Context) ([]domain.Role, error)
+	Create(ctx context.Context, role domain.Role) (*domain.Role, error)
 	Save(ctx context.Context, role domain.Role) error
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.Role, error)
 }

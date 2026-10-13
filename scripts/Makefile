@@ -1,8 +1,14 @@
+.PHONY: all clean admin_cli_tool docker codemirror-bundle
+
 all: clean admin_cli_tool
 	mkdir -p bin
 	go build -o bin/SkilLab ../cmd
 	cp -r ../web bin
 	cp -r ../configs bin
+	@if [ ! -f bin/configs/config.yaml ]; then \
+		echo "NOTE: bin/configs/config.yaml was not created from the example."; \
+		echo "      Copy configs/config.example.yaml to configs/config.yaml and fill it in."; \
+	fi
 
 clean:
 	rm -rf bin

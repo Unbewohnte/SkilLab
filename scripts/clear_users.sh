@@ -51,6 +51,7 @@ parse_config() {
     
     if [[ ! -f "$config_file" ]]; then
         print_warning "Config file not found: $config_file"
+        print_warning "Create one first: cp configs/config.example.yaml configs/config.yaml"
         return 1
     fi
     

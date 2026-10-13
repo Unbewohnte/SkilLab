@@ -1,0 +1,51 @@
+server:
+  port: 8000
+  # Extra browser origins allowed to call the API. Leave empty when the
+  # frontend is served by this same binary.
+  allowed_origins: []
+
+database:
+  host: "localhost"
+  port: 5432
+  user: "skillab"
+  password: "CHANGE_ME"
+  name: "skillab"
+
+sandbox:
+  memory_limit: "512m"
+  timeout: "10s"
+  max_concurrent: 50
+
+auth:
+  # Generate with: openssl rand -base64 48
+  access_secret: "CHANGE_ME"
+  refresh_secret: "CHANGE_ME"
+  access_expiry: "120m"
+  refresh_expiry: "168h"
+
+roles:
+  member:
+    permissions: ["site.view", "courses.create", "courses.enroll"]
+  moderator:
+    permissions: ["site.view", "courses.create", "courses.enroll", "courses.delete", "courses.update"]
+  admin:
+    permissions: ["*"]
+
+web:
+  path: "web"
+
+i18n:
+  path: "web/locales"
+
+email:
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
+  smtp_user: "CHANGE_ME"
+  smtp_password: "CHANGE_ME"
+  from_name: "SkilLab"
+  from_address: "CHANGE_ME"
+  verification_token_expiry: "24h"
+
+# Public origin of the deployment. Used to build absolute links in
+# verification, password reset and course notification emails.
+public_url: "http://localhost:8000"

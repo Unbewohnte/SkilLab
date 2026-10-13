@@ -16,9 +16,18 @@ import (
 )
 
 const (
-	timeoutSeconds = 60
-	memoryLimitMB  = 256
+	// Fallbacks used when the sandbox section is missing from the config file.
+	defaultTimeout    = 60 * time.Second
+	defaultMemoryMB   = 256
+	defaultMaxConcurr = 50
 )
+
+// Config holds the sandbox resource limits applied to every graded container.
+type Config struct {
+	MemoryLimitMB int
+	Timeout       time.Duration
+	MaxConcurrent int
+}
 
 type ExecutionFile struct {
 	Name    string
@@ -26,15 +35,54 @@ type ExecutionFile struct {
 }
 
 type DockerExecutor struct {
-	client *client.Client
+	client        *client.Client
+	timeout       time.Duration
+	memoryBytes   int64
+	maxConcurrent int
+	inFlight      chan struct{}
 }
 
-func NewDockerExecutor() (*DockerExecutor, error) {
+// NewDockerExecutor builds an executor using the sandbox limits from the
+// configuration file. Zero or negative values fall back to safe defaults.
+func NewDockerExecutor(cfg Config) (*DockerExecutor, error) {
 	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Docker client: %w", err)
 	}
-	return &DockerExecutor{client: cli}, nil
+
+	exec := &DockerExecutor{
+		client:        cli,
+		timeout:       defaultTimeout,
+		memoryBytes:   defaultMemoryMB * 1024 * 1024,
+		maxConcurrent: defaultMaxConcurr,
+	}
+
+	if cfg.Timeout > 0 {
+		exec.timeout = cfg.Timeout
+	}
+	if cfg.MemoryLimitMB > 0 {
+		exec.memoryBytes = int64(cfg.MemoryLimitMB) * 1024 * 1024
+	}
+	if cfg.MaxConcurrent > 0 {
+		exec.maxConcurrent = cfg.MaxConcurrent
+	}
+	exec.inFlight = make(chan struct{}, exec.maxConcurrent)
+
+	return exec, nil
+}
+
+// acquire blocks until a sandbox slot is free or the context is cancelled.
+func (e *DockerExecutor) acquire(ctx context.Context) error {
+	select {
+	case e.inFlight <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (e *DockerExecutor) release() {
+	<-e.inFlight
 }
 
 func (e *DockerExecutor) RunTests(
@@ -44,6 +92,12 @@ func (e *DockerExecutor) RunTests(
 	tests []domain.TestCase,
 	files []ExecutionFile,
 ) ([]domain.TestResult, error) {
+	// Cap the number of containers running at once.
+	if err := e.acquire(ctx); err != nil {
+		return nil, fmt.Errorf("failed to acquire sandbox slot: %w", err)
+	}
+	defer e.release()
+
 	// Create temp directory
 	tempDir, err := os.MkdirTemp("", "skillab-sandbox")
 	if err != nil {
@@ -87,8 +141,8 @@ func (e *DockerExecutor) RunTests(
 			},
 		},
 		Resources: container.Resources{
-			Memory:   memoryLimitMB * 1024 * 1024, // MB to bytes
-			NanoCPUs: 1e9,                         // 1 CPU core
+			Memory:   e.memoryBytes,
+			NanoCPUs: 1e9, // 1 CPU core
 		},
 		AutoRemove:     true,
 		NetworkMode:    "none", // Disable networking
@@ -101,7 +155,7 @@ func (e *DockerExecutor) RunTests(
 	}
 
 	// Start container with timeout
-	timeoutCtx, cancel := context.WithTimeout(ctx, timeoutSeconds*time.Second)
+	timeoutCtx, cancel := context.WithTimeout(ctx, e.timeout)
 	defer cancel()
 
 	if err := e.client.ContainerStart(timeoutCtx, resp.ID, container.StartOptions{}); err != nil {

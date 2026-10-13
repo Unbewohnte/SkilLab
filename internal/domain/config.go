@@ -29,8 +29,10 @@ type Config struct {
 	Auth        `yaml:"auth" json:"auth"`
 	Roles       `yaml:"roles" json:"roles"`
 	Web         `yaml:"web" json:"web"`
-	Locales     `yaml:"i18n" json""i18n"`
+	Locales     `yaml:"i18n" json:"i18n"`
 	EmailConfig `yaml:"email" json:"email"`
+
+	PublicURL string `yaml:"public_url" json:"public_url"`
 }
 
 type EmailConfig struct {
@@ -54,6 +56,9 @@ type Locales struct {
 type Server struct {
 	Port    int      `yaml:"port" json:"port"`
 	Timeout Duration `yaml:"timeout" json:"timeout"`
+	// AllowedOrigins enables CORS for the listed origins. The frontend is
+	// served by this same binary, so it stays empty by default.
+	AllowedOrigins []string `yaml:"allowed_origins" json:"allowed_origins"`
 }
 
 type Database struct {
